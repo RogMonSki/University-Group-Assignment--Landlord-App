@@ -1,0 +1,21 @@
+package com.mintakaaaa.teamproject.data
+
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.PrimaryKey
+
+// Tenants can only rent from one property at a time (might want to change this... worth a discussion)
+@Entity(
+    foreignKeys = [ForeignKey(
+        entity = Property::class,
+        parentColumns = ["propertyId"],
+        childColumns = ["propertyId"],
+        onUpdate = ForeignKey.CASCADE,
+        onDelete = ForeignKey.CASCADE
+    )]
+)
+data class Tenant(
+    val tenantName: String,
+    val propertyId: Long,
+    @PrimaryKey(autoGenerate = true) val tenantId: Long = -1,
+)

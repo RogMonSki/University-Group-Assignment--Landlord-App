@@ -1,6 +1,8 @@
 package com.mintakaaaa.teamproject
 
+import android.annotation.SuppressLint
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -11,11 +13,27 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.room.Room
+import com.mintakaaaa.teamproject.data.AppDatabase
+import com.mintakaaaa.teamproject.data.Property
 import com.mintakaaaa.teamproject.ui.theme.TeamProjectTheme
+import kotlinx.coroutines.runBlocking
 
 class MainActivity : ComponentActivity() {
+    @SuppressLint("WrongThread")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        var db = Room.databaseBuilder(
+            applicationContext,
+            AppDatabase::class.java,
+            "landlord-db"
+        ).build()
+        db.clearAllTables()
+        val propertyDao = db.propertyDAO()
+        val ourProperty = Property("123 Carrington Road", "The House")
+        runBlocking {
+            propertyDao.insertProperty(ourProperty)
+        }
         enableEdgeToEdge()
         setContent {
             TeamProjectTheme {
