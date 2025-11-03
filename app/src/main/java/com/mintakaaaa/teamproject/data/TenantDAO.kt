@@ -10,7 +10,7 @@ import androidx.room.Update
 @Dao
 interface TenantDAO {
     @Insert
-    suspend fun insertTenant(tenant: Tenant)
+    suspend fun insertTenant(tenant: Tenant): Long
 
     @Update
     suspend fun updateTenant(tenant: Tenant)

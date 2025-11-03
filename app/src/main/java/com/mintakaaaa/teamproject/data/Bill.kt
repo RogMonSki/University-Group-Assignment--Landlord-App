@@ -10,5 +10,5 @@ data class Bill(
     val billType: String,
     // i.e. the name of the bill company
     val billName: String,
-    @PrimaryKey(autoGenerate = true) val billId: Long = -1
+    @PrimaryKey(autoGenerate = true) var billId: Long = 0
 )

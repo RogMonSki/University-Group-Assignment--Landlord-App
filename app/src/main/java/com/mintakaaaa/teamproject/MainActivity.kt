@@ -15,8 +15,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.room.Room
 import com.mintakaaaa.teamproject.data.AppDatabase
+import com.mintakaaaa.teamproject.data.Bill
 import com.mintakaaaa.teamproject.data.Property
 import com.mintakaaaa.teamproject.ui.theme.TeamProjectTheme
+import com.mintakaaaa.teamproject.viewmodels.PropertyViewModel
 import kotlinx.coroutines.runBlocking
 
 class MainActivity : ComponentActivity() {
@@ -27,13 +29,15 @@ class MainActivity : ComponentActivity() {
             applicationContext,
             AppDatabase::class.java,
             "landlord-db"
-        ).build()
-        db.clearAllTables()
+        ).allowMainThreadQueries().build()
         val propertyDao = db.propertyDAO()
-        val ourProperty = Property("123 Carrington Road", "The House")
-        runBlocking {
-            propertyDao.insertProperty(ourProperty)
-        }
+        val billDao = db.billDAO()
+        val tenantDao = db.tenantDAO()
+        var ourProperty = Property("123 Carrington Road", "The House")
+        var ourBill = Bill("Gas", "British Gas")
+        val propertyViewModel = PropertyViewModel(propertyDao, billDao, tenantDao)
+        val test: List<Bill>
+        propertyViewModel.addProperty(ourProperty)
         enableEdgeToEdge()
         setContent {
             TeamProjectTheme {

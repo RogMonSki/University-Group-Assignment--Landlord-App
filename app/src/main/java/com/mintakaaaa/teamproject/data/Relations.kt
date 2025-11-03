@@ -27,13 +27,3 @@ data class PropertyBillCrossRef(
     val propertyId: Long,
     val billId: Long
 )
-
-data class PropertyWithBills(
-    @Embedded val property: Property,
-    @Relation(
-        parentColumn = "propertyId",
-        entityColumn = "billId",
-        associateBy = Junction(PropertyBillCrossRef::class)
-    )
-    val bills: List<Bill>
-)
