@@ -16,6 +16,6 @@ import androidx.room.PrimaryKey
 )
 data class Tenant(
     val tenantName: String,
-    val propertyId: Long,
+    val propertyId: Long? = null,
     @PrimaryKey(autoGenerate = true) var tenantId: Long = 0,
 )

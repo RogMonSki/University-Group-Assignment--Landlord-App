@@ -13,15 +13,25 @@ interface TenantDAO {
     suspend fun insertTenant(tenant: Tenant): Long
 
     @Update
-    suspend fun updateTenant(tenant: Tenant)
+    suspend fun updateTenant(tenant: Tenant): Int
+
+    @Transaction
+    suspend fun updateOrInsertTenant(tenant: Tenant) {
+        if (updateTenant(tenant) == 0) {
+            tenant.tenantId = insertTenant(tenant)
+        }
+    }
 
     @Delete
     suspend fun deleteTenant(tenant: Tenant)
 
-    @Query("SELECT * FROM tenant WHERE propertyId = :propertyId")
-    suspend fun getTenantsByPropertyId(propertyId: Long): Array<Tenant>
+    @Query("SELECT * FROM tenant")
+    suspend fun getAllTenants(): List<Tenant>
 
-    suspend fun getTenantsByProperty(property: Property): Array<Tenant> {
+    @Query("SELECT * FROM tenant WHERE propertyId = :propertyId")
+    suspend fun getTenantsByPropertyId(propertyId: Long): List<Tenant>
+
+    suspend fun getTenantsByProperty(property: Property): List<Tenant> {
         return getTenantsByPropertyId(property.propertyId)
     }
 }
