@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mintakaaaa.teamproject.ui.components.BillCard
+import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.ui.components.NavBar
 import com.mintakaaaa.teamproject.ui.components.TenantSmall
 
@@ -42,12 +43,7 @@ fun PropertyDetails(
         .fillMaxSize()
         .background(Color(0xFFE8EBF4))) {
 
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .background(Color(0xFF122B68))) {
-            Text(text = "Property Details", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 16.dp, horizontal = 10.dp))
-        }
+        MenuHeader("Property Details")
 
         Column(modifier = Modifier
             .weight(1f)
