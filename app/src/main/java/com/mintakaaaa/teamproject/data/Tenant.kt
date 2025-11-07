@@ -15,7 +15,7 @@ import androidx.room.PrimaryKey
     )]
 )
 data class Tenant(
-    val tenantName: String,
-    val propertyId: Long? = null,
+    var tenantName: String,
+    var propertyId: Long? = null,
     @PrimaryKey(autoGenerate = true) var tenantId: Long = 0,
 )

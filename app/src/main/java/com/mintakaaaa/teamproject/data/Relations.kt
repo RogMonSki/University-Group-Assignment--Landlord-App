@@ -1,29 +1,52 @@
 package com.mintakaaaa.teamproject.data
 
-import androidx.room.Dao
-import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
-import androidx.room.Junction
-import androidx.room.Relation
 import androidx.room.ForeignKey.Companion.CASCADE
+import androidx.room.PrimaryKey
 
 // File to manage junction tables and relations between other databases
 
-@Entity(primaryKeys = ["propertyId", "billId"], foreignKeys = [ForeignKey(
+@Entity(foreignKeys = [ForeignKey(
     entity = Property::class,
     parentColumns = ["propertyId"],
     childColumns = ["propertyId"],
     onDelete = CASCADE,
     onUpdate = CASCADE
 ), ForeignKey(
-    entity = Bill::class,
+    entity = BillCompany::class,
     parentColumns = ["billId"],
     childColumns = ["billId"],
     onDelete = CASCADE,
     onUpdate = CASCADE
 )])
 data class PropertyBillCrossRef(
-    val propertyId: Long,
-    val billId: Long
+    var propertyId: Long,
+    var billId: Long,
+    // Amount that all the property's tenants need to have payed
+    var amountOwed: Double,
+    @PrimaryKey(autoGenerate = true)
+    // Needed so that the tenants can reference it
+    var propertyBillId: Long = 0,
+)
+
+@Entity(primaryKeys = ["propertyBillId", "tenantId"], foreignKeys = [ForeignKey(
+    entity = PropertyBillCrossRef::class,
+    parentColumns = ["propertyBillId"],
+    childColumns = ["propertyBillId"],
+    onDelete = CASCADE,
+    onUpdate = CASCADE
+), ForeignKey(
+    entity = Tenant::class,
+    parentColumns = ["tenantId"],
+    childColumns = ["tenantId"],
+    onDelete = CASCADE,
+    onUpdate = CASCADE
+)])
+data class TenantBillCrossRef(
+    // Needed so that the tenants can reference it
+    var propertyBillId: Long,
+    var tenantId: Long,
+    // Amount that the single tenant has payed
+    var amountPayed: Double
 )

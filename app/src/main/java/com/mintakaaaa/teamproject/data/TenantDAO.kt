@@ -6,11 +6,12 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TenantDAO {
     @Insert
-    suspend fun insertTenant(tenant: Tenant): Long
+    suspend fun insertTenant(tenant: Tenant)
 
     @Update
     suspend fun updateTenant(tenant: Tenant): Int
@@ -18,7 +19,7 @@ interface TenantDAO {
     @Transaction
     suspend fun updateOrInsertTenant(tenant: Tenant) {
         if (updateTenant(tenant) == 0) {
-            tenant.tenantId = insertTenant(tenant)
+            insertTenant(tenant)
         }
     }
 
@@ -26,12 +27,27 @@ interface TenantDAO {
     suspend fun deleteTenant(tenant: Tenant)
 
     @Query("SELECT * FROM tenant")
-    suspend fun getAllTenants(): List<Tenant>
+    fun getAllTenants(): Flow<List<Tenant>>
 
     @Query("SELECT * FROM tenant WHERE propertyId = :propertyId")
-    suspend fun getTenantsByPropertyId(propertyId: Long): List<Tenant>
+    fun getTenantsByPropertyId(propertyId: Long): Flow<List<Tenant>>
 
-    suspend fun getTenantsByProperty(property: Property): List<Tenant> {
-        return getTenantsByPropertyId(property.propertyId)
+    @Query("SELECT * FROM tenant WHERE tenantId = :tenantId")
+    fun getTenantById(tenantId: Long): Flow<Tenant>
+
+    @Query("SELECT * FROM tenantbillcrossref WHERE tenantbillcrossref.tenantId = :tenantId")
+    fun getTenantBills(tenantId: Long): Flow<List<TenantBillCrossRef>>
+
+    @Insert
+    suspend fun insertTenantBill(tenantBillCrossRef: TenantBillCrossRef)
+
+    @Update
+    suspend fun updateTenantBill(tenantBillCrossRef: TenantBillCrossRef): Int
+
+    @Transaction
+    suspend fun updateOrInsertTenantBill(tenantBillCrossRef: TenantBillCrossRef) {
+        if (updateTenantBill(tenantBillCrossRef) == 0) {
+            insertTenantBill(tenantBillCrossRef)
+        }
     }
 }
