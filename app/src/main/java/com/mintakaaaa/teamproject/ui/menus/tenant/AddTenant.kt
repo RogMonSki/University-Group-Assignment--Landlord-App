@@ -1,6 +1,7 @@
 package com.mintakaaaa.teamproject.ui.menus.tenant
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,8 +15,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.ArrowDropUp
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -45,7 +52,8 @@ import java.util.Locale
 @Preview
 @Composable
 fun AddTenant() {
-    val name = rememberSaveable { mutableStateOf("Jimbob") }
+    val name = rememberSaveable { mutableStateOf("") }
+    val address = rememberSaveable { mutableStateOf("") }
 
     Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
         Row(Modifier.fillMaxWidth().background(Color(0xFF122B68))) {
@@ -54,32 +62,85 @@ fun AddTenant() {
                 color = Color.White,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(vertical = 16.dp, horizontal = 10.dp)
+                modifier = Modifier.padding(top = 30.dp, bottom = 10.dp, start = 10.dp)
             )
         }
+
+        Spacer(Modifier.padding(vertical = 10.dp))
 
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 10.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(horizontal = 10.dp)
+                .verticalScroll(rememberScrollState())
         ) {
-            Row(Modifier.padding(top = 10.dp)) {
+            Row {
                 Text(
                     text = "Full name",
                     color = Color.Black,
-                    fontSize = 20.sp,
-                    modifier = Modifier.padding(vertical = 16.dp, horizontal = 10.dp)
+                    fontSize = 15.sp
                 )
             }
-            Row(Modifier.padding(top = 5.dp, start = 10.dp, end = 10.dp)) {
+            Row {
                 OutlinedTextField(
+                    placeholder = @Composable { Text("Jimbob") },
                     value = name.value,
                     onValueChange = { name.value = it },
-                    label = @Composable { Text("") },
                     modifier = Modifier.fillMaxWidth()
                 )
+            }
+
+            Spacer(Modifier.padding(vertical = 10.dp))
+
+            Row {
+                Text(
+                    text = "Property address",
+                    color = Color.Black,
+                    fontSize = 15.sp
+                )
+            }
+            Row {
+                val expanded = rememberSaveable { mutableStateOf(false) }
+                val addresses = listOf(
+                    "123 Main St, Springfield",
+                    "456 Oak Ave, Smalltown",
+                    "789 Pine Rd, Lakeview",
+                    "101 Maple Blvd, Rivertown"
+                )
+
+                Box(Modifier.fillMaxWidth()) {
+                    OutlinedTextField(
+                        value = address.value,
+                        onValueChange = { address.value = it },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { expanded.value = true },
+                        placeholder = @Composable { Text("Select address") },
+                        readOnly = true,
+                        trailingIcon = {
+                            Icon(
+                                imageVector = if (expanded.value) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
+                                contentDescription = null
+                            )
+                        }
+                    )
+
+                    DropdownMenu(
+                        expanded = expanded.value,
+                        onDismissRequest = { expanded.value = false },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        addresses.forEach { addr ->
+                            DropdownMenuItem(
+                                text = { Text(addr) },
+                                onClick = {
+                                    address.value = addr
+                                    expanded.value = false
+                                }
+                            )
+                        }
+                    }
+                }
             }
         }
     }
