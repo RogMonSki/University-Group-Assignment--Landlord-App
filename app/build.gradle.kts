@@ -40,8 +40,34 @@ android {
 }
 
 dependencies {
+    /*
+    FOLLOWING ARE FROM PREVIOUS ATTEMPTS, JUST KEEPING FOR CONVENIENCE
+
+    SHOULD DELETE ONCE FINAL APPROACH IS DECIDED ON
+
+    // Instructions for mapsforge usage found at
+    // https://mubaraknative.medium.com/how-to-build-offline-maps-with-openstreetmap-on-android-dc44112f82ef
+    // Mapsforge Core
+    implementation ("org.mapsforge:mapsforge-core:0.23.0")
+    implementation ("org.mapsforge:mapsforge-map:0.23.0")
+    implementation ("org.mapsforge:mapsforge-map-reader:0.23.0")
+    implementation ("org.mapsforge:mapsforge-themes:0.23.0")
+
+    // Android dependencies for Mapsforge
+    implementation ("org.mapsforge:mapsforge-map-android:0.23.0")
+    implementation ("com.caverock:androidsvg:1.4")
+
+    // Mapsforge POI core (OPTIONAL)
+    implementation ("org.mapsforge:mapsforge-poi:0.23.0")
+
+    // Mapsforge POI android specific (OPTIONAL)
+    implementation ("org.mapsforge:mapsforge-poi-android:0.23.0")
+
     // OpenStreetMaps
-    implementation ("org.osmdroid:osmdroid-android:6.1.14")
+    implementation ("org.osmdroid:osmdroid-android:6.1.14")*/
+
+    // Ramani Maps
+    implementation ("org.ramani-maps:ramani-maplibre:0.9.2")
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
