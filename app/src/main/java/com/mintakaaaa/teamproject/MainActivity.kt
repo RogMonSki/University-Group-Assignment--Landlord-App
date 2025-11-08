@@ -1,5 +1,6 @@
 package com.mintakaaaa.teamproject
 
+import AddPropertyScreen
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -42,10 +43,14 @@ fun MainScreen() {
             startDestination = "portfolio",
             modifier = Modifier.padding(paddingValues)
         ) {
-            composable("portfolio") { PortfolioScreen() }
+            //Main bottom nav screens
+            composable("portfolio") { PortfolioScreen(navController) }
             composable("bills") { BillsScreen() }
             composable("dashboard") { DashboardScreen() }
             composable("settings") { SettingsScreen() }
+
+            //Property screens
+            composable("addProperty") { AddPropertyScreen(navController) }
         }
     }
 }
