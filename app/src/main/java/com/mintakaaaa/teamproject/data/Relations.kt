@@ -3,23 +3,26 @@ package com.mintakaaaa.teamproject.data
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.ForeignKey.Companion.CASCADE
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
 // File to manage junction tables and relations between other databases
 
 @Entity(foreignKeys = [ForeignKey(
-    entity = Property::class,
-    parentColumns = ["propertyId"],
-    childColumns = ["propertyId"],
-    onDelete = CASCADE,
-    onUpdate = CASCADE
-), ForeignKey(
-    entity = BillCompany::class,
-    parentColumns = ["billId"],
-    childColumns = ["billId"],
-    onDelete = CASCADE,
-    onUpdate = CASCADE
-)])
+        entity = Property::class,
+        parentColumns = ["propertyId"],
+        childColumns = ["propertyId"],
+        onDelete = CASCADE,
+        onUpdate = CASCADE
+    ), ForeignKey(
+        entity = BillCompany::class,
+        parentColumns = ["billId"],
+        childColumns = ["billId"],
+        onDelete = CASCADE,
+        onUpdate = CASCADE,
+    )],
+    // Slight speed-up from indexing by propertyId and billId, also allows for the UNIQUE constraint
+    indices = [Index(value = ["propertyId", "billId"], unique = true)])
 data class PropertyBillCrossRef(
     var propertyId: Long,
     var billId: Long,

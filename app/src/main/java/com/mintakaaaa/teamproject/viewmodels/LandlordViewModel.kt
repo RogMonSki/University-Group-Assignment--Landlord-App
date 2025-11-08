@@ -25,8 +25,10 @@ import kotlinx.coroutines.runBlocking
 
 class LandlordViewModel(app: Application): AndroidViewModel(app) {
     private val propertyDao = AppDatabase.getDB(app.applicationContext).propertyDAO()
-    private val billDao = AppDatabase.getDB(app.applicationContext).billDAO()
+    private val billCompanyDao = AppDatabase.getDB(app.applicationContext).billCompanyDAO()
     private val tenantDao = AppDatabase.getDB(app.applicationContext).tenantDAO()
+    private val tenantBillDao = AppDatabase.getDB(app.applicationContext).tenantBillDao()
+    private val propertyBillDao = AppDatabase.getDB(app.applicationContext).propertyBillDao()
 
     private val _allProperties = propertyDao.getAllProperties()
 
@@ -41,11 +43,11 @@ class LandlordViewModel(app: Application): AndroidViewModel(app) {
     }
 
     fun getBillCompaniesOfProperty(property: Property): Flow<List<BillCompany>> {
-        return billDao.getBillCompaniesOfProperty(property.propertyId)
+        return billCompanyDao.getBillCompaniesOfProperty(property.propertyId)
     }
 
     fun getPropertyBills(property: Property): Flow<List<PropertyBillCrossRef>> {
-        return billDao.getPropertyBills(property.propertyId)
+        return propertyBillDao.getPropertyBills(property.propertyId)
     }
 
     fun getBillsOfTenant(tenant: Tenant): Flow<List<TenantBillCrossRef>> {
@@ -53,7 +55,7 @@ class LandlordViewModel(app: Application): AndroidViewModel(app) {
     }
 
     fun getBillsOfProperty(property: Property): Flow<List<TenantBillCrossRef>> {
-        return billDao.getAllBillsOfProperty(property.propertyId)
+        return tenantBillDao.getAllBillsOfProperty(property.propertyId)
     }
 
     fun getTenantsOfProperty(property: Property): Flow<List<Tenant>> {
@@ -65,12 +67,12 @@ class LandlordViewModel(app: Application): AndroidViewModel(app) {
     }
 
     suspend fun updatePropertyBill(propertyBill: PropertyBillCrossRef) {
-        propertyDao.updatePropertyBillCrossRef(propertyBill)
+        propertyBillDao.updatePropertyBillCrossRef(propertyBill)
     }
 
     suspend fun addBillCompanyToProperty(property: Property, billCompany: BillCompany, amountOwed: Double = 0.0) {
-        billDao.updateOrInsertBill(billCompany)
-        propertyDao.addBillToProperty(property, billCompany, amountOwed)
+        billCompanyDao.updateOrInsertBill(billCompany)
+        propertyBillDao.addBillToProperty(property, billCompany, amountOwed)
     }
 
     suspend fun addTenantToProperty(property: Property, tenant: Tenant) {
@@ -81,5 +83,21 @@ class LandlordViewModel(app: Application): AndroidViewModel(app) {
                 tenantDao.updateOrInsertTenantBill(TenantBillCrossRef(bill.propertyBillId, tenant.tenantId, 0.0))
             }
         }
+    }
+
+    suspend fun deleteProperty(property: Property) {
+        propertyDao.deleteProperty(property)
+    }
+
+    suspend fun deleteTenant(tenant: Tenant) {
+        tenantDao.deleteTenant(tenant)
+    }
+
+    suspend fun deleteBillCompany(billCompany: BillCompany) {
+        billCompanyDao.deleteBill(billCompany)
+    }
+
+    suspend fun removeBillFromProperty(property: Property, billCompany: BillCompany) {
+        propertyBillDao.deleteBillFromProperty(property.propertyId, billCompany.billId)
     }
 }

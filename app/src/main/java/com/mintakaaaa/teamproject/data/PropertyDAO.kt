@@ -29,12 +29,6 @@ interface PropertyDAO {
     @Delete
     suspend fun deleteProperty(property: Property)
 
-    @Insert
-    suspend fun insertPropertyBillCrossRef(propertyBillCrossRef: PropertyBillCrossRef): Long
-
-    @Update
-    suspend fun updatePropertyBillCrossRef(propertyBillCrossRef: PropertyBillCrossRef): Int
-
     @Query("SELECT * FROM property")
     fun getAllProperties(): Flow<List<Property>>
 
@@ -46,17 +40,4 @@ interface PropertyDAO {
 
     @Query("SELECT * FROM property WHERE address LIKE :propertyAddress")
     fun getPropertiesByAddress(propertyAddress: String): Flow<List<Property>>
-
-    @Query("DELETE FROM propertybillcrossref WHERE propertyId = :propertyId AND billId = :billId")
-    suspend fun deleteBillFromProperty(propertyId: Long, billId: Long)
-
-    @Query("SELECT * FROM propertybillcrossref WHERE propertyId = :propertyId AND billId = :billId")
-    fun getPropertyBillCrossRef(propertyId: Long, billId: Long): Flow<List<PropertyBillCrossRef>>
-
-    suspend fun addBillToProperty(property: Property, billCompany: BillCompany, amountOwed: Double) {
-        val propertyBillCrossRef = PropertyBillCrossRef(property.propertyId, billCompany.billId, amountOwed)
-        if (updatePropertyBillCrossRef(propertyBillCrossRef) == 0) {
-            propertyBillCrossRef.propertyBillId = insertPropertyBillCrossRef(propertyBillCrossRef)
-        }
-    }
 }

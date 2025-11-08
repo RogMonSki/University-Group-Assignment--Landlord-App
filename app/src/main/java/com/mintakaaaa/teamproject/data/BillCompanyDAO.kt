@@ -9,7 +9,7 @@ import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface BillDAO {
+interface BillCompanyDAO {
     @Insert
     suspend fun insertBill(billCompany: BillCompany): Long
 
@@ -29,14 +29,6 @@ interface BillDAO {
     @Query("SELECT * FROM billcompany")
     fun getAllBillCompanies(): Flow<List<BillCompany>>
 
-    @Query("SELECT * FROM tenantbillcrossref")
-    fun getAllTenantBills(): Flow<List<TenantBillCrossRef>>
-
-    @Query("SELECT * FROM tenantbillcrossref " +
-            "INNER JOIN tenant WHERE tenant.propertyId = :propertyId AND " +
-            "tenantbillcrossref.tenantId = tenant.tenantId")
-    fun getAllBillsOfProperty(propertyId: Long): Flow<List<TenantBillCrossRef>>
-
     @Query("SELECT * FROM billcompany WHERE billType LIKE :billType")
     fun getBillCompaniesByType(billType: String): Flow<List<BillCompany>>
 
@@ -45,12 +37,6 @@ interface BillDAO {
 
     @Query("SELECT * FROM billcompany WHERE billId = :billId")
     fun getBillCompanyById(billId: Long): Flow<BillCompany>
-
-    @Query("SELECT * FROM propertybillcrossref")
-    fun getPropertyBillCrossRefs(): Flow<List<PropertyBillCrossRef>>
-
-    @Query("SELECT * FROM propertybillcrossref WHERE propertyId = :propertyId")
-    fun getPropertyBills(propertyId: Long): Flow<List<PropertyBillCrossRef>>
 
     @Query("SELECT * FROM billcompany " +
             "INNER JOIN propertybillcrossref ON propertybillcrossref.billId = billcompany.billId " +

@@ -8,8 +8,10 @@ import androidx.room.RoomDatabase
 @Database(entities = [Tenant::class, BillCompany::class, Property::class, PropertyBillCrossRef::class, TenantBillCrossRef::class], version = 1)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun tenantDAO(): TenantDAO
-    abstract fun billDAO(): BillDAO
+    abstract fun billCompanyDAO(): BillCompanyDAO
     abstract fun propertyDAO(): PropertyDAO
+    abstract fun tenantBillDao(): TenantBillDAO
+    abstract fun propertyBillDao(): PropertyBillDAO
 
     companion object {
         private const val DB_NAME = "landlord-db"

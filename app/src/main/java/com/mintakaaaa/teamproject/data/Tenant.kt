@@ -11,7 +11,8 @@ import androidx.room.PrimaryKey
         parentColumns = ["propertyId"],
         childColumns = ["propertyId"],
         onUpdate = ForeignKey.CASCADE,
-        onDelete = ForeignKey.CASCADE
+        // Do not delete a tenant just because their property has been deleted
+        onDelete = ForeignKey.SET_NULL
     )]
 )
 data class Tenant(
