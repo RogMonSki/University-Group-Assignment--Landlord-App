@@ -32,7 +32,7 @@ interface BillCompanyDAO {
     @Query("SELECT * FROM billcompany WHERE billType LIKE :billType")
     fun getBillCompaniesByType(billType: String): Flow<List<BillCompany>>
 
-    @Query("SELECT * FROM billcompany WHERE billName LIKE :billName")
+    @Query("SELECT * FROM billcompany WHERE companyName LIKE :billName")
     fun getBillCompaniesByName(billName: String): Flow<List<BillCompany>>
 
     @Query("SELECT * FROM billcompany WHERE billId = :billId")

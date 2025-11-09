@@ -18,6 +18,7 @@ import com.mintakaaaa.teamproject.data.Property
 import com.mintakaaaa.teamproject.data.PropertyBillCrossRef
 import com.mintakaaaa.teamproject.data.Tenant
 import com.mintakaaaa.teamproject.data.TenantBillCrossRef
+import com.mintakaaaa.teamproject.data.User
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
@@ -29,10 +30,30 @@ class LandlordViewModel(app: Application): AndroidViewModel(app) {
     private val tenantDao = AppDatabase.getDB(app.applicationContext).tenantDAO()
     private val tenantBillDao = AppDatabase.getDB(app.applicationContext).tenantBillDao()
     private val propertyBillDao = AppDatabase.getDB(app.applicationContext).propertyBillDao()
+    private val userDao = AppDatabase.getDB(app.applicationContext).userDao()
 
     private val _allProperties = propertyDao.getAllProperties()
 
     val allProperties: Flow<List<Property>> get() = _allProperties
+
+    private val _allUsers = userDao.getAllUsers()
+    val allUsers: Flow<List<User>> get() = _allUsers
+
+    init {
+        // Currently the app is modelled as having only one user, so...
+        runBlocking { allUsers.collect {
+            // If the DB has no users then create one
+            if (it.isEmpty()) {
+                userDao.addUser(User(""))
+            }
+        }}
+    }
+    // And we have no method to insert users... this is intentional!! If the app has only one
+    // user then there should be _no_ method to do this
+
+    suspend fun updateUser(user: User) {
+        userDao.updateUser(user)
+    }
 
     suspend fun updateProperty(property: Property) {
         propertyDao.updateOrInsertProperty(property)

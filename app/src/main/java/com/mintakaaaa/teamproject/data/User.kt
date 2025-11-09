@@ -1,0 +1,13 @@
+package com.mintakaaaa.teamproject.data
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+// Should this class reference the properties??? i.e. will the app have multiple local users?
+// this should be discussed
+@Entity
+data class User(
+    val emailText: String,
+    @PrimaryKey(autoGenerate = true)
+    var userId: Long = 0
+)
