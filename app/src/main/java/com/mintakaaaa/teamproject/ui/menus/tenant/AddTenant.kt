@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,11 +14,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowDropUp
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -54,6 +58,9 @@ import java.util.Locale
 fun AddTenant() {
     val name = rememberSaveable { mutableStateOf("") }
     val address = rememberSaveable { mutableStateOf("") }
+    val email = rememberSaveable { mutableStateOf("") }
+    val phone = rememberSaveable { mutableStateOf("") }
+    val notes = rememberSaveable { mutableStateOf("") }
 
     Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
         Row(Modifier.fillMaxWidth().background(Color(0xFF122B68))) {
@@ -71,6 +78,7 @@ fun AddTenant() {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .weight(1f)
                 .padding(horizontal = 10.dp)
                 .verticalScroll(rememberScrollState())
         ) {
@@ -83,7 +91,7 @@ fun AddTenant() {
             }
             Row {
                 OutlinedTextField(
-                    placeholder = @Composable { Text("Jimbob") },
+                    placeholder = @Composable { Text("Jimbob", color = Color.LightGray) },
                     value = name.value,
                     onValueChange = { name.value = it },
                     modifier = Modifier.fillMaxWidth()
@@ -115,7 +123,7 @@ fun AddTenant() {
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { expanded.value = true },
-                        placeholder = @Composable { Text("Select address") },
+                        placeholder = @Composable { Text("Select address", color = Color.DarkGray) },
                         readOnly = true,
                         trailingIcon = {
                             Icon(
@@ -142,6 +150,91 @@ fun AddTenant() {
                     }
                 }
             }
+
+            Spacer(Modifier.padding(vertical = 10.dp))
+
+            Row {
+                Text(
+                    text = "Email",
+                    color = Color.Black,
+                    fontSize = 15.sp
+                )
+            }
+            Row {
+                OutlinedTextField(
+                    placeholder = @Composable { Text("JimBob@email.com", color = Color.LightGray) },
+                    value = email.value,
+                    onValueChange = { email.value = it },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
+            Spacer(Modifier.padding(vertical = 10.dp))
+
+            Row {
+                Text(
+                    text = "Phone",
+                    color = Color.Black,
+                    fontSize = 15.sp
+                )
+            }
+            Row {
+                OutlinedTextField(
+                    value = phone.value,
+                    onValueChange = { phone.value = it },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
+            Spacer(Modifier.padding(vertical = 10.dp))
+
+            Row {
+                Text(
+                    text = "Notes (optional)",
+                    color = Color.Black,
+                    fontSize = 15.sp
+                )
+            }
+            Row {
+                OutlinedTextField(
+                    value = notes.value,
+                    onValueChange = { notes.value = it },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
+            Spacer(Modifier.padding(vertical = 10.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TenantButton("Cancel")
+                TenantButton("Add")
+            }
         }
+
+        NavBar()
+    }
+}
+
+@Composable
+fun TenantButton(label: String) {
+    Button(
+        onClick = { },
+        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF122B68)),
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier
+            .padding(horizontal = 4.dp)
+            .height(64.dp)
+            .width(180.dp),
+        contentPadding = PaddingValues(0.dp)
+    ) {
+        Text(
+            text = label,
+            color = Color.White,
+            fontSize = 15.sp
+        )
     }
 }
