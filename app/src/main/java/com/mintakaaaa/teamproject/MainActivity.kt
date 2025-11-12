@@ -80,7 +80,7 @@ fun GreetingPreview() {
     }
 }
 
-@Composable
+/*@Composable
 fun DBExample() {
   TeamProjectTheme {
       // Do NOT create viewModel in a function!!!!!
@@ -116,4 +116,4 @@ fun DBExample() {
           }
       }
   }
-}
+}*/
