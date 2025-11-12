@@ -5,6 +5,9 @@ import androidx.room.ForeignKey
 import androidx.room.ForeignKey.Companion.CASCADE
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.mintakaaaa.teamproject.data.model.BillCompany
+import com.mintakaaaa.teamproject.data.model.Property
+import com.mintakaaaa.teamproject.data.model.Tenant
 
 // File to manage junction tables and relations between other databases
 
