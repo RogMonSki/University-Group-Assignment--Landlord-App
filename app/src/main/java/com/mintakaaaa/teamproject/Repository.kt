@@ -1,11 +1,14 @@
 package com.mintakaaaa.teamproject
 
+import com.mintakaaaa.teamproject.data.TenantBillCrossRef
 import com.mintakaaaa.teamproject.data.dao.BillCompanyDAO
 import com.mintakaaaa.teamproject.data.dao.PropertyBillDAO
 import com.mintakaaaa.teamproject.data.dao.PropertyDAO
 import com.mintakaaaa.teamproject.data.dao.TenantBillDAO
 import com.mintakaaaa.teamproject.data.dao.TenantDAO
 import com.mintakaaaa.teamproject.data.dao.UserDAO
+import com.mintakaaaa.teamproject.data.model.Property
+import com.mintakaaaa.teamproject.data.model.Tenant
 import com.mintakaaaa.teamproject.data.model.User
 import kotlinx.coroutines.flow.Flow
 
@@ -21,7 +24,10 @@ class Repository(
 ) {
 
     fun getAllUsers(): Flow<List<User>> = userDao.getAllUsers()
+    fun getAllProperties(): Flow<List<Property>> = propertyDao.getAllProperties()
+    fun getAllTenants(): Flow<List<Tenant>> = tenantDao.getAllTenants()
 
+    //    USERS----------------------------------------------------------
     suspend fun addUser(user: User) {
         userDao.addUser(user)
         // supabaseClient.insertUser(user) example of where API calls go... TODO much later
@@ -30,6 +36,47 @@ class Repository(
     suspend fun updateUser(user: User) {
         userDao.updateUser(user)
     }
+    //    ----------------------------------------------------------
+
+    //    PROPERTIES----------------------------------------------------------
+    suspend fun insertProperty(property: Property): Long = propertyDao.insertProperty(property)
+    suspend fun updateProperty(property: Property): Int = propertyDao.updateProperty(property)
+    suspend fun updateOrInsertProperty(property: Property) = propertyDao.updateOrInsertProperty(property)
+    suspend fun deleteProperty(property: Property) = propertyDao.deleteProperty(property)
+
+    fun getPropertyById(propertyId: Long): Flow<Property> = propertyDao.getPropertyById(propertyId)
+    fun getPropertiesByName(propertyName: String): Flow<List<Property>> =
+        propertyDao.getPropertiesByName(propertyName)
+
+    fun getPropertiesByAddress(propertyAddress: String): Flow<List<Property>> =
+        propertyDao.getPropertiesByAddress(propertyAddress)
+    //    ----------------------------------------------------------
+
+    //    TENANTS----------------------------------------------------------
+    fun getTenantsByPropertyId(propertyId: Long): Flow<List<Tenant>> =
+        tenantDao.getTenantsByPropertyId(propertyId)
+
+    fun getTenantById(tenantId: Long): Flow<Tenant> =
+        tenantDao.getTenantById(tenantId)
+
+    suspend fun insertTenant(tenant: Tenant) = tenantDao.insertTenant(tenant)
+    suspend fun updateTenant(tenant: Tenant) = tenantDao.updateTenant(tenant)
+    suspend fun updateOrInsertTenant(tenant: Tenant) = tenantDao.updateOrInsertTenant(tenant)
+    suspend fun deleteTenant(tenant: Tenant) = tenantDao.deleteTenant(tenant)
+
+    // TenantBillCrossRef
+    fun getTenantBills(tenantId: Long): Flow<List<TenantBillCrossRef>> =
+        tenantDao.getTenantBills(tenantId)
+
+    suspend fun insertTenantBill(tenantBillCrossRef: TenantBillCrossRef) =
+        tenantDao.insertTenantBill(tenantBillCrossRef)
+
+    suspend fun updateTenantBill(tenantBillCrossRef: TenantBillCrossRef) =
+        tenantDao.updateTenantBill(tenantBillCrossRef)
+
+    suspend fun updateOrInsertTenantBill(tenantBillCrossRef: TenantBillCrossRef) =
+        tenantDao.updateOrInsertTenantBill(tenantBillCrossRef)
+    //    ----------------------------------------------------------
 
 
 }
