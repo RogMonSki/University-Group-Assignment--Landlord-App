@@ -1,5 +1,6 @@
 package com.mintakaaaa.teamproject
 
+import com.mintakaaaa.teamproject.data.PropertyBillCrossRef
 import com.mintakaaaa.teamproject.data.TenantBillCrossRef
 import com.mintakaaaa.teamproject.data.dao.BillCompanyDAO
 import com.mintakaaaa.teamproject.data.dao.PropertyBillDAO
@@ -7,6 +8,7 @@ import com.mintakaaaa.teamproject.data.dao.PropertyDAO
 import com.mintakaaaa.teamproject.data.dao.TenantBillDAO
 import com.mintakaaaa.teamproject.data.dao.TenantDAO
 import com.mintakaaaa.teamproject.data.dao.UserDAO
+import com.mintakaaaa.teamproject.data.model.BillCompany
 import com.mintakaaaa.teamproject.data.model.Property
 import com.mintakaaaa.teamproject.data.model.Tenant
 import com.mintakaaaa.teamproject.data.model.User
@@ -51,6 +53,17 @@ class Repository(
     fun getPropertiesByAddress(propertyAddress: String): Flow<List<Property>> =
         propertyDao.getPropertiesByAddress(propertyAddress)
     //    ----------------------------------------------------------
+
+    //    PROPERTY BILLS----------------------------------------------------------
+    suspend fun insertCrossRef(crossRef: PropertyBillCrossRef): Long = propertyBillDao.insertPropertyBillCrossRef(crossRef)
+    suspend fun updateCrossRef(crossRef: PropertyBillCrossRef): Int = propertyBillDao.updatePropertyBillCrossRef(crossRef)
+    suspend fun deleteBillFromProperty(propertyId: Long, billId: Long) = propertyBillDao.deleteBillFromProperty(propertyId, billId)
+
+    fun getAllCrossRefs(): Flow<List<PropertyBillCrossRef>> = propertyBillDao.getPropertyBillCrossRefs()
+    fun getPropertyBills(propertyId: Long): Flow<List<PropertyBillCrossRef>> = propertyBillDao.getPropertyBills(propertyId)
+    fun getPropertyBillCrossRef(propertyId: Long, billId: Long): Flow<List<PropertyBillCrossRef>> = propertyBillDao.getPropertyBillCrossRef(propertyId, billId)
+
+    suspend fun addBillToProperty(property: Property, billCompany: BillCompany, amountOwed: Double) = propertyBillDao.addBillToProperty(property, billCompany, amountOwed)
 
     //    TENANTS----------------------------------------------------------
     fun getTenantsByPropertyId(propertyId: Long): Flow<List<Tenant>> =
