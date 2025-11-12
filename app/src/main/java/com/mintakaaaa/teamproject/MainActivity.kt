@@ -86,7 +86,7 @@ fun DBExample() {
       // Do NOT create viewModel in a function!!!!!
       // this is just to demonstrate how the viewModel is created...
       val landlordViewModel: LandlordViewModel = viewModel()
-      val appDb = AppDatabase.getDB(applicationContext)
+      //val appDb = AppDatabase.getDB(applicationContext)
       val scope = rememberCoroutineScope()
       val allProperties by landlordViewModel.allProperties.collectAsState(listOf())
       Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
@@ -107,10 +107,10 @@ fun DBExample() {
                           )
                       }
                   }) {
-                      Greeting(
+                      /*Greeting(
                           greeting = property.address + bill.billName,
                           modifier = Modifier.padding(innerPadding)
-                      )
+                      )*/
                   }
               }
           }
