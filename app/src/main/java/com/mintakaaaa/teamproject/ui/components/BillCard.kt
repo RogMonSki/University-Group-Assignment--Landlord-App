@@ -1,0 +1,119 @@
+package com.mintakaaaa.teamproject.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+@Composable
+fun BillCard (
+    // pass in bill here...
+    // right now putting fake params in...
+    overdue: Int // days overdue
+) {
+    var checked by remember { mutableStateOf(false) }
+
+    Card(colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
+        modifier = Modifier.fillMaxWidth()) {
+        Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = if (overdue > 0) Icons.Rounded.Warning else Icons.Rounded.CheckCircle,
+                contentDescription = if (overdue > 0) "Warning" else "Check",
+                tint = if (overdue > 0) Color(0xFFE42222) else Color(0xFF6BD561),
+
+                modifier = Modifier
+                    .size(30.dp)
+                    .align(Alignment.CenterVertically)
+                    .padding(end = 4.dp)
+            )
+            Text(text= if (overdue > 0) "3 days overdue" else "Paid", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.weight(1f))
+            Text(text = "Octopus",
+                Modifier
+                    .background(
+                        color = Color(0XFFFF71CF),
+                        shape = RoundedCornerShape(8.dp)
+                    )
+                    .padding(horizontal = 8.dp, vertical = 2.dp))
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
+        ) {
+            Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                Text("Amount due")
+                Text("£67.00")
+            }
+            Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                Text("Payment due")
+                Text("26/10/25")
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (overdue > 0) {
+                    Button(onClick = { /*TODO*/ }, shape = RoundedCornerShape(5.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF193371),
+                            contentColor = Color.White
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(
+                            defaultElevation = 6.dp,
+                            pressedElevation = 10.dp
+                        ),
+                        modifier = Modifier.padding(top = 4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.Send,
+                            contentDescription = "A",
+                            tint = Color.White
+                        )
+                        Text(text = "SEND REMINDER", modifier = Modifier.padding(start = 4.dp))
+                    }
+                }
+                Spacer(Modifier.weight(1f))
+                Text(text = "Paid")
+                Spacer(modifier = Modifier.width(10.dp))
+
+                Switch(
+                    checked = checked,
+                    onCheckedChange = { checked = it },
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = Color(0xFF193371),
+                        checkedTrackColor = Color(0xFFC4C9D0)
+                    )
+                )
+            }
+        }
+    }
+}

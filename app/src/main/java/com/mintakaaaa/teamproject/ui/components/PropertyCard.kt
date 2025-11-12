@@ -1,0 +1,126 @@
+package com.mintakaaaa.teamproject.ui.components
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.mintakaaaa.teamproject.R
+
+
+@Composable
+fun PropertyCard(
+    actionNeeded: Boolean,
+    expanded: Boolean = false
+    // would pass in the property object with all its data into this function and access data from inside
+    // for now im just making it all the same...
+    // other params also will need changing like action needed...
+) {
+    Card(colors = CardDefaults.cardColors(containerColor = Color.White), modifier = Modifier.fillMaxWidth(),
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp)
+    ) {
+        Row(modifier = Modifier.fillMaxWidth().padding(8.dp)) {
+            Column(modifier = Modifier.weight(0.5f).padding(end = 10.dp)) {
+                Image(
+                    painter = painterResource(id = R.drawable.house), // ofc this image will come from property object... not stored in drawable folder lol
+                    contentDescription = "Property",
+                    modifier = Modifier.clip(RoundedCornerShape(5.dp))
+                )
+            }
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text("Flat 31b, The Moor, S13AB")
+                if (actionNeeded) {
+                    Row(verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .padding(top = 4.dp)
+                            .background(
+                                color = Color(0x34FF3131),
+                                shape = RoundedCornerShape(8.dp)
+                            )
+                            .padding(horizontal = 6.dp, vertical = 1.dp)) {
+                        Icon(
+                            imageVector = Icons.Rounded.Warning,
+                            contentDescription = "a",
+                            tint = Color(0xFFE42222),
+                            modifier = Modifier
+                                .size(25.dp)
+                                .align(Alignment.CenterVertically)
+                                .padding(end = 4.dp)
+                        )
+                        Text(text = "1 BILL OVERDUE", fontSize = 14.sp)
+                    }
+                }
+                else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Rounded.CheckCircle,
+                            contentDescription = "Expand",
+                            tint = Color(0xFF5BD65B),
+                            modifier = Modifier
+                                .size(25.dp)
+                                .align(Alignment.CenterVertically)
+                                .padding(end = 4.dp)
+                        )
+                        Text(text= "No action needed", fontSize = 14.sp)
+                    }
+                }
+            }
+            Column {
+                Icon(
+                    imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                    contentDescription = if (expanded) "Collapse" else "Expand",
+                    tint = Color.Black
+                )
+            }
+        }
+
+        if (expanded) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .background(Color(0xFFF6F6F6))
+                    .padding(8.dp)) {
+
+                Row{
+                    Text(text = "Tenants", fontSize = 14.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text(text = "2", fontSize = 14.sp)
+                }
+                Row{
+                    Text(text = "Utility Suppliers", fontSize = 14.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text(text = "3", fontSize = 14.sp)
+                }
+                Row{
+                    Text(text = "Distance to you", fontSize = 14.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text(text = "0.6km", fontSize = 14.sp)
+                }
+
+            }
+        }
+    }
+}
+
