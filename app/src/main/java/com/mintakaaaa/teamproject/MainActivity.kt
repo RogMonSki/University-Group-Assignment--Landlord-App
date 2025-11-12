@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.composable
 import androidx.compose.ui.tooling.preview.Preview
@@ -39,9 +40,14 @@ import com.mintakaaaa.teamproject.screens.*
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Initialize the geolocation manager class (maybe this would count as a ViewModel??
+        // - should we move it into LandlordViewModel????)
+        val geolocationManager = GeolocationManager(this, this.activityResultRegistry)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
+            // Easy to get location (and will automatically update itself)
+            val location by geolocationManager.location.collectAsState(initial = null)
             TeamProjectTheme {
                 MainScreen()
             }
