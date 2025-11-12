@@ -53,6 +53,8 @@ import com.mintakaaaa.teamproject.ui.components.NavBar
 import com.mintakaaaa.teamproject.ui.components.OwedPropertyRow
 import java.util.Locale
 
+
+
 @Preview
 @Composable
 fun AddTenant() {
@@ -210,8 +212,8 @@ fun AddTenant() {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TenantButton("Cancel")
-                TenantButton("Add")
+                TenantButton("Cancel", TenantButtons.CANCEL)
+                TenantButton("Add", TenantButtons.ADD)
             }
         }
 
@@ -219,22 +221,3 @@ fun AddTenant() {
     }
 }
 
-@Composable
-fun TenantButton(label: String) {
-    Button(
-        onClick = { },
-        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF122B68)),
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier
-            .padding(horizontal = 4.dp)
-            .height(64.dp)
-            .width(180.dp),
-        contentPadding = PaddingValues(0.dp)
-    ) {
-        Text(
-            text = label,
-            color = Color.White,
-            fontSize = 15.sp
-        )
-    }
-}

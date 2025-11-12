@@ -210,8 +210,8 @@ fun EditTenant() {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TenantButton("Cancel")
-                TenantButton("Edit")
+                TenantButton("Cancel", TenantButtons.CANCEL)
+                TenantButton("Edit", TenantButtons.EDIT)
             }
         }
 
