@@ -1,4 +1,4 @@
-package com.mintakaaaa.teamproject.ui.menus.tenant
+package com.mintakaaaa.teamproject.ui.components
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
