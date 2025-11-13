@@ -1,5 +1,6 @@
 package com.mintakaaaa.teamproject.screens
 
+import android.icu.text.SimpleDateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,9 +37,15 @@ import androidx.compose.material3.DatePickerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.intl.Locale
 import com.mintakaaaa.teamproject.ui.components.NavBar
 import com.mintakaaaa.teamproject.ui.components.TenantButton
 import com.mintakaaaa.teamproject.ui.components.TenantButtons
+import java.time.LocalDate
+import java.util.Date
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -50,6 +57,7 @@ fun AddBill() {
     val rate = rememberSaveable { mutableStateOf("") }
     val billingDate = rememberSaveable { mutableStateOf("") }
     val notes = rememberSaveable { mutableStateOf("") }
+    var selectedDate by remember { mutableStateOf<Long?>(null) }
 
     Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
         Row(Modifier.fillMaxWidth().background(Color(0xFF122B68))) {
@@ -170,32 +178,9 @@ fun AddBill() {
 
 
             Row {
-                @Composable
-                fun DatePickerModalInput(
-                    onDateSelected: (Long?) -> Unit,
-                    onDismiss: () -> Unit
-                ){
-                    val datePickerState = rememberDatePickerState()
 
-                    DatePickerDialog(
-                        onDismissRequest = onDismiss,
-                        confirmButton = {
-                            TextButton(onClick = {
-                                onDateSelected(datePickerState.selectedDateMillis)
-                                onDismiss()
-                            }) {
-                                Text("OK")
-                            }
-                        },
-                        dismissButton = {
-                            TextButton(onClick = onDismiss) {
-                                Text("Cancel")
-                            }
-                        }
-                    ) {
-                        DatePicker(state = datePickerState)
-                    }
-                }
+                val datePickerState = rememberDatePickerState(initialSelectedDateMillis = System.currentTimeMillis())
+                DatePicker(state = datePickerState, modifier = Modifier.padding(16.dp))
 
             }
 
@@ -217,4 +202,10 @@ fun AddBill() {
     }
 
 }
+
+fun Locale.Companion.getDefault() {
+    TODO("Not yet implemented")
+}
+
+
 
