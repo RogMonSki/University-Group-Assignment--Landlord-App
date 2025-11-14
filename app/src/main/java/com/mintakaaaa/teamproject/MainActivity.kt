@@ -1,6 +1,5 @@
 package com.mintakaaaa.teamproject
 
-import AddPropertyScreen
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -65,7 +64,7 @@ fun MainScreen() {
             composable("settings") { SettingsScreen() }
 
             //Property screens
-            composable("addProperty") { AddPropertyScreen(navController) }
+            composable("addProperty") { AddPropertyScreen(navController, viewModel) }
         }
     }
 }

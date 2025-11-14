@@ -27,10 +27,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mintakaaaa.teamproject.R
+import com.mintakaaaa.teamproject.data.model.Property
 
 
 @Composable
 fun PropertyCard(
+    property: Property,
     actionNeeded: Boolean,
     expanded: Boolean = false
     // would pass in the property object with all its data into this function and access data from inside
@@ -50,7 +52,7 @@ fun PropertyCard(
             }
 
             Column(modifier = Modifier.weight(1f)) {
-                Text("Flat 31b, The Moor, S13AB")
+                Text(property.address)
                 if (actionNeeded) {
                     Row(verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
