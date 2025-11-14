@@ -1,7 +1,6 @@
-package com.mintakaaaa.teamproject.data
+package com.mintakaaaa.teamproject.data.model
 
 import androidx.room.Entity
-import androidx.room.Ignore
 import androidx.room.PrimaryKey
 
 @Entity

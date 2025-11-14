@@ -1,7 +1,8 @@
-package com.mintakaaaa.teamproject.data
+package com.mintakaaaa.teamproject.data.dao
 
 import androidx.room.Dao
 import androidx.room.Query
+import com.mintakaaaa.teamproject.data.TenantBillCrossRef
 import kotlinx.coroutines.flow.Flow
 
 @Dao

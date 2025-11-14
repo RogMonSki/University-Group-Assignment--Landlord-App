@@ -1,9 +1,12 @@
-package com.mintakaaaa.teamproject.data
+package com.mintakaaaa.teamproject.data.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
+import com.mintakaaaa.teamproject.data.PropertyBillCrossRef
+import com.mintakaaaa.teamproject.data.model.BillCompany
+import com.mintakaaaa.teamproject.data.model.Property
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -27,7 +30,8 @@ interface PropertyBillDAO {
     suspend fun updatePropertyBillCrossRef(propertyBillCrossRef: PropertyBillCrossRef): Int
 
     suspend fun addBillToProperty(property: Property, billCompany: BillCompany, amountOwed: Double) {
-        val propertyBillCrossRef = PropertyBillCrossRef(property.propertyId, billCompany.billId, amountOwed)
+        val propertyBillCrossRef =
+            PropertyBillCrossRef(property.propertyId, billCompany.billId, amountOwed)
         if (updatePropertyBillCrossRef(propertyBillCrossRef) == 0) {
             propertyBillCrossRef.propertyBillId = insertPropertyBillCrossRef(propertyBillCrossRef)
         }
