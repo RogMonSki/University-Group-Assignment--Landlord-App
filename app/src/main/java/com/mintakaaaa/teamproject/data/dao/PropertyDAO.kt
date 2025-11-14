@@ -1,4 +1,4 @@
-package com.mintakaaaa.teamproject.data
+package com.mintakaaaa.teamproject.data.dao
 
 import androidx.room.Dao
 import androidx.room.Delete
@@ -6,8 +6,8 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import com.mintakaaaa.teamproject.data.model.Property
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.onEmpty
 
 @Dao
 interface PropertyDAO {
