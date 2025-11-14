@@ -9,19 +9,27 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 
 enum class TenantButtons {
     CANCEL, ADD, EDIT
 }
 
 @Composable
-fun TenantButton(label: String, button: TenantButtons) {
+fun TenantButton(navController: NavController, button: TenantButtons, label: String, details: List<MutableState<String>>?) {
     Button(
-        onClick = { },
+        onClick = {
+            when (button) {
+                TenantButtons.ADD -> { }
+                TenantButtons.EDIT -> { }
+                TenantButtons.CANCEL -> navController.popBackStack()
+            }
+        },
         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF122B68)),
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier

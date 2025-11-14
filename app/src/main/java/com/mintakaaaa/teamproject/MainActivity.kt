@@ -66,6 +66,9 @@ fun MainScreen() {
 
             //Property screens
             composable("addProperty") { AddPropertyScreen(navController) }
+
+            //Tenant screens
+            composable("addTenant") { AddTenantScreen(navController, viewModel) }
         }
     }
 }

@@ -30,13 +30,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mintakaaaa.teamproject.ui.components.NavBar
+import androidx.navigation.NavHostController
 import com.mintakaaaa.teamproject.ui.components.TenantButton
 import com.mintakaaaa.teamproject.ui.components.TenantButtons
+import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
-@Preview
 @Composable
-fun EditTenant() {
+fun EditTenantScreen(navController: NavHostController, viewModel: LandlordViewModel) {
     val name = rememberSaveable { mutableStateOf("") }
     val address = rememberSaveable { mutableStateOf("") }
     val email = rememberSaveable { mutableStateOf("") }
@@ -196,8 +196,9 @@ fun EditTenant() {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TenantButton("Cancel", TenantButtons.CANCEL)
-                TenantButton("Edit", TenantButtons.EDIT)
+                TenantButton(navController, TenantButtons.CANCEL, "Cancel", null)
+                val details = listOf(name, address, email, phone, notes)
+                TenantButton(navController, TenantButtons.EDIT, "Edit", details)
             }
         }
     }

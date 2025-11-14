@@ -25,6 +25,9 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
         Button(onClick = { navController.navigate("addProperty") }) {
             Text("Add Property")
         }
+        Button(onClick = { navController.navigate("addTenant") }) {
+            Text("Add Tenant")
+        }
         users.forEach { user -> Text("${user.userId}, email: ${user.emailText}") }
     }
 }
