@@ -27,13 +27,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
-import com.mintakaaaa.teamproject.ui.components.NavBar
 import com.mintakaaaa.teamproject.ui.components.PropertyCard
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
@@ -42,6 +44,7 @@ import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewModel) {
     val users by viewModel.allUsers.collectAsState(initial = emptyList())
     val properties by viewModel.allProperties.collectAsState(initial = emptyList())
+    var expandedPropertyId by remember { mutableStateOf<Long?>(null) }
     Column(modifier = Modifier
         .fillMaxSize()
         .background(Color(0xFFE8EBF4))) {
@@ -126,7 +129,16 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
             properties.forEach { property ->
                 PropertyCard(
                     property = property,
-                    actionNeeded = false
+                    actionNeeded = false,
+                    expanded = expandedPropertyId == property.propertyId,
+                    onToggleExpand = {
+                        expandedPropertyId = if (expandedPropertyId ==
+                            property.propertyId) {
+                            null  //collapse if already expanded
+                        } else {
+                            property.propertyId  //expand the property
+                        }
+                    }
                 )
             }
             /* PropertyCard(false)

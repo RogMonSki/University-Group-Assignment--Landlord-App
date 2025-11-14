@@ -2,6 +2,7 @@ package com.mintakaaaa.teamproject.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,12 +35,15 @@ import com.mintakaaaa.teamproject.data.model.Property
 fun PropertyCard(
     property: Property,
     actionNeeded: Boolean,
-    expanded: Boolean = false
+    expanded: Boolean = false,
+    onToggleExpand: () -> Unit = {}
     // would pass in the property object with all its data into this function and access data from inside
     // for now im just making it all the same...
     // other params also will need changing like action needed...
 ) {
-    Card(colors = CardDefaults.cardColors(containerColor = Color.White), modifier = Modifier.fillMaxWidth(),
+    Card(colors = CardDefaults.cardColors(containerColor = Color.White), modifier = Modifier
+        .fillMaxWidth()
+        .clickable { onToggleExpand() },
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp)
     ) {
         Row(modifier = Modifier.fillMaxWidth().padding(8.dp)) {
