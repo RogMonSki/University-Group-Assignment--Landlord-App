@@ -11,16 +11,12 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import com.google.android.gms.location.CurrentLocationRequest
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
-import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.Task
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.runBlocking
 
 class GeolocationManager(mainActivity: Activity, private val registry: ActivityResultRegistry)
@@ -71,7 +67,7 @@ class GeolocationManager(mainActivity: Activity, private val registry: ActivityR
                 val previousLocation = latestLocation
                 // If we expect the latest location to be out of date in the time it would take to
                 // perform an expensive location update, then
-                if ((latestLocation?.elapsedRealtimeAgeMillis ?: 0) > maxAllowedAge - expensiveTime) {
+                if ((latestLocation?.elapsedRealtimeAgeMillis ?: maxAllowedAge) > maxAllowedAge - expensiveTime) {
                     // Force an expensive update
                     updateLocationExpensive()
                 }
@@ -168,5 +164,24 @@ class GeolocationManager(mainActivity: Activity, private val registry: ActivityR
             // Currently, we do not manage cancelling of the location task...
             executeLocationTask(fusedLocationClient.getCurrentLocation(currentLocationRequest, null))
         }
+    }
+
+    suspend fun getAddressFromLocation(location: Location): Address? {
+        var address: Address? = null
+        var errorOccurred = false
+        val listener = object : Geocoder.GeocodeListener {
+            override fun onGeocode(addresses: List<Address?>) {
+                address = addresses.last()
+            }
+
+            override fun onError(errorMessage: String?) {
+                errorOccurred = true
+            }
+        }
+        geocoder.getFromLocation(location.latitude, location.longitude, 1, listener)
+        while (address == null && !errorOccurred) {
+            delay(100)
+        }
+        return address
     }
 }
