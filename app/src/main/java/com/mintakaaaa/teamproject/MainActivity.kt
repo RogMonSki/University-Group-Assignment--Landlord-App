@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.composable
@@ -16,8 +17,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mintakaaaa.teamproject.ui.theme.TeamProjectTheme
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
+import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.navigation.BottomNavigationBar
 import com.mintakaaaa.teamproject.screens.*
+import com.mintakaaaa.teamproject.screens.SettingsScreen
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModelFactory
 
@@ -62,7 +65,7 @@ fun MainScreen() {
             composable("portfolio") { PortfolioScreen(navController, viewModel) }
             composable("bills") { BillsScreen() }
             composable("dashboard") { DashboardScreen() }
-            composable("settings") { SettingsScreen() }
+            composable("settings") { SettingsScreen(navController, viewModel) }
 
             //Property screens
             composable("addProperty") { AddPropertyScreen(navController) }

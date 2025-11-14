@@ -25,7 +25,7 @@ class Repository(
     private val billCompanyDao: BillCompanyDAO
 ) {
 
-    fun getAllUsers(): Flow<List<User>> = userDao.getAllUsers()
+    fun getUser(): Flow<User> = userDao.getUser()
     fun getAllProperties(): Flow<List<Property>> = propertyDao.getAllProperties()
     fun getAllPropertyBillCrossRefs(): Flow<List<PropertyBillCrossRef>> = propertyBillDao.getPropertyBillCrossRefs()
 
@@ -41,6 +41,13 @@ class Repository(
 
     suspend fun updateUser(user: User) {
         userDao.updateUser(user)
+    }
+
+    suspend fun updateContactText(id: Long, newText: String) {
+        userDao.updateContactText(id, newText)
+    }
+    suspend fun updatePaymentText(id: Long, newText: String) {
+        userDao.updatePaymentText(id, newText)
     }
     //    ----------------------------------------------------------
 

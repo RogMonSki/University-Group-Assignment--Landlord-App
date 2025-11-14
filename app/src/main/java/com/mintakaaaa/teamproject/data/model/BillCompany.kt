@@ -11,3 +11,8 @@ data class BillCompany(
     var companyName: String,
     @PrimaryKey(autoGenerate = true) var billId: Long = 0
 )
+
+// TODO:
+// should we name this just Bill?
+// company is just a string column in the bill table (the only values the user can enter for these
+// would be specified by a dropdown in the UI

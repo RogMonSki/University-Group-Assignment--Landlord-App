@@ -12,11 +12,12 @@ import com.mintakaaaa.teamproject.data.model.Tenant
 
 import com.mintakaaaa.teamproject.data.model.User
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class LandlordViewModel(private val repository: Repository): ViewModel() {
 
-    val allUsers = repository.getAllUsers()
+    val user = repository.getUser()
     val allProperties = repository.getAllProperties()
     val allPropertyBillCrossRefs: Flow<List<PropertyBillCrossRef>> =
         repository.getAllPropertyBillCrossRefs()
@@ -30,7 +31,10 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     // We have no method to insert users... this is intentional!! If the app has only one
     // user then there should be no method to do this
 
+    fun addUser(user: User) = viewModelScope.launch { repository.addUser(user) }
     fun updateUser(user: User) = viewModelScope.launch { repository.updateUser(user) }
+    fun updateContactText(id: Long, newText: String) = viewModelScope.launch { repository.updateContactText(id, newText) }
+    fun updatePaymentText(id: Long, newText: String) = viewModelScope.launch { repository.updatePaymentText(id, newText) }
     //    ----------------------------------------------------------
 
     //    PROPERTIES----------------------------------------------------------

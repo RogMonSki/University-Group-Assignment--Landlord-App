@@ -1,9 +1,11 @@
 package com.mintakaaaa.teamproject
 
 import android.content.Context
+import android.util.Log
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.mintakaaaa.teamproject.data.model.BillCompany
 import com.mintakaaaa.teamproject.data.dao.BillCompanyDAO
 import com.mintakaaaa.teamproject.data.model.Property
@@ -16,9 +18,19 @@ import com.mintakaaaa.teamproject.data.dao.TenantBillDAO
 import com.mintakaaaa.teamproject.data.dao.TenantDAO
 import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.data.dao.UserDAO
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
-// TODO: later add callback for adding dummy data... good for testing...
-@Database(entities = [Tenant::class, BillCompany::class, Property::class, PropertyBillCrossRef::class, TenantBillCrossRef::class, User::class], version = 1)
+@Database(entities =
+    [Tenant::class,
+        BillCompany::class,
+        Property::class,
+        PropertyBillCrossRef::class,
+        TenantBillCrossRef::class,
+        User::class
+    ],
+    version = 1)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun tenantDAO(): TenantDAO
     abstract fun billCompanyDAO(): BillCompanyDAO
@@ -33,10 +45,31 @@ abstract class AppDatabase : RoomDatabase() {
 
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
+
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
-                    "landlord-db").build()
+                    "landlord-db"
+                )
+                    .fallbackToDestructiveMigration(true)
+                    .addCallback(object : Callback() {
+                        override fun onCreate(db: SupportSQLiteDatabase) {
+                            super.onCreate(db)
+
+                            // prepopulate SINGLE guaranteed landlord user
+                            CoroutineScope(Dispatchers.IO).launch {
+                                val dao = INSTANCE?.userDao()
+                                val count = dao?.getUserCount() ?: 0
+                                if (count == 0) {
+                                    dao?.addUser(
+                                        User(contactText = "", paymentText = "", emailText = "")
+                                    )
+                                }
+                            }
+                        }
+                    })
+                    .build()
+
                 INSTANCE = instance
                 instance
             }
