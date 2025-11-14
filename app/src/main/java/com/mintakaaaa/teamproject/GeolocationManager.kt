@@ -2,6 +2,8 @@ package com.mintakaaaa.teamproject
 
 import android.Manifest
 import android.app.Activity
+import android.location.Address
+import android.location.Geocoder
 import android.location.Location
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.contract.ActivityResultContracts
@@ -9,10 +11,17 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import com.google.android.gms.location.CurrentLocationRequest
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.Task
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.transform
+import kotlinx.coroutines.runBlocking
 
 class GeolocationManager(mainActivity: Activity, private val registry: ActivityResultRegistry)
     : DefaultLifecycleObserver {
@@ -26,6 +35,17 @@ class GeolocationManager(mainActivity: Activity, private val registry: ActivityR
     // Ensure the result of an expensive location update will be at most 10 seconds old
     var expensiveMaxAge: Long = 10000
     private var latestLocation: Location? = null
+
+    private val geocoder = Geocoder(mainActivity.applicationContext)
+
+    // Must be mutableStateFlow so that we can emit values from the geocoder callback
+    private val _locationName: MutableStateFlow<Address?> = MutableStateFlow(null)
+
+    // Public access to the address name
+    val address: StateFlow<Address?> = _locationName
+
+    // runBlocking is safe here, as this will only block in exceptional circumstances
+    private val geocodeListener = Geocoder.GeocodeListener { addresses -> runBlocking{ _locationName.emit(addresses.last()) } }
     // Use a flow here for a simple way of updating the co-ords automatically :3
     // Why not use android's requestLocationUpdates()? Well...
     //      - As per android's own docs, "This is the recommended way...and is safer than alternatives
@@ -48,6 +68,7 @@ class GeolocationManager(mainActivity: Activity, private val registry: ActivityR
             // Continually emit updated values of the location
             while (true) {
                 gottenLocation = false
+                val previousLocation = latestLocation
                 // If we expect the latest location to be out of date in the time it would take to
                 // perform an expensive location update, then
                 if ((latestLocation?.elapsedRealtimeAgeMillis ?: 0) > maxAllowedAge - expensiveTime) {
@@ -66,6 +87,8 @@ class GeolocationManager(mainActivity: Activity, private val registry: ActivityR
                 // If the location has actually been updated, (i.e. if something goes wrong,
                 // do not overwrite a good value with null)
                 if (latestLocation != null) {
+                    // Update the address
+                    geocoder.getFromLocation(latestLocation!!.latitude, latestLocation!!.longitude, 1, geocodeListener)
                     // Then emit the new location
                     emit(latestLocation)
                 }

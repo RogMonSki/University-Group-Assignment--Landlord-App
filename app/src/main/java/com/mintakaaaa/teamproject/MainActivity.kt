@@ -1,6 +1,7 @@
 package com.mintakaaaa.teamproject
 
 import AddPropertyScreen
+import android.location.Geocoder
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -35,6 +36,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             // Easy to get location (and will automatically update itself)
             val location by geolocationManager.location.collectAsState(initial = null)
+            val addressName by geolocationManager.address.collectAsState(initial = null)
             TeamProjectTheme {
                 MainScreen()
             }
