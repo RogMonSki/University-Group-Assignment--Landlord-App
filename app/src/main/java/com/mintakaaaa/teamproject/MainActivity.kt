@@ -66,6 +66,17 @@ fun MainScreen() {
             //Property screens
             composable("addProperty") { AddPropertyScreen(navController, viewModel) }
             composable("addBill") { AddBillScreen(navController, viewModel) }
+            composable("propertyDetails/{propertyId}") { backStackEntry ->
+                val propertyId =
+                    backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
+                if (propertyId != null) {
+                    PropertyDetailsScreen(
+                        propertyId = propertyId,
+                        viewModel = viewModel,
+                        navController = navController
+                    )
+                }
+            }
         }
     }
 }

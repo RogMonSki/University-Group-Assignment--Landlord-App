@@ -36,17 +36,20 @@ fun PropertyCard(
     property: Property,
     actionNeeded: Boolean,
     expanded: Boolean = false,
-    onToggleExpand: () -> Unit = {}
+    onToggleExpand: () -> Unit = {},
+    onClick: () -> Unit = {}
     // would pass in the property object with all its data into this function and access data from inside
     // for now im just making it all the same...
     // other params also will need changing like action needed...
 ) {
     Card(colors = CardDefaults.cardColors(containerColor = Color.White), modifier = Modifier
-        .fillMaxWidth()
-        .clickable { onToggleExpand() },
+        .fillMaxWidth(),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp)
     ) {
-        Row(modifier = Modifier.fillMaxWidth().padding(8.dp)) {
+        Row(modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+            .padding(8.dp)) {
             Column(modifier = Modifier.weight(0.5f).padding(end = 10.dp)) {
                 Image(
                     painter = painterResource(id = R.drawable.house), // ofc this image will come from property object... not stored in drawable folder lol
@@ -95,9 +98,11 @@ fun PropertyCard(
             }
             Column {
                 Icon(
-                    imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                    imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else
+                        Icons.Filled.KeyboardArrowDown,
                     contentDescription = if (expanded) "Collapse" else "Expand",
-                    tint = Color.Black
+                    tint = Color.Black,
+                    modifier = Modifier.clickable { onToggleExpand() }
                 )
             }
         }

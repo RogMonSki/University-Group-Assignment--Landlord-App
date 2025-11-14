@@ -138,6 +138,9 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
                         } else {
                             property.propertyId  //expand the property
                         }
+                    },
+                    onClick = {
+                        navController.navigate("propertyDetails/${property.propertyId}")
                     }
                 )
             }
