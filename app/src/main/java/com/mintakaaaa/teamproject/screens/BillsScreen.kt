@@ -25,7 +25,6 @@ fun BillsScreen(navController: NavHostController) {
             Text("Bills Screen")
         }
 
-        // Floating Action Button
         FloatingActionButton(
             onClick = { navController.navigate("addBill") },
             containerColor = Color(0xFF193371),
