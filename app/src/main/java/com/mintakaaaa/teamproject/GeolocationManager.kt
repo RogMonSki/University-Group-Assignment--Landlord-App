@@ -184,4 +184,23 @@ class GeolocationManager(mainActivity: Activity, private val registry: ActivityR
         }
         return address
     }
+
+    suspend fun getAddressFromName(addressName: String): Address? {
+        var address: Address? = null
+        var errorOccurred = false
+        val listener = object : Geocoder.GeocodeListener {
+            override fun onGeocode(addresses: List<Address?>) {
+                address = addresses.last()
+            }
+
+            override fun onError(errorMessage: String?) {
+                errorOccurred = true
+            }
+        }
+        geocoder.getFromLocationName(addressName, 1, listener)
+        while (address == null && !errorOccurred) {
+            delay(100)
+        }
+        return address
+    }
 }
