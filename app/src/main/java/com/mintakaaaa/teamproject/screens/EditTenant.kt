@@ -104,7 +104,12 @@ fun EditTenant() {
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { expanded.value = true },
-                        placeholder = @Composable { Text("Select address", color = Color.DarkGray) },
+                        placeholder = @Composable {
+                            Text(
+                                "Select address",
+                                color = Color.DarkGray
+                            )
+                        },
                         readOnly = true,
                         trailingIcon = {
                             Icon(
@@ -195,7 +200,5 @@ fun EditTenant() {
                 TenantButton("Edit", TenantButtons.EDIT)
             }
         }
-
-        NavBar()
     }
 }
