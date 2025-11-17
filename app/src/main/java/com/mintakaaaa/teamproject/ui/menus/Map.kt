@@ -29,53 +29,35 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.pm.ShortcutInfoCompat
 import com.mintakaaaa.teamproject.MapStyle
 import com.mintakaaaa.teamproject.ui.components.NavBar
-import org.maplibre.android.MapLibre
-import org.maplibre.android.geometry.LatLng
-import org.maplibre.android.maps.Style
-import org.ramani.compose.CameraPosition
-import org.ramani.compose.MapLibre
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.*
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.compose.*
 
 @Preview
 @Composable
 fun Map(
     modifier: Modifier = Modifier
 ){
-    val context = LocalContext.current
-
-    val styleBuilder = remember {
-        val styleManager = MapStyle(context)
-        val style = when (val result = styleManager.setupStyle()) {
-            is MapStyle.StyleSetupResult.Error -> {
-                throw result.exception
-            }
-
-            is MapStyle.StyleSetupResult.Success -> result.styleFile
+    val sheffield = LatLng(53.3829, -1.4659)
+    val cameraPositionState = rememberCameraPositionState {
+        position = CameraPosition.fromLatLngZoom(sheffield, 12f)
+    }
+    Box (
+        modifier = Modifier.fillMaxSize()
+    ) {
+        Column() {
+            GoogleMap (
+                modifier = Modifier.fillMaxSize(),
+                cameraPositionState = cameraPositionState
+            )
         }
-        Style.Builder().fromUri(
-            Uri.fromFile(style).toString()
-        )
-    }
-
-    val cameraPosition = rememberSaveable {
-        CameraPosition(
-            target = LatLng(35.9103, 14.419),
-            zoom = 11.0,
-        )
-    }
-    Box () {
-        Surface (
-            modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.background
+        Column(
+            modifier = Modifier.align(Alignment.BottomCenter)
         ) {
-            MapLibre(
-                modifier = modifier,
-                styleBuilder = styleBuilder,
-                cameraPosition = cameraPosition
-            ) {
-
-            }
+            NavBar()
         }
-        NavBar()
     }
 
 }
