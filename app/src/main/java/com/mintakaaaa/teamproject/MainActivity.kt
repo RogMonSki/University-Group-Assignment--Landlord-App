@@ -48,7 +48,7 @@ fun MainScreen() {
         db.tenantBillDao(),
         db.propertyDAO(),
         db.propertyBillDao(),
-        db.billCompanyDAO()
+        db.billDAO()
     )
     val viewModel: LandlordViewModel = viewModel(factory = LandlordViewModelFactory(repository))
 
@@ -63,7 +63,7 @@ fun MainScreen() {
         ) {
             //Main bottom nav screens
             composable("portfolio") { PortfolioScreen(navController, viewModel) }
-            composable("bills") { BillsScreen() }
+            composable("bills") { BillsScreen(navController, viewModel) }
             composable("dashboard") { DashboardScreen() }
             composable("settings") { SettingsScreen(navController, viewModel) }
 

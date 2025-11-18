@@ -5,7 +5,7 @@ import androidx.room.ForeignKey
 import androidx.room.ForeignKey.Companion.CASCADE
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import com.mintakaaaa.teamproject.data.model.BillCompany
+import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.data.model.Property
 import com.mintakaaaa.teamproject.data.model.Tenant
 
@@ -18,26 +18,26 @@ import com.mintakaaaa.teamproject.data.model.Tenant
         onDelete = CASCADE,
         onUpdate = CASCADE
     ), ForeignKey(
-        entity = BillCompany::class,
-        parentColumns = ["billId"],
+        entity = Bill::class,
+        parentColumns = ["id"],
         childColumns = ["billId"],
         onDelete = CASCADE,
         onUpdate = CASCADE,
     )],
-    // Slight speed-up from indexing by propertyId and billId, also allows for the UNIQUE constraint
+
     indices = [Index(value = ["propertyId", "billId"], unique = true)])
-data class PropertyBillCrossRef(
+data class PropertyBill(
     var propertyId: Long,
     var billId: Long,
     // Amount that all the property's tenants need to have payed
-    var amountOwed: Double,
+//    var amountOwed: Double,
     @PrimaryKey(autoGenerate = true)
-    // Needed so that the tenants can reference it
+
     var propertyBillId: Long = 0,
 )
 
 @Entity(primaryKeys = ["propertyBillId", "tenantId"], foreignKeys = [ForeignKey(
-    entity = PropertyBillCrossRef::class,
+    entity = PropertyBill::class,
     parentColumns = ["propertyBillId"],
     childColumns = ["propertyBillId"],
     onDelete = CASCADE,
@@ -49,7 +49,7 @@ data class PropertyBillCrossRef(
     onDelete = CASCADE,
     onUpdate = CASCADE
 )])
-data class TenantBillCrossRef(
+data class TenantBill(
     // Needed so that the tenants can reference it
     var propertyBillId: Long,
     var tenantId: Long,

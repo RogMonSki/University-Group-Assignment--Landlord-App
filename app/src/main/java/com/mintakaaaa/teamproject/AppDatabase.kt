@@ -1,19 +1,18 @@
 package com.mintakaaaa.teamproject
 
 import android.content.Context
-import android.util.Log
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
-import com.mintakaaaa.teamproject.data.model.BillCompany
-import com.mintakaaaa.teamproject.data.dao.BillCompanyDAO
+import com.mintakaaaa.teamproject.data.model.Bill
+import com.mintakaaaa.teamproject.data.dao.BillDAO
 import com.mintakaaaa.teamproject.data.model.Property
-import com.mintakaaaa.teamproject.data.PropertyBillCrossRef
+import com.mintakaaaa.teamproject.data.PropertyBill
 import com.mintakaaaa.teamproject.data.dao.PropertyBillDAO
 import com.mintakaaaa.teamproject.data.dao.PropertyDAO
 import com.mintakaaaa.teamproject.data.model.Tenant
-import com.mintakaaaa.teamproject.data.TenantBillCrossRef
+import com.mintakaaaa.teamproject.data.TenantBill
 import com.mintakaaaa.teamproject.data.dao.TenantBillDAO
 import com.mintakaaaa.teamproject.data.dao.TenantDAO
 import com.mintakaaaa.teamproject.data.model.User
@@ -24,16 +23,16 @@ import kotlinx.coroutines.launch
 
 @Database(entities =
     [Tenant::class,
-        BillCompany::class,
+        Bill::class,
         Property::class,
-        PropertyBillCrossRef::class,
-        TenantBillCrossRef::class,
+        PropertyBill::class,
+        TenantBill::class,
         User::class
     ],
     version = 1)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun tenantDAO(): TenantDAO
-    abstract fun billCompanyDAO(): BillCompanyDAO
+    abstract fun billDAO(): BillDAO
     abstract fun propertyDAO(): PropertyDAO
     abstract fun tenantBillDao(): TenantBillDAO
     abstract fun propertyBillDao(): PropertyBillDAO
@@ -58,12 +57,26 @@ abstract class AppDatabase : RoomDatabase() {
 
                             // prepopulate SINGLE guaranteed landlord user
                             CoroutineScope(Dispatchers.IO).launch {
-                                val dao = INSTANCE?.userDao()
-                                val count = dao?.getUserCount() ?: 0
+                                val userDao = INSTANCE!!.userDao()
+                                val count = userDao.getUserCount()
                                 if (count == 0) {
-                                    dao?.addUser(
+                                    userDao.addUser(
                                         User(contactText = "", paymentText = "", emailText = "")
                                     )
+
+                                    val propertyDao = INSTANCE!!.propertyDAO();
+                                    val property = Property("abc", "house")
+                                    val propertyId = propertyDao.insertProperty(property)
+
+                                    val billDAO = INSTANCE!!.billDAO()
+                                    val bill = Bill(
+                                        propertyId = propertyId,
+                                        supplierName = "octopus",
+                                        billType = "electric",
+                                        amountDue = 100.0,
+                                        dueDate = 100000 // rest are optionals...
+                                    )
+                                    billDAO.insertBill(bill)
                                 }
                             }
                         }

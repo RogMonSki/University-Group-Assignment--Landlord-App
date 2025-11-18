@@ -1,14 +1,14 @@
 package com.mintakaaaa.teamproject
 
-import com.mintakaaaa.teamproject.data.PropertyBillCrossRef
-import com.mintakaaaa.teamproject.data.TenantBillCrossRef
-import com.mintakaaaa.teamproject.data.dao.BillCompanyDAO
+import com.mintakaaaa.teamproject.data.PropertyBill
+import com.mintakaaaa.teamproject.data.TenantBill
+import com.mintakaaaa.teamproject.data.dao.BillDAO
 import com.mintakaaaa.teamproject.data.dao.PropertyBillDAO
 import com.mintakaaaa.teamproject.data.dao.PropertyDAO
 import com.mintakaaaa.teamproject.data.dao.TenantBillDAO
 import com.mintakaaaa.teamproject.data.dao.TenantDAO
 import com.mintakaaaa.teamproject.data.dao.UserDAO
-import com.mintakaaaa.teamproject.data.model.BillCompany
+import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.data.model.Property
 import com.mintakaaaa.teamproject.data.model.Tenant
 import com.mintakaaaa.teamproject.data.model.User
@@ -22,16 +22,16 @@ class Repository(
     private val tenantBillDao: TenantBillDAO,
     private val propertyDao: PropertyDAO,
     private val propertyBillDao: PropertyBillDAO,
-    private val billCompanyDao: BillCompanyDAO
+    private val billDao: BillDAO
 ) {
 
     fun getUser(): Flow<User> = userDao.getUser()
     fun getAllProperties(): Flow<List<Property>> = propertyDao.getAllProperties()
-    fun getAllPropertyBillCrossRefs(): Flow<List<PropertyBillCrossRef>> = propertyBillDao.getPropertyBillCrossRefs()
+    fun getAllPropertyBillCrossRefs(): Flow<List<PropertyBill>> = propertyBillDao.getPropertyBillCrossRefs()
 
     fun getAllTenants(): Flow<List<Tenant>> = tenantDao.getAllTenants()
-    fun getAllTenantBills(): Flow<List<TenantBillCrossRef>> = tenantBillDao.getAllTenantBills()
-    fun getAllBillCompanies(): Flow<List<BillCompany>> = billCompanyDao.getAllBillCompanies()
+    fun getAllTenantBills(): Flow<List<TenantBill>> = tenantBillDao.getAllTenantBills()
+    fun getAllBillCompanies(): Flow<List<Bill>> = billDao.getAllBillCompanies()
 
     //    USERS----------------------------------------------------------
     suspend fun addUser(user: User) {
@@ -66,14 +66,14 @@ class Repository(
     //    ----------------------------------------------------------
 
     //    PROPERTY BILLS----------------------------------------------------------
-    suspend fun insertCrossRef(crossRef: PropertyBillCrossRef): Long = propertyBillDao.insertPropertyBillCrossRef(crossRef)
-    suspend fun updateCrossRef(crossRef: PropertyBillCrossRef): Int = propertyBillDao.updatePropertyBillCrossRef(crossRef)
+    suspend fun insertCrossRef(crossRef: PropertyBill): Long = propertyBillDao.insertPropertyBillCrossRef(crossRef)
+    suspend fun updateCrossRef(crossRef: PropertyBill): Int = propertyBillDao.updatePropertyBillCrossRef(crossRef)
     suspend fun deleteBillFromProperty(propertyId: Long, billId: Long) = propertyBillDao.deleteBillFromProperty(propertyId, billId)
 
-    fun getPropertyBills(propertyId: Long): Flow<List<PropertyBillCrossRef>> = propertyBillDao.getPropertyBills(propertyId)
-    fun getPropertyBillCrossRef(propertyId: Long, billId: Long): Flow<List<PropertyBillCrossRef>> = propertyBillDao.getPropertyBillCrossRef(propertyId, billId)
+    fun getPropertyBills(propertyId: Long): Flow<List<PropertyBill>> = propertyBillDao.getPropertyBills(propertyId)
+    fun getPropertyBillCrossRef(propertyId: Long, billId: Long): Flow<List<PropertyBill>> = propertyBillDao.getPropertyBillCrossRef(propertyId, billId)
 
-    suspend fun addBillToProperty(property: Property, billCompany: BillCompany, amountOwed: Double) = propertyBillDao.addBillToProperty(property, billCompany, amountOwed)
+    suspend fun addBillToProperty(property: Property, billCompany: Bill) = propertyBillDao.addBillToProperty(property, billCompany)
 
     //    TENANTS----------------------------------------------------------
     fun getTenantsByPropertyId(propertyId: Long): Flow<List<Tenant>> =
@@ -88,37 +88,37 @@ class Repository(
     suspend fun deleteTenant(tenant: Tenant) = tenantDao.deleteTenant(tenant)
 
     // TenantBillCrossRef
-    fun getTenantBills(tenantId: Long): Flow<List<TenantBillCrossRef>> =
+    fun getTenantBills(tenantId: Long): Flow<List<TenantBill>> =
         tenantDao.getTenantBills(tenantId)
 
-    suspend fun insertTenantBill(tenantBillCrossRef: TenantBillCrossRef) =
-        tenantDao.insertTenantBill(tenantBillCrossRef)
+    suspend fun insertTenantBill(tenantBill: TenantBill) =
+        tenantDao.insertTenantBill(tenantBill)
 
-    suspend fun updateTenantBill(tenantBillCrossRef: TenantBillCrossRef) =
-        tenantDao.updateTenantBill(tenantBillCrossRef)
+    suspend fun updateTenantBill(tenantBill: TenantBill) =
+        tenantDao.updateTenantBill(tenantBill)
 
-    suspend fun updateOrInsertTenantBill(tenantBillCrossRef: TenantBillCrossRef) =
-        tenantDao.updateOrInsertTenantBill(tenantBillCrossRef)
+    suspend fun updateOrInsertTenantBill(tenantBill: TenantBill) =
+        tenantDao.updateOrInsertTenantBill(tenantBill)
     //    ----------------------------------------------------------
 
     //    TENANT BILLS----------------------------------------------------------
-    fun getAllBillsOfProperty(propertyId: Long): Flow<List<TenantBillCrossRef>> =
+    fun getAllBillsOfProperty(propertyId: Long): Flow<List<TenantBill>> =
         tenantBillDao.getAllBillsOfProperty(propertyId)
     //----------------------------------------------------------
 
     //    BILL COMPANY----------------------------------------------------------
-    suspend fun insertBill(billCompany: BillCompany): Long = billCompanyDao.insertBill(billCompany)
-    suspend fun updateBill(billCompany: BillCompany): Int = billCompanyDao.updateBill(billCompany)
-    suspend fun deleteBill(billCompany: BillCompany) = billCompanyDao.deleteBill(billCompany)
-    suspend fun updateOrInsertBill(billCompany: BillCompany) = billCompanyDao.updateOrInsertBill(billCompany)
+    suspend fun insertBill(billCompany: Bill): Long = billDao.insertBill(billCompany)
+    suspend fun updateBill(billCompany: Bill): Int = billDao.updateBill(billCompany)
+    suspend fun deleteBill(billCompany: Bill) = billDao.deleteBill(billCompany)
+    suspend fun updateOrInsertBill(billCompany: Bill) = billDao.updateOrInsertBill(billCompany)
 
-    fun getBillCompaniesByType(billType: String): Flow<List<BillCompany>> =
-        billCompanyDao.getBillCompaniesByType(billType)
-    fun getBillCompaniesByName(billName: String): Flow<List<BillCompany>> =
-        billCompanyDao.getBillCompaniesByName(billName)
-    fun getBillCompanyById(billId: Long): Flow<BillCompany> =
-        billCompanyDao.getBillCompanyById(billId)
-    fun getBillCompaniesOfProperty(propertyId: Long): Flow<List<BillCompany>> =
-        billCompanyDao.getBillCompaniesOfProperty(propertyId)
+    fun getBillCompaniesByType(billType: String): Flow<List<Bill>> =
+        billDao.getBillCompaniesByType(billType)
+    fun getBillCompaniesByName(billName: String): Flow<List<Bill>> =
+        billDao.getBillCompaniesByName(billName)
+    fun getBillCompanyById(billId: Long): Flow<Bill> =
+        billDao.getBillCompanyById(billId)
+    fun getBillCompaniesOfProperty(propertyId: Long): Flow<List<Bill>> =
+        billDao.getBillCompaniesOfProperty(propertyId)
     //----------------------------------------------------------
 }

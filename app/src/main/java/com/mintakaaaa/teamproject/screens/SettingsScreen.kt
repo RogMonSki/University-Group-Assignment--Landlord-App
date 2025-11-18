@@ -53,6 +53,7 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
     var contactText by remember(user) { mutableStateOf(user.contactText) }
     var paymentText by remember(user) { mutableStateOf(user.paymentText) }
 
+    var email by remember { mutableStateOf(user.emailText) }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
 
@@ -137,10 +138,8 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
                     Text(text = "Email", fontSize = 14.sp, fontWeight = FontWeight.Bold)
 
                     OutlinedTextField(
-                        value = paymentText,
-                        onValueChange = { newText ->
-                            paymentText = newText
-                        },
+                        value = email,
+                        onValueChange = { email = it },
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(top = 5.dp),

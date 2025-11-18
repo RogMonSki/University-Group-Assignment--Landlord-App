@@ -11,5 +11,5 @@ data class User(
     var id: Long = 0,
     val contactText: String = "",
     val paymentText: String = "",
-    val emailText: String
+    val emailText: String = "",
 )

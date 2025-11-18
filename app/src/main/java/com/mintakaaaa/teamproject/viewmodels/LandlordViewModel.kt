@@ -4,28 +4,27 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.mintakaaaa.teamproject.Repository
-import com.mintakaaaa.teamproject.data.PropertyBillCrossRef
-import com.mintakaaaa.teamproject.data.TenantBillCrossRef
-import com.mintakaaaa.teamproject.data.model.BillCompany
+import com.mintakaaaa.teamproject.data.PropertyBill
+import com.mintakaaaa.teamproject.data.TenantBill
+import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.data.model.Property
 import com.mintakaaaa.teamproject.data.model.Tenant
 
 import com.mintakaaaa.teamproject.data.model.User
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class LandlordViewModel(private val repository: Repository): ViewModel() {
 
     val user = repository.getUser()
     val allProperties = repository.getAllProperties()
-    val allPropertyBillCrossRefs: Flow<List<PropertyBillCrossRef>> =
+    val allPropertyBillCrossRefs: Flow<List<PropertyBill>> =
         repository.getAllPropertyBillCrossRefs()
 
     val allTenants = repository.getAllTenants()
-    val allTenantBills: Flow<List<TenantBillCrossRef>> = repository.getAllTenantBills()
+    val allTenantBills: Flow<List<TenantBill>> = repository.getAllTenantBills()
 
-    val allBillCompanies: Flow<List<BillCompany>> = repository.getAllBillCompanies()
+    val allBillCompanies: Flow<List<Bill>> = repository.getAllBillCompanies()
 
     //    USERS----------------------------------------------------------
     // We have no method to insert users... this is intentional!! If the app has only one
@@ -55,33 +54,33 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     //    ----------------------------------------------------------
 
     // PROPERTY BILLS----------------------------------------------------------
-    fun insertCrossRef(crossRef: PropertyBillCrossRef) { // TODO: this would be addBillToProperty(), where you have Property object, and Bill
+    fun insertCrossRef(crossRef: PropertyBill) { // TODO: this would be addBillToProperty(), where you have Property object, and Bill
         viewModelScope.launch {
             repository.insertCrossRef(crossRef)
         }
     }
 
-    fun updateCrossRef(crossRef: PropertyBillCrossRef) {
+    fun updateCrossRef(crossRef: PropertyBill) {
         viewModelScope.launch {
             repository.updateCrossRef(crossRef)
         }
     }
 
-    fun removeBillFromProperty(property: Property, billCompany: BillCompany) {
+    fun removeBillFromProperty(property: Property, billCompany: Bill) {
         viewModelScope.launch {
-            repository.deleteBillFromProperty(property.propertyId, billCompany.billId)
+            repository.deleteBillFromProperty(property.propertyId, billCompany.id)
         }
     }
 
-    fun getPropertyBills(propertyId: Long): Flow<List<PropertyBillCrossRef>> =
+    fun getPropertyBills(propertyId: Long): Flow<List<PropertyBill>> =
         repository.getPropertyBills(propertyId)
 
-    fun getPropertyBillCrossRef(propertyId: Long, billId: Long): Flow<List<PropertyBillCrossRef>> =
+    fun getPropertyBillCrossRef(propertyId: Long, billId: Long): Flow<List<PropertyBill>> =
         repository.getPropertyBillCrossRef(propertyId, billId)
 
-    fun addBillToProperty(property: Property, billCompany: BillCompany, amountOwed: Double) {
+    fun addBillToProperty(property: Property, billCompany: Bill) {
         viewModelScope.launch {
-            repository.addBillToProperty(property, billCompany, amountOwed)
+            repository.addBillToProperty(property, billCompany)
         }
     }
     //    ----------------------------------------------------------
@@ -104,41 +103,41 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     //    ----------------------------------------------------------
 
     //    TENANT BILLS----------------------------------------------------------
-    fun getAllBillsOfProperty(propertyId: Long): Flow<List<TenantBillCrossRef>> =
+    fun getAllBillsOfProperty(propertyId: Long): Flow<List<TenantBill>> =
         repository.getAllBillsOfProperty(propertyId)
 
-    fun getBillsOfTenant(tenant: Tenant): Flow<List<TenantBillCrossRef>> =
+    fun getBillsOfTenant(tenant: Tenant): Flow<List<TenantBill>> =
         repository.getTenantBills(tenant.tenantId)
 
     //    ----------------------------------------------------------
 
 
     //    BILL COMPANY----------------------------------------------------------
-    fun getBillCompaniesByType(billType: String): Flow<List<BillCompany>> =
+    fun getBillCompaniesByType(billType: String): Flow<List<Bill>> =
         repository.getBillCompaniesByType(billType)
 
-    fun getBillCompaniesByName(billName: String): Flow<List<BillCompany>> =
+    fun getBillCompaniesByName(billName: String): Flow<List<Bill>> =
         repository.getBillCompaniesByName(billName)
 
-    fun getBillCompanyById(billId: Long): Flow<BillCompany> =
+    fun getBillCompanyById(billId: Long): Flow<Bill> =
         repository.getBillCompanyById(billId)
 
-    fun getBillCompaniesOfProperty(propertyId: Long): Flow<List<BillCompany>> =
+    fun getBillCompaniesOfProperty(propertyId: Long): Flow<List<Bill>> =
         repository.getBillCompaniesOfProperty(propertyId)
 
-    fun insertBill(billCompany: BillCompany) {
+    fun insertBill(billCompany: Bill) {
         viewModelScope.launch { repository.insertBill(billCompany) }
     }
 
-    fun updateBill(billCompany: BillCompany) {
+    fun updateBill(billCompany: Bill) {
         viewModelScope.launch { repository.updateBill(billCompany) }
     }
 
-    fun deleteBill(billCompany: BillCompany) {
+    fun deleteBill(billCompany: Bill) {
         viewModelScope.launch { repository.deleteBill(billCompany) }
     }
 
-    fun updateOrInsertBill(billCompany: BillCompany) {
+    fun updateOrInsertBill(billCompany: Bill) {
         viewModelScope.launch { repository.updateOrInsertBill(billCompany) }
     }
     //    ----------------------------------------------------------
