@@ -1,8 +1,273 @@
+package com.mintakaaaa.teamproject.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddPhotoAlternate
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
+import com.mintakaaaa.teamproject.data.model.Property
+import com.mintakaaaa.teamproject.ui.components.MenuHeader
+import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.OutlinedButton
 
 @Composable
-fun EditPropertyScreen() {
+fun EditPropertyScreen(
+    propertyId: Long,
+    navController: NavHostController,
+    viewModel: LandlordViewModel
+) {
+    val property by viewModel.getPropertyById(propertyId).collectAsState(initial = null)
+    var address by rememberSaveable { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf("") }
+    var directions by rememberSaveable { mutableStateOf("") }
+    var expandedDropdown by remember { mutableStateOf(false) }
 
-    Text("Edit Property Screen")
+    /*todo*/
+    val utilityOptions = listOf("Octopus", "Yorkshire Water", "British Gas", "Eon", "Wifinity")
+        var selectedUtilitiesList by rememberSaveable {
+        mutableStateOf(listOf<String>()) }
+    val selectedUtilities = selectedUtilitiesList.toSet()
+
+    LaunchedEffect(property) {
+        if (property != null) {
+            address = property!!.address
+            name = property!!.name
+            // todo: other properties
+        }
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFE8EBF4))
+            .verticalScroll(rememberScrollState())
+    ) {
+        MenuHeader("Edit Property")
+
+        Column(modifier = Modifier.padding(16.dp)) {
+
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text("Property Name (optional)") },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+
+            OutlinedTextField(
+                value = address,
+                onValueChange = { address = it },
+                label = { Text("Address") },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // these buttons are dummy for now
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Button(
+                    onClick = { /* TODO */ },
+                    shape = RoundedCornerShape(5.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF193371),
+                        contentColor = Color.White
+                    ),
+                    elevation = ButtonDefaults.buttonElevation(
+                        defaultElevation = 6.dp,
+                        pressedElevation = 10.dp
+                    ),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("From Geolocation")
+                }
+
+                OutlinedButton(
+                    onClick = { /* TODO*/ },
+                    shape = RoundedCornerShape(5.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF193371),
+                        contentColor = Color.White
+                    ),
+                    elevation = ButtonDefaults.buttonElevation(
+                        defaultElevation = 6.dp,
+                        pressedElevation = 10.dp
+                    ),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text("From Map")
+                }
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+
+            OutlinedTextField(
+                value = directions,
+                onValueChange = { directions = it },
+                label = { Text("Directions (optional)") },
+                modifier = Modifier.fillMaxWidth(),
+                minLines = 3
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Property Image placeholder
+            Text("Property Image (optional)")
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Button(
+                onClick = { /* TODO: Add image later */ },
+                shape = RoundedCornerShape(5.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF193371),
+                    contentColor = Color.White
+                ),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 6.dp,
+                    pressedElevation = 10.dp
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(
+                    imageVector = Icons.Default.AddPhotoAlternate,
+                    contentDescription = "Add Image",
+                    tint = Color.White
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Add Image (DUMMY)")
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Utility Suppliers Multi-Select Dropdown
+            Text("Utility Suppliers")
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Box {
+                OutlinedTextField(
+                    value = if (selectedUtilities.isEmpty()) "" else selectedUtilities.joinToString(
+                        ", "
+                    ),
+                    onValueChange = { },
+                    label = { Text("Select utilities") },
+                    modifier = Modifier.fillMaxWidth(),
+                    readOnly = true,
+                    trailingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.ArrowDropDown,
+                            contentDescription = "Dropdown",
+                            modifier = Modifier.clickable { expandedDropdown = !expandedDropdown }
+                        )
+                    }
+                )
+
+                DropdownMenu(
+                    expanded = expandedDropdown,
+                    onDismissRequest = { expandedDropdown = false },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    utilityOptions.forEach { utility ->
+                        DropdownMenuItem(
+                            text = {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Checkbox(
+                                        checked = utility in selectedUtilities,
+                                        onCheckedChange = {
+                                            selectedUtilitiesList = if (it) {
+                                                selectedUtilitiesList + utility
+                                            } else {
+                                                selectedUtilitiesList - utility
+                                            }
+                                        }
+                                    )
+                                    Text(utility)
+                                }
+                            },
+                            onClick = {
+                                selectedUtilitiesList = if (utility in selectedUtilities) {
+                                    selectedUtilitiesList - utility
+                                } else {
+                                    selectedUtilitiesList + utility
+                                }
+                            }
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Cancel and save buttons
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                OutlinedButton(
+                    onClick = { navController.popBackStack() },
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = Color(0xFF193371)
+                    )
+                ) {
+                    Text("Cancel")
+                }
+
+                Button(
+                    onClick = {
+                        if (address.isNotEmpty() && property != null) {
+                            val updatedProperty = property!!.copy(
+                                address = address,
+                                name = name
+                            )
+                            viewModel.updateProperty(updatedProperty)
+                            navController.popBackStack()
+                        }
+                    },
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(5.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF193371)
+                    ),
+                    elevation = ButtonDefaults.buttonElevation(
+                        defaultElevation = 6.dp,
+                        pressedElevation = 10.dp
+                    )
+                ) {
+                    Text("Save")
+                }
+            }
+        }
+    }
 }

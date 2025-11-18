@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddPhotoAlternate
@@ -84,23 +85,34 @@ fun AddPropertyScreen(navController: NavHostController, viewModel: LandlordViewM
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                OutlinedButton(
-                    onClick = { /* TODO: Add geolocation later */ },
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = Color(0xFF193371)
-                    )
-
+                Button(
+                    onClick = { /* TODO */ },
+                    shape = RoundedCornerShape(5.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF193371),
+                        contentColor = Color.White
+                    ),
+                    elevation = ButtonDefaults.buttonElevation(
+                        defaultElevation = 6.dp,
+                        pressedElevation = 10.dp
+                    ),
+                    modifier = Modifier.weight(1f)
                 ) {
                     Text("From Geolocation")
                 }
 
                 OutlinedButton(
-                    onClick = { /* TODO: Add map picker later */ },
+                    onClick = { /* TODO*/ },
+                    shape = RoundedCornerShape(5.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF193371),
+                        contentColor = Color.White
+                    ),
+                    elevation = ButtonDefaults.buttonElevation(
+                        defaultElevation = 6.dp,
+                        pressedElevation = 10.dp
+                    ),
                     modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = Color(0xFF193371)
-                    )
                 ) {
                     Text("From Map")
                 }
@@ -121,13 +133,23 @@ fun AddPropertyScreen(navController: NavHostController, viewModel: LandlordViewM
             Text("Property Image (optional)")
             Spacer(modifier = Modifier.height(8.dp))
 
-            OutlinedButton(
+            Button(
                 onClick = { /* TODO: Add image later */ },
+                shape = RoundedCornerShape(5.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF193371),
+                    contentColor = Color.White
+                ),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 6.dp,
+                    pressedElevation = 10.dp
+                ),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(
                     imageVector = Icons.Default.AddPhotoAlternate,
-                    contentDescription = "Add Image"
+                    contentDescription = "Add Image",
+                    tint = Color.White
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Add Image (DUMMY)")
@@ -205,7 +227,6 @@ fun AddPropertyScreen(navController: NavHostController, viewModel: LandlordViewM
                 ) {
                     Text("Cancel")
                 }
-
                 // Add Button
                 Button(
                     onClick = {

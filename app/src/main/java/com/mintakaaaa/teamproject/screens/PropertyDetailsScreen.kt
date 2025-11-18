@@ -48,7 +48,7 @@ fun PropertyDetailsScreen(
     val properties by viewModel.allProperties
         .collectAsState(initial = emptyList())
 
-    val property = properties.firstOrNull { it.propertyId ==
+    val property = properties.firstOrNull { it.id ==
             propertyId }
 
     Column(
@@ -118,7 +118,8 @@ fun PropertyDetailsScreen(
                     Text(text = "Octopus, Yorkshire Water, Wifinity")
 
                     Button(
-                        onClick = { /*TODO*/ }, shape = RoundedCornerShape(5.dp),
+                        onClick = { navController.navigate("editProperty/${propertyId}")},
+                        shape = RoundedCornerShape(5.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color(0xFF193371),
                             contentColor = Color.White

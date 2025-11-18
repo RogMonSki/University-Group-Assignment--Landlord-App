@@ -37,17 +37,19 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.ui.components.PropertyCard
+import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 
 @Composable
 fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewModel) {
-    val users by viewModel.allUsers.collectAsState(initial = emptyList())
+    val user by viewModel.user.collectAsState(initial = User(id = 0, contactText = "", paymentText = "", emailText= ""))
     val properties by viewModel.allProperties.collectAsState(initial = emptyList())
     var expandedPropertyId by remember { mutableStateOf<Long?>(null) }
     Column(modifier = Modifier
         .fillMaxSize()
         .background(Color(0xFFE8EBF4))) {
+
 
         MenuHeader("Property Portfolio")
 
@@ -130,17 +132,17 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
                 PropertyCard(
                     property = property,
                     actionNeeded = false,
-                    expanded = expandedPropertyId == property.propertyId,
+                    expanded = expandedPropertyId == property.id,
                     onToggleExpand = {
                         expandedPropertyId = if (expandedPropertyId ==
-                            property.propertyId) {
+                            property.id) {
                             null  //collapse if already expanded
                         } else {
-                            property.propertyId  //expand the property
+                            property.id  //expand the property
                         }
                     },
                     onClick = {
-                        navController.navigate("propertyDetails/${property.propertyId}")
+                        navController.navigate("propertyDetails/${property.id}")
                     }
                 )
             }
@@ -167,5 +169,6 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
                 Icon(Icons.Default.Add, contentDescription = "Add")
             }
         }
+        Text("${user.id}, email: ${user.emailText}")
     }
 }
