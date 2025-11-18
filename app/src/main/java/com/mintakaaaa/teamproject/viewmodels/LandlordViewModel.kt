@@ -37,6 +37,8 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     //    ----------------------------------------------------------
 
     //    PROPERTIES----------------------------------------------------------
+    fun getPropertyById(id: Long): Flow<Property> =
+        repository.getPropertyById(id)
     fun getPropertiesByName(name: String): Flow<List<Property>> =
         repository.getPropertiesByName(name)
 
@@ -72,7 +74,10 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
         }
     }
 
-    fun getPropertyBills(propertyId: Long): Flow<List<PropertyBill>> =
+//    fun getPropertyBills(propertyId: Long): Flow<List<PropertyBill>> =
+//        repository.getPropertyBills(propertyId)
+
+    fun getPropertyBills(propertyId: Long): Flow<List<Bill>> =
         repository.getPropertyBills(propertyId)
 
     fun getPropertyBillCrossRef(propertyId: Long, billId: Long): Flow<List<PropertyBill>> =
@@ -119,8 +124,8 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     fun getBillCompaniesByName(billName: String): Flow<List<Bill>> =
         repository.getBillCompaniesByName(billName)
 
-    fun getBillCompanyById(billId: Long): Flow<Bill> =
-        repository.getBillCompanyById(billId)
+    fun getBillById(billId: Long): Flow<Bill> =
+        repository.getBillById(billId)
 
     fun getBillCompaniesOfProperty(propertyId: Long): Flow<List<Bill>> =
         repository.getBillCompaniesOfProperty(propertyId)

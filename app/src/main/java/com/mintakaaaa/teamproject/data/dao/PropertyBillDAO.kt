@@ -31,6 +31,8 @@ interface PropertyBillDAO {
 
     // wont need this
     // not using a linker table since its a 1-many not many-many relationship
+    // bill won't float around the db without being assigned to a property
+    // bill is assigned as soon as it's made...
     suspend fun addBillToProperty(property: Property, bill: Bill) {
         val propertyBill = PropertyBill(property.propertyId, bill.id)
 //        if (updatePropertyBillCrossRef(propertyBill) == 0) {

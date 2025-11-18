@@ -1,11 +1,19 @@
 package com.mintakaaaa.teamproject.screens
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.mintakaaaa.teamproject.data.model.Property
 import com.mintakaaaa.teamproject.data.model.User
@@ -15,10 +23,13 @@ import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 fun BillsScreen(navController: NavHostController, viewModel: LandlordViewModel) {
     val properties by viewModel.allProperties.collectAsState(initial = emptyList())
 //    val firstProperty = properties.firstOrNull()
+    val currentTimeMillis = System.currentTimeMillis()
 
     Column() {
         Text("Bills Screen")
-        properties.forEach { PropertyBill(it) }
+        properties.forEach {
+            Text(it.name)
+            PropertyBills( navController,viewModel, it, currentTimeMillis) }
 //        firstProperty?.let {
 //            Text(firstProperty.name)
 //        }
@@ -26,8 +37,37 @@ fun BillsScreen(navController: NavHostController, viewModel: LandlordViewModel) 
 }
 
 @Composable
-fun PropertyBill(property: Property) {
-
-    Text(property.name)
-
+fun PropertyBills(
+    navController: NavHostController,
+    viewModel: LandlordViewModel,
+    property: Property,
+    currentTimeMillis: Long
+) {
+    val propertyBills by viewModel.getPropertyBills(property.propertyId).collectAsState(initial = emptyList())
+    propertyBills.forEach { bill ->
+        Text(bill.supplierName)
+        if (bill.dueDate < currentTimeMillis) {
+            Text("Overdue")
+            Button(
+                onClick = { navController.navigate("emailReminder/${bill.id}/${property.propertyId}") },
+                shape = RoundedCornerShape(5.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF193371),
+                    contentColor = Color.White
+                ),
+                elevation = ButtonDefaults.buttonElevation(
+                    defaultElevation = 6.dp,
+                    pressedElevation = 10.dp
+                ),
+                modifier = Modifier.padding(top = 4.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.Send,
+                    contentDescription = "Send email",
+                    tint = Color.White
+                )
+                Text(text = "SEND REMINDER", modifier = Modifier.padding(start = 4.dp))
+            }
+        }
+    }
 }

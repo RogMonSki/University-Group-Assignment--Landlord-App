@@ -70,7 +70,9 @@ class Repository(
     suspend fun updateCrossRef(crossRef: PropertyBill): Int = propertyBillDao.updatePropertyBillCrossRef(crossRef)
     suspend fun deleteBillFromProperty(propertyId: Long, billId: Long) = propertyBillDao.deleteBillFromProperty(propertyId, billId)
 
-    fun getPropertyBills(propertyId: Long): Flow<List<PropertyBill>> = propertyBillDao.getPropertyBills(propertyId)
+//    fun getPropertyBills(propertyId: Long): Flow<List<PropertyBill>> = propertyBillDao.getPropertyBills(propertyId)
+    fun getPropertyBills(propertyId: Long): Flow<List<Bill>> = billDao.getPropertyBills(propertyId)
+
     fun getPropertyBillCrossRef(propertyId: Long, billId: Long): Flow<List<PropertyBill>> = propertyBillDao.getPropertyBillCrossRef(propertyId, billId)
 
     suspend fun addBillToProperty(property: Property, billCompany: Bill) = propertyBillDao.addBillToProperty(property, billCompany)
@@ -116,8 +118,8 @@ class Repository(
         billDao.getBillCompaniesByType(billType)
     fun getBillCompaniesByName(billName: String): Flow<List<Bill>> =
         billDao.getBillCompaniesByName(billName)
-    fun getBillCompanyById(billId: Long): Flow<Bill> =
-        billDao.getBillCompanyById(billId)
+    fun getBillById(billId: Long): Flow<Bill> =
+        billDao.getBillById(billId)
     fun getBillCompaniesOfProperty(propertyId: Long): Flow<List<Bill>> =
         billDao.getBillCompaniesOfProperty(propertyId)
     //----------------------------------------------------------

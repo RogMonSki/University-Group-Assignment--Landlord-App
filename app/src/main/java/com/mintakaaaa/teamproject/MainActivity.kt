@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.composable
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
 import com.mintakaaaa.teamproject.ui.theme.TeamProjectTheme
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
@@ -53,6 +54,7 @@ fun MainScreen() {
     val viewModel: LandlordViewModel = viewModel(factory = LandlordViewModelFactory(repository))
 
     val navController = rememberNavController()
+
     Scaffold(
         bottomBar = { BottomNavigationBar(navController) }
     ) { paddingValues ->
@@ -69,6 +71,17 @@ fun MainScreen() {
 
             //Property screens
             composable("addProperty") { AddPropertyScreen(navController) }
+
+            composable("emailReminder/{billId}/{propertyId}") { backStackEntry: NavBackStackEntry ->
+                val billId = backStackEntry.arguments?.getString("billId")?.toLongOrNull()
+                val propertyId = backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
+
+                if (billId != null && propertyId != null) {
+                    EmailReminderScreen(navController, viewModel, billId, propertyId)
+                } else {
+                    //todo: handle invalid params
+                }
+            }
         }
     }
 }

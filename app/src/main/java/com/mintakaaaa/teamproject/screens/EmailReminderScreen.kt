@@ -1,4 +1,4 @@
-package com.mintakaaaa.teamproject.ui.menus.email
+package com.mintakaaaa.teamproject.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -14,9 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cancel
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Preview
-import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -25,6 +23,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,20 +36,40 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
+import com.mintakaaaa.teamproject.data.model.Bill
+import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.ui.components.NavBar
+import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
-@Preview
 @Composable
-fun EmailPaymentRequestForm() {
-    var subjectLineText by remember { mutableStateOf("") } // TODO: get from params
+fun EmailReminderScreen(
+    navController: NavHostController, viewModel: LandlordViewModel,
+    billId: Long, propertyId: Long
+) {
+    val bill by viewModel.getBillById(billId).collectAsState(initial = null)
+    val property by viewModel.getPropertyById(propertyId).collectAsState(initial = null)
 
-    var paymentText by remember { mutableStateOf("") } // TODO: later get from DB if exists else ""
-    var contactText by remember { mutableStateOf("") } // TODO: later get from DB if exists else ""
+    var subjectLineText by remember { mutableStateOf("") }
+    var amountDueText by remember { mutableStateOf("") }
+    LaunchedEffect(bill, property) {
+        if (bill != null && property != null) {
+            subjectLineText = "${property!!.name} bill: ${bill!!.supplierName}"
+            amountDueText = "${bill!!.amountDue}"
+        }
+    }
+
+    val user by viewModel.user.collectAsState(initial = User(id = 0, contactText = "", paymentText = "", emailText= ""))
+    var contactText by remember(user) { mutableStateOf(user.contactText) }
+    var paymentText by remember(user) { mutableStateOf(user.paymentText) }
+
 
     var extraNotesText by remember { mutableStateOf("") }
 
-    Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
+    Column(Modifier
+        .fillMaxSize()
+        .background(Color(0xFFE8EBF4))) {
 
         MenuHeader("Bill Payment Request")
 
@@ -58,7 +78,9 @@ fun EmailPaymentRequestForm() {
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
         ) {
-            Card(colors = CardDefaults.cardColors(containerColor = Color.White), modifier = Modifier.fillMaxWidth().padding(10.dp),
+            Card(colors = CardDefaults.cardColors(containerColor = Color.White), modifier = Modifier
+                .fillMaxWidth()
+                .padding(10.dp),
                 elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
             ) {
                 Column(Modifier.padding(10.dp)) {
@@ -66,8 +88,10 @@ fun EmailPaymentRequestForm() {
 
                     OutlinedTextField( // TODO: auto fill this depending on params sent to this page...
                         value = subjectLineText,
-                        onValueChange = { newText -> subjectLineText = newText },
-                        modifier = Modifier.fillMaxSize().padding(top = 5.dp),
+                        onValueChange = { subjectLineText = it },
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(top = 5.dp),
                         placeholder = { Text("Subject line") },
                         textStyle = TextStyle(fontSize = 16.sp),
                         singleLine = true
@@ -81,9 +105,11 @@ fun EmailPaymentRequestForm() {
                     )
 
                     OutlinedTextField( // TODO: again pass in but make user only type numbers and show the pound somehow.
-                        value = contactText,
-                        onValueChange = { newText -> contactText = newText },
-                        modifier = Modifier.fillMaxSize().padding(top = 5.dp),
+                        value = amountDueText,
+                        onValueChange = { amountDueText = it },
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(top = 5.dp),
                         placeholder = { Text("Amount due") },
                         textStyle = TextStyle(fontSize = 16.sp),
                         singleLine = true
@@ -98,14 +124,18 @@ fun EmailPaymentRequestForm() {
 
                     // TODO: calendar select - or can auto fill to exactly 1 month after previous bill due date
                     // CalendarSelect()
-                    Spacer(Modifier.size(100.dp, 50.dp).background(Color.Black)) // remove when added calendar select
+                    Spacer(Modifier
+                        .size(100.dp, 50.dp)
+                        .background(Color.Black)) // remove when added calendar select
 
                     Text(text = "How to pay", fontSize = 14.sp, fontWeight = FontWeight.Bold)
 
                     OutlinedTextField(
                         value = paymentText,
-                        onValueChange = { newText -> paymentText = newText },
-                        modifier = Modifier.fillMaxSize().padding(top = 5.dp),
+                        onValueChange = { paymentText = it },
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(top = 5.dp),
                         placeholder = { Text("Payment information") },
                         textStyle = TextStyle(fontSize = 16.sp),
                         singleLine = false
@@ -120,8 +150,10 @@ fun EmailPaymentRequestForm() {
 
                     OutlinedTextField(
                         value = contactText,
-                        onValueChange = { newText -> contactText = newText },
-                        modifier = Modifier.fillMaxSize().padding(top = 5.dp),
+                        onValueChange = { contactText = it },
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(top = 5.dp),
                         placeholder = { Text("Contact information") },
                         textStyle = TextStyle(fontSize = 16.sp),
                         singleLine = false
@@ -136,8 +168,10 @@ fun EmailPaymentRequestForm() {
 
                     OutlinedTextField(
                         value = extraNotesText,
-                        onValueChange = { newText -> extraNotesText = newText },
-                        modifier = Modifier.fillMaxSize().padding(top = 5.dp),
+                        onValueChange = { extraNotesText = it },
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(top = 5.dp),
                         placeholder = { Text("Extra notes") },
                         textStyle = TextStyle(fontSize = 16.sp),
                         singleLine = false
@@ -145,7 +179,7 @@ fun EmailPaymentRequestForm() {
 
                     // TODO: add are you sure popup onClick cancel because user might lose lots of texts accidentally...
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button(onClick = { /*TODO*/ }, shape = RoundedCornerShape(5.dp),
+                        Button(onClick = { navController.popBackStack() }, shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF193371),
                                 contentColor = Color.White
@@ -154,7 +188,9 @@ fun EmailPaymentRequestForm() {
                                 defaultElevation = 6.dp,
                                 pressedElevation = 10.dp
                             ),
-                            modifier = Modifier.padding(top = 4.dp).weight(1f)
+                            modifier = Modifier
+                                .padding(top = 4.dp)
+                                .weight(1f)
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Cancel,
@@ -163,6 +199,7 @@ fun EmailPaymentRequestForm() {
                             )
                             Text(text = "Cancel", modifier = Modifier.padding(start = 4.dp))
                         }
+
                         // TODO: onclick send to preview menu with all form inputs...
                         Button(onClick = { /*TODO*/ }, shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
@@ -173,7 +210,9 @@ fun EmailPaymentRequestForm() {
                                 defaultElevation = 6.dp,
                                 pressedElevation = 10.dp
                             ),
-                            modifier = Modifier.padding(top = 4.dp).weight(1f)
+                            modifier = Modifier
+                                .padding(top = 4.dp)
+                                .weight(1f)
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Preview,
@@ -186,6 +225,5 @@ fun EmailPaymentRequestForm() {
                 }
             }
         }
-        NavBar()
     }
 }

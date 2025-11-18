@@ -61,7 +61,7 @@ abstract class AppDatabase : RoomDatabase() {
                                 val count = userDao.getUserCount()
                                 if (count == 0) {
                                     userDao.addUser(
-                                        User(contactText = "", paymentText = "", emailText = "")
+                                        User(contactText = "dont contact me", paymentText = "cool pay me now", emailText = "")
                                     )
 
                                     val propertyDao = INSTANCE!!.propertyDAO();

@@ -20,6 +20,10 @@ interface BillDAO {
     @Delete
     suspend fun deleteBill(billCompany: Bill)
 
+    @Query("SELECT * FROM bill WHERE propertyId = :propertyId")
+    fun getPropertyBills(propertyId: Long): Flow<List<Bill>>
+
+
     @Transaction
     suspend fun updateOrInsertBill(bill: Bill) {
         if (updateBill(bill) == 0) {
@@ -37,7 +41,7 @@ interface BillDAO {
     fun getBillCompaniesByName(billName: String): Flow<List<Bill>>
 
     @Query("SELECT * FROM bill WHERE id = :billId")
-    fun getBillCompanyById(billId: Long): Flow<Bill>
+    fun getBillById(billId: Long): Flow<Bill>
 
     @Query("SELECT * FROM bill " +
             "INNER JOIN propertybill ON propertybill.billId = bill.id " +
