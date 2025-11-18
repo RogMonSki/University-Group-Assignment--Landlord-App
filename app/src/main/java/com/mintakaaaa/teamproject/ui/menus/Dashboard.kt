@@ -33,6 +33,7 @@ import com.github.mikephil.charting.components.Legend
 import com.github.mikephil.charting.data.PieData
 import com.github.mikephil.charting.data.PieDataSet
 import com.github.mikephil.charting.data.PieEntry
+import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.ui.components.NavBar
 import com.mintakaaaa.teamproject.ui.components.OwedPropertyRow
 import java.util.Locale
@@ -43,15 +44,7 @@ fun Dashboard(
     // will pass in all properties
 ) {
     Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
-        Row(Modifier.fillMaxWidth().background(Color(0xFF122B68))) {
-            Text(
-                text = "Dashboard",
-                color = Color.White,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(vertical = 16.dp, horizontal = 10.dp)
-            )
-        }
+        MenuHeader("Dashboard")
 
         Column(
             modifier = Modifier

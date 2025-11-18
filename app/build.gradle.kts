@@ -40,9 +40,6 @@ android {
 }
 
 dependencies {
-    // Ramani Maps
-    //implementation ("org.ramani-maps:ramani-maplibre:0.9.2")
-    //implementation("org.ramani-maps:ramani-maplibre:0.7.0")
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -62,19 +59,5 @@ dependencies {
 
     implementation("androidx.compose.material:material-icons-extended")
     implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
-
-    // Jetpack Compose BOM for version alignment
-    implementation(platform("androidx.compose:compose-bom:2025.07.00"))
-
-    // Google Maps Compose - The star of our show
-    implementation("com.google.maps.android:maps-compose:4.3.3")
-
-    // Google Play Services Maps
-    implementation("com.google.android.gms:play-services-maps:19.2.0")
-
-    // Location Services for GPS functionality
-    implementation("com.google.android.gms:play-services-location:21.3.0")
-
-    // Permissions handling made easy
-    implementation("com.google.accompanist:accompanist-permissions:0.32.0")
+    implementation("androidx.navigation:navigation-compose:2.9.6")
 }
