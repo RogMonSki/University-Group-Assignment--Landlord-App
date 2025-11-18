@@ -9,9 +9,4 @@ import kotlinx.coroutines.flow.Flow
 interface TenantBillDAO {
     @Query("SELECT * FROM tenantbill")
     fun getAllTenantBills(): Flow<List<TenantBill>>
-
-    @Query("SELECT * FROM tenantbill " +
-            "INNER JOIN tenant WHERE tenant.propertyId = :propertyId AND " +
-            "tenantbill.tenantId = tenant.tenantId")
-    fun getAllBillsOfProperty(propertyId: Long): Flow<List<TenantBill>>
 }

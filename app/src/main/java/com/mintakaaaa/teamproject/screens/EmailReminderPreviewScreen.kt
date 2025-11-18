@@ -1,5 +1,6 @@
-package com.mintakaaaa.teamproject.ui.menus.email
+package com.mintakaaaa.teamproject.screens
 
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,46 +22,52 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
-import com.mintakaaaa.teamproject.ui.components.NavBar
+import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
+import androidx.core.net.toUri
 
-@Preview
+
+// todo: when going back from preview screen,
+// dont clear the email data, instead send it back to the
+// reminder screen so the user can edit it
 @Composable
-fun EmailPaymentRequestPreview(
-    // pass in payment request params from the form menu...
-    subjectLine: String = "test subject line",
-    amountDue: String = "18.40",
-    dueDate: String = "14/12/34", // TODO: figure out how the calendar select stuff would be...
-    paymentText: String = "test payment text\naaaaa jkjfkjkdj\nanedkd al1234 42",
-    contactText: String = "test contact text\n103942 2402\n103943204920",
-    extraNotesText: String = "test extra notes sfkjofksj ejksljskjlks jelksjlekj lkejlkja"
-//    extraNotesText: String = ""
-) {
-    var checked by remember { mutableStateOf(false) } // fix later
+fun EmailReminderPreviewScreen(navController: NavHostController, viewModel: LandlordViewModel, propertyId: Long) {
+    val tenants by viewModel.getTenantsOfProperty(propertyId).collectAsState(initial = emptyList())
+
+    val eData = viewModel.emailPreviewData
+
+    val tenantCheckedStates = remember {
+        mutableStateMapOf<Long, Boolean>().apply {
+            tenants.forEach { this[it.id] = false }
+        }
+    }
 
     val emailBody = """
-Amount due: $amountDue
+Amount due: ${eData?.amountDue}
         
-Due date: $dueDate
+Due date: ${eData?.dueDate}
         
 Payment instructions:
-$paymentText
+${eData?.paymentText}
         
 Contact information:
-$contactText
-${if (!extraNotesText.isEmpty()) "\nFurther information:\n$extraNotesText" else ""}
+${eData?.contactText}
+${if (eData?.extraNotes != "") "\nFurther information:\n${eData?.extraNotes}" else ""}
 """.trimIndent()
+
+    val context = LocalContext.current
 
     Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
 
@@ -71,36 +78,36 @@ ${if (!extraNotesText.isEmpty()) "\nFurther information:\n$extraNotesText" else 
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
         ) {
-            Card(colors = CardDefaults.cardColors(containerColor = Color.White), modifier = Modifier.fillMaxWidth().padding(10.dp),
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                modifier = Modifier.fillMaxWidth().padding(10.dp),
                 elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
             ) {
                 Column(Modifier.padding(10.dp)) {
                     Text(text = "Subject line", fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 5.dp))
-                    Text(text = subjectLine, Modifier.background(color = Color(0xFFEAEAEA), shape = RoundedCornerShape(5.dp)).padding(10.dp))
+                    Text(text = eData?.subjectLine ?: "", Modifier.background(color = Color(0xFFEAEAEA), shape = RoundedCornerShape(5.dp)).padding(10.dp))
 
                     Text(text = "Email body", fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
                     Text(text = emailBody, Modifier.fillMaxWidth().background(color = Color(0xFFEAEAEA), shape = RoundedCornerShape(5.dp)).padding(10.dp))
 
                     Text(text = "Recipients", fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
 
-                    // for each tenant of this property, make new recipient row...
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(
-                            checked = checked,
-                            onCheckedChange = { checked = it }
-                        )
-                        Text(text = "John Doe")
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(
-                            checked = checked,
-                            onCheckedChange = { checked = it }
-                        )
-                        Text(text = "John Doe")
+                    tenants.forEach { tenant ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = tenantCheckedStates[tenant.id] ?: false,
+                                onCheckedChange = { tenantCheckedStates[tenant.id] = it }
+                            )
+                            Text(tenant.fullName)
+                        }
                     }
 
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button(onClick = { /*TODO*/ }, shape = RoundedCornerShape(5.dp),
+                        Button(onClick = {
+                            viewModel.clearEmailPreview()
+                            navController.popBackStack()
+                                         },
+                            shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF193371),
                                 contentColor = Color.White
@@ -118,8 +125,33 @@ ${if (!extraNotesText.isEmpty()) "\nFurther information:\n$extraNotesText" else 
                             )
                             Text(text = "Back", modifier = Modifier.padding(start = 4.dp))
                         }
-                        // TODO: onclick send to preview menu with all form inputs...
-                        Button(onClick = { /*TODO*/ }, shape = RoundedCornerShape(5.dp),
+
+                        Button(onClick = {
+                            val recipientEmails = tenants // find selected tenant emails
+                                .filter { tenantCheckedStates[it.id] == true }
+                                .map { it.email }
+                                .toTypedArray()
+
+                            val intent = Intent(Intent.ACTION_SENDTO).apply {
+                                data = "mailto:".toUri() // email apps...
+                                putExtra(Intent.EXTRA_EMAIL, recipientEmails)
+                                putExtra(Intent.EXTRA_SUBJECT, eData?.subjectLine)
+                                putExtra(Intent.EXTRA_TEXT, emailBody)
+                            }
+
+                            // only launch if there’s an app to handle it
+                            if (intent.resolveActivity(context.packageManager) != null) {
+                                context.startActivity(intent)
+                            }
+                            else {
+//                                todo handle when no email apps lol
+                            }
+
+                            viewModel.clearEmailPreview() //clear email preview and navigate
+                            navController.navigate("bills") { popUpTo(0) { inclusive = true } }
+
+                        },
+                            shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF193371),
                                 contentColor = Color.White
@@ -141,6 +173,5 @@ ${if (!extraNotesText.isEmpty()) "\nFurther information:\n$extraNotesText" else 
                 }
             }
         }
-        NavBar()
     }
 }

@@ -45,7 +45,8 @@ interface BillDAO {
 
     @Query("SELECT * FROM bill " +
             "INNER JOIN propertybill ON propertybill.billId = bill.id " +
-            "INNER JOIN property ON property.propertyId = propertybill.propertyId " +
-            "WHERE property.propertyId = :propertyId")
+            "INNER JOIN property ON property.id = propertybill.propertyId " +
+            "WHERE property.id = :propertyId"
+    )
     fun getBillCompaniesOfProperty(propertyId: Long): Flow<List<Bill>>
 }

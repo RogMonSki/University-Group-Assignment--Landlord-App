@@ -34,7 +34,7 @@ interface PropertyBillDAO {
     // bill won't float around the db without being assigned to a property
     // bill is assigned as soon as it's made...
     suspend fun addBillToProperty(property: Property, bill: Bill) {
-        val propertyBill = PropertyBill(property.propertyId, bill.id)
+        val propertyBill = PropertyBill(property.id, bill.id)
 //        if (updatePropertyBillCrossRef(propertyBill) == 0) {
         propertyBill.propertyBillId = insertPropertyBillCrossRef(propertyBill)
 //        }

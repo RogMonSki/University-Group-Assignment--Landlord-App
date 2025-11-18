@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface TenantDAO {
     @Insert
-    suspend fun insertTenant(tenant: Tenant)
+    suspend fun insertTenant(tenant: Tenant) : Long
 
     @Update
     suspend fun updateTenant(tenant: Tenant): Int
@@ -31,10 +31,7 @@ interface TenantDAO {
     @Query("SELECT * FROM tenant")
     fun getAllTenants(): Flow<List<Tenant>>
 
-    @Query("SELECT * FROM tenant WHERE propertyId = :propertyId")
-    fun getTenantsByPropertyId(propertyId: Long): Flow<List<Tenant>>
-
-    @Query("SELECT * FROM tenant WHERE tenantId = :tenantId")
+    @Query("SELECT * FROM tenant WHERE id = :tenantId")
     fun getTenantById(tenantId: Long): Flow<Tenant>
 
     @Query("SELECT * FROM tenantbill WHERE tenantbill.tenantId = :tenantId")

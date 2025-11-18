@@ -49,7 +49,8 @@ fun MainScreen() {
         db.tenantBillDao(),
         db.propertyDAO(),
         db.propertyBillDao(),
-        db.billDAO()
+        db.billDAO(),
+        db.tenantPropertyDao()
     )
     val viewModel: LandlordViewModel = viewModel(factory = LandlordViewModelFactory(repository))
 
@@ -80,6 +81,15 @@ fun MainScreen() {
                     EmailReminderScreen(navController, viewModel, billId, propertyId)
                 } else {
                     //todo: handle invalid params
+                }
+            }
+
+            composable("emailReminderPreview/{propertyId}") { backStackEntry: NavBackStackEntry ->
+                val propertyId = backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
+                if (propertyId != null) {
+                    EmailReminderPreviewScreen(navController, viewModel, propertyId)
+                } else {
+                    // todo; handle null
                 }
             }
         }

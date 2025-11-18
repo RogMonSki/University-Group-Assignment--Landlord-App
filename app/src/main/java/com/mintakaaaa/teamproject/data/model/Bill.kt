@@ -9,7 +9,7 @@ import androidx.room.PrimaryKey
     foreignKeys = [
         ForeignKey(
             entity = Property::class,
-            parentColumns = ["propertyId"],
+            parentColumns = ["id"],
             childColumns = ["propertyId"],
             onDelete = CASCADE,
             onUpdate = CASCADE

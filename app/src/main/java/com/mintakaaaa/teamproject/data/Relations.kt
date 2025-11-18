@@ -11,9 +11,32 @@ import com.mintakaaaa.teamproject.data.model.Tenant
 
 // File to manage junction tables and relations between other databases
 
+@Entity(
+    primaryKeys = ["tenantId", "propertyId"],
+    foreignKeys = [
+        ForeignKey(entity = Tenant::class,
+            parentColumns = ["id"],
+            childColumns = ["tenantId"],
+            onDelete = ForeignKey.CASCADE),
+        ForeignKey(entity = Property::class,
+            parentColumns = ["id"],
+            childColumns = ["propertyId"],
+            onDelete = ForeignKey.CASCADE)
+    ],
+    indices = [Index(value = ["propertyId"]), Index(value = ["tenantId"])]
+)
+data class TenantProperty(
+    val tenantId: Long,
+    val propertyId: Long
+)
+
+
+
+
+
 @Entity(foreignKeys = [ForeignKey(
         entity = Property::class,
-        parentColumns = ["propertyId"],
+        parentColumns = ["id"],
         childColumns = ["propertyId"],
         onDelete = CASCADE,
         onUpdate = CASCADE
@@ -44,7 +67,7 @@ data class PropertyBill(
     onUpdate = CASCADE
 ), ForeignKey(
     entity = Tenant::class,
-    parentColumns = ["tenantId"],
+    parentColumns = ["id"],
     childColumns = ["tenantId"],
     onDelete = CASCADE,
     onUpdate = CASCADE

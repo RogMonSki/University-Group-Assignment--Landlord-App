@@ -1,5 +1,8 @@
 package com.mintakaaaa.teamproject.viewmodels
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -70,7 +73,7 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
 
     fun removeBillFromProperty(property: Property, billCompany: Bill) {
         viewModelScope.launch {
-            repository.deleteBillFromProperty(property.propertyId, billCompany.id)
+            repository.deleteBillFromProperty(property.id, billCompany.id)
         }
     }
 
@@ -91,8 +94,8 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     //    ----------------------------------------------------------
 
     //    TENANTS----------------------------------------------------------
-    fun getTenantsOfProperty(property: Property): Flow<List<Tenant>> =
-        repository.getTenantsByPropertyId(property.propertyId)
+    fun getTenantsOfProperty(propertyId: Long): Flow<List<Tenant>> =
+        repository.getTenantsOfProperty(propertyId)
 
     fun insertTenant(tenant: Tenant) {
         viewModelScope.launch { repository.insertTenant(tenant) }
@@ -108,11 +111,9 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     //    ----------------------------------------------------------
 
     //    TENANT BILLS----------------------------------------------------------
-    fun getAllBillsOfProperty(propertyId: Long): Flow<List<TenantBill>> =
-        repository.getAllBillsOfProperty(propertyId)
 
     fun getBillsOfTenant(tenant: Tenant): Flow<List<TenantBill>> =
-        repository.getTenantBills(tenant.tenantId)
+        repository.getTenantBills(tenant.id)
 
     //    ----------------------------------------------------------
 
@@ -162,8 +163,22 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
 //                tenantDao.updateOrInsertTenantBill(TenantBillCrossRef(bill.propertyBillId, tenant.tenantId, 0.0))
 //            }
 //        }
+
+
+    var emailPreviewData by mutableStateOf<EmailPreviewData?>(null)
+        private set
+    fun setEmailPreview(data: EmailPreviewData) { emailPreviewData = data }
+    fun clearEmailPreview() { emailPreviewData = null }
 }
 
+data class EmailPreviewData(
+    val subjectLine: String,
+    val amountDue: Double,
+    val dueDate: Long,
+    val paymentText: String,
+    val contactText: String,
+    val extraNotes: String
+)
 
 class LandlordViewModelFactory(private val repository: Repository) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {

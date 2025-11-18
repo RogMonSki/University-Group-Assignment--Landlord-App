@@ -16,23 +16,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.mintakaaaa.teamproject.data.model.Property
-import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
 fun BillsScreen(navController: NavHostController, viewModel: LandlordViewModel) {
     val properties by viewModel.allProperties.collectAsState(initial = emptyList())
-//    val firstProperty = properties.firstOrNull()
-    val currentTimeMillis = System.currentTimeMillis()
+    val timeNowMs = System.currentTimeMillis()
 
-    Column() {
+    Column {
         Text("Bills Screen")
         properties.forEach {
             Text(it.name)
-            PropertyBills( navController,viewModel, it, currentTimeMillis) }
-//        firstProperty?.let {
-//            Text(firstProperty.name)
-//        }
+            PropertyBills( navController,viewModel, it, timeNowMs) }
     }
 }
 
@@ -41,15 +36,15 @@ fun PropertyBills(
     navController: NavHostController,
     viewModel: LandlordViewModel,
     property: Property,
-    currentTimeMillis: Long
+    timeNowMs: Long
 ) {
-    val propertyBills by viewModel.getPropertyBills(property.propertyId).collectAsState(initial = emptyList())
+    val propertyBills by viewModel.getPropertyBills(property.id).collectAsState(initial = emptyList())
     propertyBills.forEach { bill ->
         Text(bill.supplierName)
-        if (bill.dueDate < currentTimeMillis) {
+        if (bill.dueDate < timeNowMs) {
             Text("Overdue")
             Button(
-                onClick = { navController.navigate("emailReminder/${bill.id}/${property.propertyId}") },
+                onClick = { navController.navigate("emailReminder/${bill.id}/${property.id}") },
                 shape = RoundedCornerShape(5.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF193371),

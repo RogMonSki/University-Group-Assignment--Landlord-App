@@ -41,6 +41,7 @@ import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.ui.components.NavBar
+import com.mintakaaaa.teamproject.viewmodels.EmailPreviewData
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
@@ -63,7 +64,6 @@ fun EmailReminderScreen(
     val user by viewModel.user.collectAsState(initial = User(id = 0, contactText = "", paymentText = "", emailText= ""))
     var contactText by remember(user) { mutableStateOf(user.contactText) }
     var paymentText by remember(user) { mutableStateOf(user.paymentText) }
-
 
     var extraNotesText by remember { mutableStateOf("") }
 
@@ -200,8 +200,19 @@ fun EmailReminderScreen(
                             Text(text = "Cancel", modifier = Modifier.padding(start = 4.dp))
                         }
 
-                        // TODO: onclick send to preview menu with all form inputs...
-                        Button(onClick = { /*TODO*/ }, shape = RoundedCornerShape(5.dp),
+                        Button(onClick = {
+                            val previewData = EmailPreviewData(
+                                subjectLine = subjectLineText,
+                                amountDue = bill?.amountDue ?: 0.00,
+                                dueDate = bill?.dueDate ?: 0,
+                                paymentText = paymentText,
+                                contactText = contactText,
+                                extraNotes = extraNotesText
+                            )
+                            viewModel.setEmailPreview(previewData)
+                            navController.navigate("emailReminderPreview/${propertyId}")
+                                         },
+                            shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF193371),
                                 contentColor = Color.White

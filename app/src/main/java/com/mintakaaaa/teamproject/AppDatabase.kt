@@ -13,8 +13,10 @@ import com.mintakaaaa.teamproject.data.dao.PropertyBillDAO
 import com.mintakaaaa.teamproject.data.dao.PropertyDAO
 import com.mintakaaaa.teamproject.data.model.Tenant
 import com.mintakaaaa.teamproject.data.TenantBill
+import com.mintakaaaa.teamproject.data.TenantProperty
 import com.mintakaaaa.teamproject.data.dao.TenantBillDAO
 import com.mintakaaaa.teamproject.data.dao.TenantDAO
+import com.mintakaaaa.teamproject.data.dao.TenantPropertyDAO
 import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.data.dao.UserDAO
 import kotlinx.coroutines.CoroutineScope
@@ -27,7 +29,8 @@ import kotlinx.coroutines.launch
         Property::class,
         PropertyBill::class,
         TenantBill::class,
-        User::class
+        User::class,
+        TenantProperty::class
     ],
     version = 1)
 abstract class AppDatabase : RoomDatabase() {
@@ -37,6 +40,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun tenantBillDao(): TenantBillDAO
     abstract fun propertyBillDao(): PropertyBillDAO
     abstract fun userDao(): UserDAO
+    abstract fun tenantPropertyDao(): TenantPropertyDAO
 
     companion object {
         @Volatile
@@ -77,6 +81,26 @@ abstract class AppDatabase : RoomDatabase() {
                                         dueDate = 100000 // rest are optionals...
                                     )
                                     billDAO.insertBill(bill)
+
+                                    val tenantDao = INSTANCE!!.tenantDAO()
+                                    val tenantId = tenantDao.insertTenant(Tenant(
+                                        fullName = "aa bb",
+                                        email = "abc@gmail.com",
+                                        phone = 2490909035L,
+                                        notes = "HAHA notes"
+                                    ))
+
+                                    val tenantPropertyDao = INSTANCE!!.tenantPropertyDao()
+                                    tenantPropertyDao.addTenantToProperty(TenantProperty(tenantId, propertyId))
+
+                                    val secondTenantId = tenantDao.insertTenant(Tenant(
+                                        fullName = "cc dd",
+                                        email = "fosfc@gmail.com",
+                                        phone = 249093534545L,
+                                        notes = "HAHA HAHA note"
+                                    ))
+
+                                    tenantPropertyDao.addTenantToProperty(TenantProperty(secondTenantId, propertyId))
                                 }
                             }
                         }

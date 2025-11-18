@@ -7,6 +7,7 @@ import com.mintakaaaa.teamproject.data.dao.PropertyBillDAO
 import com.mintakaaaa.teamproject.data.dao.PropertyDAO
 import com.mintakaaaa.teamproject.data.dao.TenantBillDAO
 import com.mintakaaaa.teamproject.data.dao.TenantDAO
+import com.mintakaaaa.teamproject.data.dao.TenantPropertyDAO
 import com.mintakaaaa.teamproject.data.dao.UserDAO
 import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.data.model.Property
@@ -22,7 +23,8 @@ class Repository(
     private val tenantBillDao: TenantBillDAO,
     private val propertyDao: PropertyDAO,
     private val propertyBillDao: PropertyBillDAO,
-    private val billDao: BillDAO
+    private val billDao: BillDAO,
+    private val tenantPropertyDao: TenantPropertyDAO
 ) {
 
     fun getUser(): Flow<User> = userDao.getUser()
@@ -78,8 +80,8 @@ class Repository(
     suspend fun addBillToProperty(property: Property, billCompany: Bill) = propertyBillDao.addBillToProperty(property, billCompany)
 
     //    TENANTS----------------------------------------------------------
-    fun getTenantsByPropertyId(propertyId: Long): Flow<List<Tenant>> =
-        tenantDao.getTenantsByPropertyId(propertyId)
+    fun getTenantsOfProperty(propertyId: Long): Flow<List<Tenant>> =
+        tenantPropertyDao.getTenantsOfProperty(propertyId)
 
     fun getTenantById(tenantId: Long): Flow<Tenant> =
         tenantDao.getTenantById(tenantId)
@@ -104,8 +106,7 @@ class Repository(
     //    ----------------------------------------------------------
 
     //    TENANT BILLS----------------------------------------------------------
-    fun getAllBillsOfProperty(propertyId: Long): Flow<List<TenantBill>> =
-        tenantBillDao.getAllBillsOfProperty(propertyId)
+
     //----------------------------------------------------------
 
     //    BILL COMPANY----------------------------------------------------------
