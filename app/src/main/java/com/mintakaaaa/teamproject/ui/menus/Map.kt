@@ -53,11 +53,6 @@ fun Map(
                 cameraPositionState = cameraPositionState
             )
         }
-        Column(
-            modifier = Modifier.align(Alignment.BottomCenter)
-        ) {
-            NavBar()
-        }
     }
 
 }
