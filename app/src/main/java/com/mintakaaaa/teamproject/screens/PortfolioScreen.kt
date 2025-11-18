@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.mintakaaaa.teamproject.data.model.Tenant
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
@@ -24,6 +25,9 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
         Spacer(modifier = Modifier.height(16.dp))
         Button(onClick = { navController.navigate("addProperty") }) {
             Text("Add Property")
+        }
+        Button(onClick = { navController.navigate("tenantDetails") }) {
+            Text("Tenant Details")
         }
         Button(onClick = { navController.navigate("addTenant") }) {
             Text("Add Tenant")

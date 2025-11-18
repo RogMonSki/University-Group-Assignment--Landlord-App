@@ -19,6 +19,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mintakaaaa.teamproject.ui.theme.TeamProjectTheme
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
+import com.mintakaaaa.teamproject.data.model.Tenant
 import com.mintakaaaa.teamproject.navigation.BottomNavigationBar
 import com.mintakaaaa.teamproject.screens.*
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
@@ -67,17 +68,23 @@ fun MainScreen() {
             startDestination = "portfolio",
             modifier = Modifier.padding(paddingValues)
         ) {
-            //Main bottom nav screens
+            // Main bottom nav screens
             composable("portfolio") { PortfolioScreen(navController, viewModel) }
             composable("bills") { BillsScreen() }
             composable("dashboard") { DashboardScreen() }
             composable("settings") { SettingsScreen() }
 
-            //Property screens
+            // Property screens
             composable("addProperty") { AddPropertyScreen(navController) }
 
-            //Tenant screens
+            // Tenant screens
+            val exampleTenant = Tenant(
+                tenantName = "John Smith",
+                propertyId = 1
+            )
+            composable("tenantDetails") { TenantDetailsScreen(navController, viewModel, exampleTenant) }
             composable("addTenant") { AddTenantScreen(navController, viewModel) }
+            composable("editTenant") { EditTenantScreen(navController, viewModel, exampleTenant) }
         }
     }
 }
