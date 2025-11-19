@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -34,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -48,22 +51,21 @@ import java.util.Calendar
 @Preview
 @Composable
 fun AddBill() {
-    val name = rememberSaveable { mutableStateOf("") }
+    val provider = rememberSaveable { mutableStateOf("") }
     val address = rememberSaveable { mutableStateOf("") }
     val rate = rememberSaveable { mutableStateOf("") }
     val billingDate = rememberSaveable { mutableStateOf("") }
     val notes = rememberSaveable { mutableStateOf("") }
-    var selectedDate by remember { mutableStateOf<Long?>(null) }
 
     Column(Modifier
         .fillMaxSize()
-        .background(Color(0xFFE8EBF4))) {
+    ){
         Row(Modifier
             .fillMaxWidth()
-            .background(Color(0xFF122B68))) {
+            ) {
             Text(
                 text = "Add Bill",
-                color = Color.White,
+//                color = Color.White,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(top = 30.dp, bottom = 10.dp, start = 10.dp)
@@ -81,18 +83,56 @@ fun AddBill() {
         ) {
             Row {
                 Text(
-                    text = "Bill name",
-                    color = Color.Black,
+                    text = "Bill provider",
+//                    color = Color.Black,
                     fontSize = 15.sp
                 )
             }
             Row {
-                OutlinedTextField(
-                    placeholder = @Composable { Text("Rent", color = Color.LightGray) },
-                    value = name.value,
-                    onValueChange = { name.value = it },
-                    modifier = Modifier.fillMaxWidth()
+                val expanded = rememberSaveable { mutableStateOf(false) }
+                val bills = listOf(
+                    "Rent",
+                    "Yorkshire Water",
+                    "British Gas",
+                    "BT Broadband"
                 )
+
+                Box(Modifier
+                    .fillMaxWidth()
+                ) {
+                    OutlinedTextField(
+                        value = provider.value,
+                        onValueChange = { provider.value = it },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { expanded.value = true },
+                        placeholder = @Composable { Text("Select provider", color = Color.LightGray) },
+                        readOnly = true,
+                        enabled = false,
+                        trailingIcon = {
+                            Icon(
+                                imageVector = if (expanded.value) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
+                                contentDescription = null
+                            )
+                        }
+                    )
+
+                    DropdownMenu(
+                        expanded = expanded.value,
+                        onDismissRequest = { expanded.value = false },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        bills.forEach { bill ->
+                            DropdownMenuItem(
+                                text = { Text(bill) },
+                                onClick = {
+                                    provider.value = bill
+                                    expanded.value = false
+                                }
+                            )
+                        }
+                    }
+                }
             }
 
             Spacer(Modifier.padding(vertical = 10.dp))
@@ -100,7 +140,7 @@ fun AddBill() {
             Row {
                 Text(
                     text = "Property address",
-                    color = Color.Black,
+//                    color = Color.Black,
                     fontSize = 15.sp
                 )
             }
@@ -113,15 +153,18 @@ fun AddBill() {
                     "101 Maple Blvd, Rivertown"
                 )
 
-                Box(Modifier.fillMaxWidth()) {
+                Box(Modifier
+                    .fillMaxWidth()
+                ) {
                     OutlinedTextField(
                         value = address.value,
                         onValueChange = { address.value = it },
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { expanded.value = true },
-                        placeholder = @Composable { Text("Select address", color = Color.DarkGray) },
+                        placeholder = @Composable { Text("Select address", color = Color.LightGray) },
                         readOnly = true,
+                        enabled = false,
                         trailingIcon = {
                             Icon(
                                 imageVector = if (expanded.value) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
@@ -153,15 +196,18 @@ fun AddBill() {
             Row {
                 Text(
                     text = "Monthly Rate",
-                    color = Color.Black,
+//                    color = Color.Black,
                     fontSize = 15.sp
                 )
             }
             Row {
+
                 OutlinedTextField(
-                    placeholder = @Composable { Text("£100", color = Color.LightGray) },
+                    placeholder = @Composable { Text("100.00", color = Color.LightGray) },
                     value = rate.value,
+                    prefix = {Text("£")},
                     onValueChange = { rate.value = it },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -171,7 +217,7 @@ fun AddBill() {
             Row {
                 Text(
                     text = "Billing Date, future months will be due on the same date (or last day of the month depending on month length)",
-                    color = Color.Black,
+//                    color = Color.Black,
                     fontSize = 15.sp
                 )
             }
@@ -189,11 +235,16 @@ fun AddBill() {
                     readOnly = true
                 )
             }
-            Row{
-                DatePicker(
-                    state = datePickerState,
-                    showModeToggle = true
-                )
+            Row {
+                Box(modifier = Modifier
+                    .padding(horizontal = 24.dp)
+                    .fillMaxWidth())
+                {
+                    DatePicker(
+                        state = datePickerState,
+                        showModeToggle = true
+                    )
+                }
             }
 
             Spacer(Modifier.padding(vertical = 10.dp))
