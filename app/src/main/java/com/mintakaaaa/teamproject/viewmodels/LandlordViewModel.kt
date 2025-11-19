@@ -68,6 +68,12 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     fun getPropertyBills(propertyId: Long): Flow<List<Bill>> =
         repository.getPropertyBills(propertyId)
 
+//    fun addBillToProperty(property: Property, billCompany: BillCompany, amountOwed: Double) {
+//        viewModelScope.launch {
+//            repository.addBillToProperty(property, billCompany, amountOwed, dueDate)
+//        }
+//    }
+
     fun haveTenantsPayedBill(bill: Bill): Flow<Boolean> {
         return repository.tenantsPayedBill(bill.billId).map {
             it.all {
@@ -79,8 +85,8 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     fun setTenantsPayedBill(bill: Bill, hasPayed: Boolean) {
         viewModelScope.launch {
             repository.tenantsPayedBill(bill.billId).collect {
-                it.forEach { tenant ->
-                    val newTenantBill = TenantBill(tenant.propertyBillId, tenant.tenantId, hasPayed)
+                it.forEach {
+                    val newTenantBill = TenantBill(it.propertyBillId, it.tenantId, hasPayed)
                     repository.updateTenantBill(newTenantBill)
                 }
             }
@@ -122,12 +128,11 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     fun getBillCompaniesByName(billName: String): Flow<List<BillCompany>> =
         repository.getBillCompaniesByName(billName)
 
-    fun getBillCompanyById(billId: Long): Flow<BillCompany> =
+    fun getBillCompanyById(billId: Long): Flow<BillCompany?> =
         repository.getBillCompanyById(billId)
 
     fun getBillCompaniesOfProperty(propertyId: Long): Flow<List<BillCompany>> =
         repository.getBillCompaniesOfProperty(propertyId)
-
 
     fun insertBillCompany(billCompany: BillCompany) {
         viewModelScope.launch { repository.insertBillCompany(billCompany) }

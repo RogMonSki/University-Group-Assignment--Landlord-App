@@ -75,8 +75,8 @@ class Repository(
         billDao.deleteBillCompanyFromProperty(propertyId, billCompanyId)
     }
 
-    fun getPropertyBills(propertyId: Long): Flow<List<Bill>> = billDao.getPropertyBills(propertyId)
 
+    fun getPropertyBills(propertyId: Long): Flow<List<Bill>> = billDao.getPropertyBills(propertyId)
     fun getBillsByProperty(propertyId: Long, billId: Long): Flow<List<Bill>> = billDao.getPropertyBills(propertyId)
 
     suspend fun addBillToProperty(property: Property, billCompany: BillCompany, amountOwed: Double, dueDate: Long) = billDao.addBillToProperty(property, billCompany, amountOwed, dueDate)
@@ -107,6 +107,7 @@ class Repository(
         tenantBillDao.tenantsPayedBill(billId)
     suspend fun updateOrInsertTenantBill(tenantBill: TenantBill) =
         tenantDao.updateOrInsertTenantBill(tenantBill)
+
     //    ----------------------------------------------------------
 
     //    TENANT BILLS----------------------------------------------------------
@@ -124,7 +125,7 @@ class Repository(
         billCompanyDao.getBillCompaniesByType(billType)
     fun getBillCompaniesByName(billName: String): Flow<List<BillCompany>> =
         billCompanyDao.getBillCompaniesByName(billName)
-    fun getBillCompanyById(billId: Long): Flow<BillCompany> =
+    fun getBillCompanyById(billId: Long): Flow<BillCompany?> =
         billCompanyDao.getBillCompanyById(billId)
     fun getBillCompaniesOfProperty(propertyId: Long): Flow<List<BillCompany>> =
         billCompanyDao.getBillCompaniesOfProperty(propertyId)

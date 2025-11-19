@@ -21,9 +21,9 @@ interface UserDAO {
     @Query("SELECT * FROM user")
     fun getAllUsers(): Flow<List<User>>
 
-    @Query("UPDATE User SET contactText = :newText WHERE id = :id")
+    @Query("UPDATE User SET contactText = :newText WHERE userId = :id")
     suspend fun updateContactText(id: Long, newText: String)
-    @Query("UPDATE User SET paymentText = :newText WHERE id = :id")
+    @Query("UPDATE User SET paymentText = :newText WHERE userId = :id")
     suspend fun updatePaymentText(id: Long, newText: String)
 
     @Query("SELECT COUNT(*) FROM User")

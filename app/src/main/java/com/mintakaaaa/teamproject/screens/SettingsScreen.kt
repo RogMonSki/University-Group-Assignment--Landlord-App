@@ -48,7 +48,7 @@ import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
 fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewModel) {
-    val user by viewModel.user.collectAsState(initial = User(id = 0, contactText = "", paymentText = "", emailText= ""))
+    val user by viewModel.user.collectAsState(initial = User(userId = 0, contactText = "", paymentText = "", emailText= ""))
 
     var contactText by remember(user) { mutableStateOf(user.contactText) }
     var paymentText by remember(user) { mutableStateOf(user.paymentText) }
@@ -89,7 +89,7 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
                             .padding(top = 5.dp)
                             .onFocusChanged { focusState ->
                                 if (!focusState.isFocused) {
-                                    viewModel.updatePaymentText(user.id, paymentText) // save the text to the database when the text field loses focus
+                                    viewModel.updatePaymentText(user.userId, paymentText) // save the text to the database when the text field loses focus
                                 }
                             },
                         placeholder = { Text("Payment information") },
@@ -114,7 +114,7 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
                             .padding(top = 5.dp)
                             .onFocusChanged { focusState ->
                                 if (!focusState.isFocused) {
-                                    viewModel.updateContactText(user.id, contactText) // save the text to the database when the text field loses focus
+                                    viewModel.updateContactText(user.userId, contactText) // save the text to the database when the text field loses focus
                                 }
                             },
                         placeholder = { Text("Contact information") },

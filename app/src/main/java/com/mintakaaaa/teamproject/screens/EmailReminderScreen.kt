@@ -1,5 +1,6 @@
 package com.mintakaaaa.teamproject.screens
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -49,18 +50,19 @@ fun EmailReminderScreen(
     val bill by viewModel.getBillById(billId).collectAsState(initial = null)
     val billCompany by viewModel.getBillCompanyById(bill?.billCompanyId ?: -1L)
         .collectAsState(initial = null)
+
     val property by viewModel.getPropertyById(propertyId).collectAsState(initial = null)
 
     var subjectLineText by remember { mutableStateOf("") }
     var amountDueText by remember { mutableStateOf("") }
-    LaunchedEffect(bill, property) {
-        if (bill != null && property != null) {
+    LaunchedEffect(bill, property, billCompany) {
+        if (bill != null && property != null && billCompany != null) {
             subjectLineText = "${property!!.name} bill: ${billCompany!!.companyName}"
             amountDueText = "${bill!!.amountDue}"
         }
     }
 
-    val user by viewModel.user.collectAsState(initial = User(id = 0, contactText = "", paymentText = "", emailText= ""))
+    val user by viewModel.user.collectAsState(initial = User(userId = 0, contactText = "", paymentText = "", emailText= ""))
     var contactText by remember(user) { mutableStateOf(user.contactText) }
     var paymentText by remember(user) { mutableStateOf(user.paymentText) }
 

@@ -14,7 +14,7 @@ import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
 fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewModel) {
-    val user by viewModel.user.collectAsState(initial = User(id = 0, contactText = "", paymentText = "", emailText= ""))
+    val user by viewModel.user.collectAsState(initial = User(userId = 0, contactText = "", paymentText = "", emailText= ""))
 
     Column(
         modifier = Modifier
@@ -26,6 +26,6 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
         Button(onClick = { navController.navigate("addProperty") }) {
             Text("Add Property")
         }
-        Text("${user.id}, email: ${user.emailText}")
+        Text("${user.userId}, email: ${user.emailText}")
     }
 }

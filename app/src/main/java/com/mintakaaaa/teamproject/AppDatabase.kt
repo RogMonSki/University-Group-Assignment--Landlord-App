@@ -28,6 +28,7 @@ import kotlinx.coroutines.launch
     Bill::class,
     TenantBill::class,
     User::class], version = 1)
+// TODO: later add callback for adding dummy data... good for testing...
 abstract class AppDatabase : RoomDatabase() {
     abstract fun tenantDAO(): TenantDAO
     abstract fun billCompanyDAO(): BillCompanyDAO

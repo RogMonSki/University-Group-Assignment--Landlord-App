@@ -21,7 +21,6 @@ import androidx.room.PrimaryKey
 )],
     // Slight speed-up from indexing by propertyId and billId, also allows for the UNIQUE constraint
     indices = [Index(value = ["propertyId", "billCompanyId"], unique = true)])
-
 data class Bill(
     var propertyId: Long,
     var billCompanyId: Long,
@@ -29,14 +28,11 @@ data class Bill(
     var amountDue: Double,
 
     val dueDate: Long, // epoch? idk
-
     val amountPaid: Double = 0.0,
-
     val reminderDate: Long? = null,
 
     val photoUri: String? = null,
     val notes: String? = null,
-
     @PrimaryKey(autoGenerate = true)
     // Needed so that the tenants can reference it
     var billId: Long = 0
