@@ -53,6 +53,4 @@ interface TenantDAO {
     @Query("""SELECT * FROM tenant WHERE propertyId = :propertyId""")
     fun getTenantsOfProperty(propertyId: Long): Flow<List<Tenant>>
 
-    @Update
-    suspend fun addTenantToProperty(tenantId: Long, propertyId: Long): Int
 }

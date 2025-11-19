@@ -33,14 +33,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
-import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
-import com.mintakaaaa.teamproject.ui.components.NavBar
 import com.mintakaaaa.teamproject.viewmodels.EmailPreviewData
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
@@ -50,13 +47,15 @@ fun EmailReminderScreen(
     billId: Long, propertyId: Long
 ) {
     val bill by viewModel.getBillById(billId).collectAsState(initial = null)
+    val billCompany by viewModel.getBillCompanyById(bill?.billCompanyId ?: -1L)
+        .collectAsState(initial = null)
     val property by viewModel.getPropertyById(propertyId).collectAsState(initial = null)
 
     var subjectLineText by remember { mutableStateOf("") }
     var amountDueText by remember { mutableStateOf("") }
     LaunchedEffect(bill, property) {
         if (bill != null && property != null) {
-            subjectLineText = "${property!!.name} bill: ${bill!!.supplierName}"
+            subjectLineText = "${property!!.name} bill: ${billCompany!!.companyName}"
             amountDueText = "${bill!!.amountDue}"
         }
     }

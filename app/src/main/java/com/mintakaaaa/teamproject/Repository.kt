@@ -69,11 +69,12 @@ class Repository(
     suspend fun insertBill(bill: Bill): Long = billDao.insertBill(bill)
     suspend fun updateBill(bill: Bill): Int = billDao.updateBill(bill)
     suspend fun deleteBill(bill: Bill) = billDao.deleteBill(bill)
+    fun getBillById(billId: Long) = billDao.getBillById(billId)
 
     suspend fun removeBillCompanyFromProperty(billCompanyId: Long, propertyId: Long) {
         billDao.deleteBillCompanyFromProperty(propertyId, billCompanyId)
     }
-//    fun getPropertyBills(propertyId: Long): Flow<List<PropertyBill>> = propertyBillDao.getPropertyBills(propertyId)
+
     fun getPropertyBills(propertyId: Long): Flow<List<Bill>> = billDao.getPropertyBills(propertyId)
 
     fun getBillsByProperty(propertyId: Long, billId: Long): Flow<List<Bill>> = billDao.getPropertyBills(propertyId)

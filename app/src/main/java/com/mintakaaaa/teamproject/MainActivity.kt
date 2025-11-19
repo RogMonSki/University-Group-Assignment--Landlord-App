@@ -53,13 +53,12 @@ fun MainScreen() {
     val context = LocalContext.current
     val db = AppDatabase.getInstance(context)
     val repository = Repository(
-        db.userDao(),
+        db.userDAO(),
         db.tenantDAO(),
-        db.tenantBillDao(),
+        db.tenantBillDAO(),
         db.propertyDAO(),
-        db.propertyBillDao(),
         db.billDAO(),
-        db.tenantPropertyDao()
+        db.billCompanyDAO()
     )
     val viewModel: LandlordViewModel = viewModel(factory = LandlordViewModelFactory(repository))
 
