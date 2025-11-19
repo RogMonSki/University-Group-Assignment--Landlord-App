@@ -7,8 +7,7 @@ import androidx.room.RoomDatabase
 import com.mintakaaaa.teamproject.data.model.BillCompany
 import com.mintakaaaa.teamproject.data.dao.BillCompanyDAO
 import com.mintakaaaa.teamproject.data.model.Property
-import com.mintakaaaa.teamproject.data.PropertyBillCrossRef
-import com.mintakaaaa.teamproject.data.dao.PropertyBillDAO
+import com.mintakaaaa.teamproject.data.dao.BillDAO
 import com.mintakaaaa.teamproject.data.dao.PropertyDAO
 import com.mintakaaaa.teamproject.data.model.Tenant
 import com.mintakaaaa.teamproject.data.TenantBillCrossRef
@@ -16,15 +15,16 @@ import com.mintakaaaa.teamproject.data.dao.TenantBillDAO
 import com.mintakaaaa.teamproject.data.dao.TenantDAO
 import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.data.dao.UserDAO
+import com.mintakaaaa.teamproject.data.model.Bill
 
 // TODO: later add callback for adding dummy data... good for testing...
-@Database(entities = [Tenant::class, BillCompany::class, Property::class, PropertyBillCrossRef::class, TenantBillCrossRef::class, User::class], version = 1)
+@Database(entities = [Tenant::class, BillCompany::class, Property::class, Bill::class, TenantBillCrossRef::class, User::class], version = 1)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun tenantDAO(): TenantDAO
     abstract fun billCompanyDAO(): BillCompanyDAO
     abstract fun propertyDAO(): PropertyDAO
     abstract fun tenantBillDao(): TenantBillDAO
-    abstract fun propertyBillDao(): PropertyBillDAO
+    abstract fun propertyBillDao(): BillDAO
     abstract fun userDao(): UserDAO
 
     companion object {
