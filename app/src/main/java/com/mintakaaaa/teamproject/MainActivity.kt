@@ -39,7 +39,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             // Easy to get location (and will automatically update itself)
             val location by geolocationManager.location.collectAsState(initial = null)
-            println("LOCATION: " + location)
             val addressName by geolocationManager.address.collectAsState(initial = null)
             TeamProjectTheme {
                 MainScreen(location)

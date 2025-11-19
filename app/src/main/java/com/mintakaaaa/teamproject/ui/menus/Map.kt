@@ -35,7 +35,6 @@ import com.mintakaaaa.teamproject.MapStyle
 import com.mintakaaaa.teamproject.ui.components.NavBar
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.R
 import androidx.core.content.ContextCompat
 import com.google.android.gms.maps.CameraUpdate
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -136,12 +135,12 @@ fun Map(
                     true
                 },
             ) {
-                MapMarker(
+               /* MapMarker(
                     position = latLngPos,
                     title = "Your Location",
                     context = LocalContext.current,
                     iconResourceId = com.mintakaaaa.teamproject.R.drawable.user_location
-                )
+                )*/
 
 
 
