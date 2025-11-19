@@ -153,7 +153,7 @@ fun PropertyDetailsScreen(
                 )
                 Spacer(Modifier.weight(1f))
                 Button(
-                    onClick = { /*TODO*/ }, shape = RoundedCornerShape(5.dp),
+                    onClick = { navController.navigate("addTenant/${propertyId}") }, shape = RoundedCornerShape(5.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFF193371),
                         contentColor = Color.White
@@ -200,7 +200,8 @@ fun PropertyDetailsScreen(
                 )
                 Spacer(Modifier.weight(1f))
                 Button(
-                    onClick = { /*TODO*/ }, shape = RoundedCornerShape(5.dp),
+                    onClick = { navController.navigate("addBill/$propertyId") },
+                    shape = RoundedCornerShape(5.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFF193371),
                         contentColor = Color.White
