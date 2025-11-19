@@ -62,12 +62,15 @@ fun MainScreen() {
         ) {
             //Main bottom nav screens
             composable("portfolio") { PortfolioScreen(navController) }
-            composable("bills") { BillsScreen() }
+            composable("bills") { BillsScreen(navController) }
             composable("dashboard") { DashboardScreen() }
             composable("settings") { SettingsScreen() }
 
             //Property screens
             composable("addProperty") { AddPropertyScreen(navController) }
+
+            //Bills Screens
+            composable("addBill") {AddBill()}
         }
     }
 }

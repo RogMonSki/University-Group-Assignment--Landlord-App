@@ -16,36 +16,32 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowDropUp
+import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DatePickerState
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.text.intl.Locale
 import com.mintakaaaa.teamproject.ui.components.NavBar
 import com.mintakaaaa.teamproject.ui.components.TenantButton
 import com.mintakaaaa.teamproject.ui.components.TenantButtons
-import java.time.LocalDate
-import java.util.Date
+import java.util.Calendar
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -59,8 +55,12 @@ fun AddBill() {
     val notes = rememberSaveable { mutableStateOf("") }
     var selectedDate by remember { mutableStateOf<Long?>(null) }
 
-    Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
-        Row(Modifier.fillMaxWidth().background(Color(0xFF122B68))) {
+    Column(Modifier
+        .fillMaxSize()
+        .background(Color(0xFFE8EBF4))) {
+        Row(Modifier
+            .fillMaxWidth()
+            .background(Color(0xFF122B68))) {
             Text(
                 text = "Add Bill",
                 color = Color.White,
@@ -170,18 +170,30 @@ fun AddBill() {
 
             Row {
                 Text(
-                    text = "Billing Date",
+                    text = "Billing Date, future months will be due on the same date (or last day of the month depending on month length)",
                     color = Color.Black,
                     fontSize = 15.sp
                 )
             }
 
-
+            val datePickerState = rememberDatePickerState(initialSelectedDateMillis = System.currentTimeMillis())
             Row {
 
-                val datePickerState = rememberDatePickerState(initialSelectedDateMillis = System.currentTimeMillis())
-                DatePicker(state = datePickerState, modifier = Modifier.padding(16.dp))
-
+                billingDate.value = getDate(datePickerState.selectedDateMillis, "dd/MM/yyyy")
+                OutlinedTextField(
+                    placeholder = @Composable { Text("", color = Color.LightGray) },
+                    //state = getDate(datePickerState.selectedDateMillis, "dd/MM/yyyy hh:mm:ss.SSS"),
+                    value = billingDate.value,
+                    onValueChange = { billingDate.value = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    readOnly = true
+                )
+            }
+            Row{
+                DatePicker(
+                    state = datePickerState,
+                    showModeToggle = true
+                )
             }
 
             Spacer(Modifier.padding(vertical = 10.dp))
@@ -198,13 +210,26 @@ fun AddBill() {
             }
         }
 
-        NavBar()
     }
 
 }
 
-fun Locale.Companion.getDefault() {
-    TODO("Not yet implemented")
+
+fun getDate(milliSeconds : Long?, dateFormat : String) : String{
+    if(milliSeconds != null) {
+        // Create a DateFormatter object for displaying date in specified format.
+        val formatter = SimpleDateFormat(dateFormat)
+
+
+        // Create a calendar object that will convert the date and time value in milliseconds to date.
+        val calendar = Calendar.getInstance()
+
+        calendar.setTimeInMillis(milliSeconds)
+        return formatter.format(calendar.getTime())
+    }
+    else{
+        return ""
+    }
 }
 
 
