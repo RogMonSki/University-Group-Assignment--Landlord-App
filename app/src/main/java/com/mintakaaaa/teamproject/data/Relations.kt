@@ -30,7 +30,14 @@ data class PropertyBillCrossRef(
     var propertyId: Long,
     var billId: Long,
     // Amount that all the property's tenants need to have payed
-    var amountOwed: Double,
+    var amountDue: Double,
+    val amountPaid: Double = 0.0,
+
+    val dueDate: Long, // epoch? idk
+    val reminderDate: Long? = null,
+
+    val photoUri: String? = null,
+    val notes: String? = null,
     @PrimaryKey(autoGenerate = true)
     // Needed so that the tenants can reference it
     var propertyBillId: Long = 0,
@@ -53,6 +60,6 @@ data class TenantBillCrossRef(
     // Needed so that the tenants can reference it
     var propertyBillId: Long,
     var tenantId: Long,
-    // Amount that the single tenant has payed
-    var amountPayed: Double
+    // Has the tenant payed the respective bill?
+    var hasPayed: Boolean = false
 )
