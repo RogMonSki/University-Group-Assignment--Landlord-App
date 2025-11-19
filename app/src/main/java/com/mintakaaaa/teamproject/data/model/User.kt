@@ -7,7 +7,9 @@ import androidx.room.PrimaryKey
 // this should be discussed
 @Entity
 data class User(
-    val emailText: String,
+    val contactText: String = "",
+    val paymentText: String = "",
+    val emailText: String = "",
     @PrimaryKey(autoGenerate = true)
     var userId: Long = 0
 )

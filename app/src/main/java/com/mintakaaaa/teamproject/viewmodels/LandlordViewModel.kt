@@ -4,22 +4,23 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.mintakaaaa.teamproject.Repository
-import com.mintakaaaa.teamproject.data.PropertyBillCrossRef
 import com.mintakaaaa.teamproject.data.TenantBillCrossRef
+import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.data.model.BillCompany
 import com.mintakaaaa.teamproject.data.model.Property
 import com.mintakaaaa.teamproject.data.model.Tenant
 
 import com.mintakaaaa.teamproject.data.model.User
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class LandlordViewModel(private val repository: Repository): ViewModel() {
 
     val allUsers = repository.getAllUsers()
     val allProperties = repository.getAllProperties()
-    val allPropertyBillCrossRefs: Flow<List<PropertyBillCrossRef>> =
-        repository.getAllPropertyBillCrossRefs()
+    val allBillCrossRefs: Flow<List<Bill>> =
+        repository.getAllBills()
 
     val allTenants = repository.getAllTenants()
     val allTenantBills: Flow<List<TenantBillCrossRef>> = repository.getAllTenantBills()
@@ -51,33 +52,55 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     //    ----------------------------------------------------------
 
     // PROPERTY BILLS----------------------------------------------------------
-    fun insertCrossRef(crossRef: PropertyBillCrossRef) { // TODO: this would be addBillToProperty(), where you have Property object, and Bill
+    fun insertBill(bill: Bill) {
         viewModelScope.launch {
-            repository.insertCrossRef(crossRef)
+            repository.insertBill(bill)
         }
     }
 
-    fun updateCrossRef(crossRef: PropertyBillCrossRef) {
+    fun updateBill(bill: Bill) {
         viewModelScope.launch {
-            repository.updateCrossRef(crossRef)
+            repository.updateBill(bill)
         }
     }
 
-    fun removeBillFromProperty(property: Property, billCompany: BillCompany) {
+    fun deleteBill(bill: Bill) {
         viewModelScope.launch {
-            repository.deleteBillFromProperty(property.propertyId, billCompany.billId)
+            repository.deleteBill(bill)
         }
     }
 
-    fun getPropertyBills(propertyId: Long): Flow<List<PropertyBillCrossRef>> =
+    fun removeBillCompanyFromProperty(property: Property, billCompany: BillCompany) {
+        viewModelScope.launch {
+            repository.removeBillCompanyFromProperty(billCompany.billCompanyId, property.propertyId)
+        }
+    }
+
+    fun getPropertyBills(propertyId: Long): Flow<List<Bill>> =
         repository.getPropertyBills(propertyId)
 
-    fun getPropertyBillCrossRef(propertyId: Long, billId: Long): Flow<List<PropertyBillCrossRef>> =
-        repository.getPropertyBillCrossRef(propertyId, billId)
-
-    fun addBillToProperty(property: Property, billCompany: BillCompany, amountOwed: Double) {
+    fun addBillToProperty(property: Property, billCompany: BillCompany, amountOwed: Double, dueDate: Long) {
         viewModelScope.launch {
-            repository.addBillToProperty(property, billCompany, amountOwed)
+            repository.addBillToProperty(property, billCompany, amountOwed, dueDate)
+        }
+    }
+
+    fun haveTenantsPayedBill(bill: Bill): Flow<Boolean> {
+        return repository.tenantsPayedBill(bill.billId).map {
+            it.all {
+                it.hasPayed
+            }
+        }
+    }
+
+    fun setTenantsPayedBill(bill: Bill, hasPayed: Boolean) {
+        viewModelScope.launch {
+            repository.tenantsPayedBill(bill.billId).collect {
+                it.forEach {
+                    val newTenantBill = TenantBillCrossRef(it.propertyBillId, it.tenantId, hasPayed)
+                    repository.updateTenantBill(newTenantBill)
+                }
+            }
         }
     }
     //    ----------------------------------------------------------
@@ -122,19 +145,19 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     fun getBillCompaniesOfProperty(propertyId: Long): Flow<List<BillCompany>> =
         repository.getBillCompaniesOfProperty(propertyId)
 
-    fun insertBill(billCompany: BillCompany) {
-        viewModelScope.launch { repository.insertBill(billCompany) }
+    fun insertBillCompany(billCompany: BillCompany) {
+        viewModelScope.launch { repository.insertBillCompany(billCompany) }
     }
 
-    fun updateBill(billCompany: BillCompany) {
-        viewModelScope.launch { repository.updateBill(billCompany) }
+    fun updateBillCompany(billCompany: BillCompany) {
+        viewModelScope.launch { repository.updateBillCompany(billCompany) }
     }
 
-    fun deleteBill(billCompany: BillCompany) {
-        viewModelScope.launch { repository.deleteBill(billCompany) }
+    fun deleteBillCompany(billCompany: BillCompany) {
+        viewModelScope.launch { repository.deleteBillCompany(billCompany) }
     }
 
-    fun updateOrInsertBill(billCompany: BillCompany) {
+    fun updateOrInsertBillCompany(billCompany: BillCompany) {
         viewModelScope.launch { repository.updateOrInsertBill(billCompany) }
     }
     //    ----------------------------------------------------------

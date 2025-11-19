@@ -9,5 +9,5 @@ data class BillCompany(
     var billType: String,
     // i.e. the name of the bill company
     var companyName: String,
-    @PrimaryKey(autoGenerate = true) var billId: Long = 0
+    @PrimaryKey(autoGenerate = true) var billCompanyId: Long = 0
 )

@@ -14,4 +14,7 @@ interface TenantBillDAO {
             "INNER JOIN tenant WHERE tenant.propertyId = :propertyId AND " +
             "tenantbillcrossref.tenantId = tenant.tenantId")
     fun getAllBillsOfProperty(propertyId: Long): Flow<List<TenantBillCrossRef>>
+
+    @Query("SELECT * FROM tenantbillcrossref WHERE tenantId = :tenantId")
+    fun tenantsPayedBill(tenantId: Long): Flow<List<TenantBillCrossRef>>
 }

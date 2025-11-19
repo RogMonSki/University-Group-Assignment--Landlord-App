@@ -23,7 +23,7 @@ interface BillCompanyDAO {
     @Transaction
     suspend fun updateOrInsertBill(billCompany: BillCompany) {
         if (updateBill(billCompany) == 0) {
-            billCompany.billId = insertBill(billCompany)
+            billCompany.billCompanyId = insertBill(billCompany)
         }
     }
 
@@ -36,12 +36,12 @@ interface BillCompanyDAO {
     @Query("SELECT * FROM billcompany WHERE companyName LIKE :billName")
     fun getBillCompaniesByName(billName: String): Flow<List<BillCompany>>
 
-    @Query("SELECT * FROM billcompany WHERE billId = :billId")
+    @Query("SELECT * FROM billcompany WHERE billCompanyId = :billId")
     fun getBillCompanyById(billId: Long): Flow<BillCompany>
 
     @Query("SELECT * FROM billcompany " +
-            "INNER JOIN propertybillcrossref ON propertybillcrossref.billId = billcompany.billId " +
-            "INNER JOIN property ON property.propertyId = propertybillcrossref.propertyId " +
+            "INNER JOIN bill ON bill.billCompanyId = billcompany.billCompanyId " +
+            "INNER JOIN property ON property.propertyId = bill.propertyId " +
             "WHERE property.propertyId = :propertyId")
     fun getBillCompaniesOfProperty(propertyId: Long): Flow<List<BillCompany>>
 }
