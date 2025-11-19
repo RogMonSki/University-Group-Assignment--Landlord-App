@@ -8,39 +8,33 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.data.dao.BillDAO
 import com.mintakaaaa.teamproject.data.model.Property
-import com.mintakaaaa.teamproject.data.PropertyBill
-import com.mintakaaaa.teamproject.data.dao.PropertyBillDAO
 import com.mintakaaaa.teamproject.data.dao.PropertyDAO
 import com.mintakaaaa.teamproject.data.model.Tenant
 import com.mintakaaaa.teamproject.data.TenantBill
-import com.mintakaaaa.teamproject.data.TenantProperty
+import com.mintakaaaa.teamproject.data.dao.BillCompanyDAO
 import com.mintakaaaa.teamproject.data.dao.TenantBillDAO
 import com.mintakaaaa.teamproject.data.dao.TenantDAO
-import com.mintakaaaa.teamproject.data.dao.TenantPropertyDAO
 import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.data.dao.UserDAO
+import com.mintakaaaa.teamproject.data.model.BillCompany
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-@Database(entities =
-    [Tenant::class,
-        Bill::class,
-        Property::class,
-        PropertyBill::class,
-        TenantBill::class,
-        User::class,
-        TenantProperty::class
-    ],
-    version = 1)
+@Database(entities = [
+    Tenant::class,
+    BillCompany::class,
+    Property::class,
+    Bill::class,
+    TenantBill::class,
+    User::class], version = 1)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun tenantDAO(): TenantDAO
-    abstract fun billDAO(): BillDAO
+    abstract fun billCompanyDAO(): BillCompanyDAO
     abstract fun propertyDAO(): PropertyDAO
-    abstract fun tenantBillDao(): TenantBillDAO
-    abstract fun propertyBillDao(): PropertyBillDAO
-    abstract fun userDao(): UserDAO
-    abstract fun tenantPropertyDao(): TenantPropertyDAO
+    abstract fun tenantBillDAO(): TenantBillDAO
+    abstract fun billDAO(): BillDAO
+    abstract fun userDAO(): UserDAO
 
     companion object {
         @Volatile
@@ -48,7 +42,6 @@ abstract class AppDatabase : RoomDatabase() {
 
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
-
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
@@ -61,52 +54,54 @@ abstract class AppDatabase : RoomDatabase() {
 
                             // prepopulate SINGLE guaranteed landlord user
                             CoroutineScope(Dispatchers.IO).launch {
-                                val userDao = INSTANCE!!.userDao()
+                                val userDao = INSTANCE!!.userDAO()
                                 val count = userDao.getUserCount()
                                 if (count == 0) {
                                     userDao.addUser(
                                         User(contactText = "dont contact me", paymentText = "cool pay me now", emailText = "")
                                     )
-
                                     val propertyDao = INSTANCE!!.propertyDAO();
+                                    val tenantDao = INSTANCE!!.tenantDAO()
+                                    val billCompanyDao = INSTANCE!!.billCompanyDAO()
+                                    val billDAO = INSTANCE!!.billDAO()
+
+                                    // CREATE PROPERTY WITH 2 TENANTS
                                     val property = Property("abc", "house")
                                     val propertyId = propertyDao.insertProperty(property)
-
-                                    val billDAO = INSTANCE!!.billDAO()
-                                    val bill = Bill(
-                                        propertyId = propertyId,
-                                        supplierName = "octopus",
-                                        billType = "electric",
-                                        amountDue = 100.0,
-                                        dueDate = 100000 // rest are optionals...
-                                    )
-                                    billDAO.insertBill(bill)
-
-                                    val tenantDao = INSTANCE!!.tenantDAO()
                                     val tenantId = tenantDao.insertTenant(Tenant(
                                         fullName = "aa bb",
                                         email = "abc@gmail.com",
                                         phone = 2490909035L,
-                                        notes = "HAHA notes"
+                                        notes = "HAHA notes",
+                                        propertyId = propertyId
                                     ))
-
-                                    val tenantPropertyDao = INSTANCE!!.tenantPropertyDao()
-                                    tenantPropertyDao.addTenantToProperty(TenantProperty(tenantId, propertyId))
-
                                     val secondTenantId = tenantDao.insertTenant(Tenant(
                                         fullName = "cc dd",
                                         email = "fosfc@gmail.com",
                                         phone = 249093534545L,
-                                        notes = "HAHA HAHA note"
+                                        notes = "HAHA HAHA note",
+                                        propertyId = propertyId
                                     ))
 
-                                    tenantPropertyDao.addTenantToProperty(TenantProperty(secondTenantId, propertyId))
+                                    // ADD BILL TO PROPERTY
+                                    val billCompany = BillCompany(
+                                        billType = "Water",
+                                        companyName = "YoWa"
+                                    )
+                                    val billCompanyId = billCompanyDao.insertBill(billCompany)
+
+                                    val bill = Bill(
+                                        propertyId = propertyId,
+                                        amountDue = 100.0,
+                                        dueDate = 100000,
+                                        billCompanyId = billCompanyId // rest are optionals...
+                                    )
+                                    billDAO.insertBill(bill)
                                 }
                             }
                         }
                     })
                     .build()
-
                 INSTANCE = instance
                 instance
             }

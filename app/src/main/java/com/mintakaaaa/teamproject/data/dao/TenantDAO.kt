@@ -31,10 +31,10 @@ interface TenantDAO {
     @Query("SELECT * FROM tenant")
     fun getAllTenants(): Flow<List<Tenant>>
 
-    @Query("SELECT * FROM tenant WHERE id = :tenantId")
+    @Query("SELECT * FROM tenant WHERE tenantId = :tenantId")
     fun getTenantById(tenantId: Long): Flow<Tenant>
 
-    @Query("SELECT * FROM tenantbill WHERE tenantbill.tenantId = :tenantId")
+    @Query("SELECT * FROM tenantbill WHERE tenantId = :tenantId")
     fun getTenantBills(tenantId: Long): Flow<List<TenantBill>>
 
     @Insert
@@ -49,4 +49,10 @@ interface TenantDAO {
             insertTenantBill(tenantBill)
         }
     }
+
+    @Query("""SELECT * FROM tenant WHERE propertyId = :propertyId""")
+    fun getTenantsOfProperty(propertyId: Long): Flow<List<Tenant>>
+
+    @Update
+    suspend fun addTenantToProperty(tenantId: Long, propertyId: Long): Int
 }
