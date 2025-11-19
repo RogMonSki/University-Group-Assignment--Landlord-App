@@ -233,7 +233,8 @@ fun AddPropertyScreen(navController: NavHostController, viewModel: LandlordViewM
                         if (address.isNotEmpty()) {
                             val property = Property(
                                 address = address,
-                                name = name
+                                name = name,
+                                directions = directions
                             )
                             viewModel.insertProperty(property)
                             navController.popBackStack()

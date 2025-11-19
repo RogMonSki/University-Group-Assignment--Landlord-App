@@ -59,7 +59,13 @@ fun PropertyCard(
             }
 
             Column(modifier = Modifier.weight(1f)) {
-                Text(property.address)
+                Text(text = buildString {
+                    if (property.name.isNotEmpty() == true) {
+                        append(property.name)
+                        append(", ")
+                    }
+                    append(property?.address ?: "Loading...")
+                })
                 if (actionNeeded) {
                     Row(verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier

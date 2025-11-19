@@ -42,7 +42,9 @@ import com.mintakaaaa.teamproject.data.model.Property
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.AlertDialog
 
 @Composable
 fun EditPropertyScreen(
@@ -61,11 +63,13 @@ fun EditPropertyScreen(
         var selectedUtilitiesList by rememberSaveable {
         mutableStateOf(listOf<String>()) }
     val selectedUtilities = selectedUtilitiesList.toSet()
+    var showDeleteDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(property) {
-        if (property != null) {
-            address = property!!.address
-            name = property!!.name
+        property?.let {
+            address = it.address
+            name = it.name
+            directions = it.directions
             // todo: other properties
         }
     }
@@ -246,17 +250,19 @@ fun EditPropertyScreen(
 
                 Button(
                     onClick = {
-                        if (address.isNotEmpty() && property != null) {
-                            val updatedProperty = property!!.copy(
-                                address = address,
-                                name = name
-                            )
-                            viewModel.updateProperty(updatedProperty)
-                            navController.popBackStack()
+                        if (address.isNotEmpty()) {
+                            property?.let {
+                                val updatedProperty = it.copy(
+                                    address = address,
+                                    name = name,
+                                    directions = directions
+                                )
+                                viewModel.updateProperty(updatedProperty)
+                                navController.popBackStack()
+                            }
                         }
                     },
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(5.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFF193371)
                     ),
@@ -268,6 +274,59 @@ fun EditPropertyScreen(
                     Text("Save")
                 }
             }
+            Button(
+                onClick = { showDeleteDialog = true },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFDC3545),
+                    contentColor = Color.White
+                )
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Delete,
+                    contentDescription = "Delete",
+                    tint = Color.White
+                )
+                Text(text = "Delete", modifier = Modifier.padding(start =
+                    4.dp))
+            }
+            // Delete confirmation dialog
+            if (showDeleteDialog) {
+                AlertDialog(
+                    onDismissRequest = { showDeleteDialog = false },
+                    title = { Text("Delete Property") },
+                    text = {
+                        Text("Are you sure you want to delete this property? This action cannot be undone.")
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                property?.let {
+                                    viewModel.deleteProperty(it)
+                                    navController.popBackStack()
+                                }
+                                showDeleteDialog = false
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFDC3545)
+                            )
+                        ) {
+                            Text("Delete")
+                        }
+                    },
+                    dismissButton = {
+                        OutlinedButton(
+                            onClick = { showDeleteDialog = false },
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = Color(0xFF193371)
+                            )
+                        ) {
+                            Text("Cancel")
+                        }
+                    }
+                )
+            }
+
         }
     }
 }

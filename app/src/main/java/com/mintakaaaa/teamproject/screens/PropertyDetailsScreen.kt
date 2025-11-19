@@ -107,7 +107,8 @@ fun PropertyDetailsScreen(
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 6.dp)
                     )
-                    Text(text = "Just around the corner from The Gym Group")
+                    Text(text = property?.directions?.ifEmpty { "No directions added" } ?:
+                    "Loading...")
 
                     Text(
                         text = "Utility Suppliers",
