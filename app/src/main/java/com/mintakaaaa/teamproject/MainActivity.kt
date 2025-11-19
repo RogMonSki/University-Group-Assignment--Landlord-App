@@ -1,6 +1,7 @@
 package com.mintakaaaa.teamproject
 
 import AddPropertyScreen
+import android.location.Geocoder
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -11,6 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.navigation.compose.composable
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -29,9 +32,15 @@ import com.mintakaaaa.teamproject.viewmodels.LandlordViewModelFactory
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Initialize the geolocation manager class (maybe this would count as a ViewModel??
+        // - should we move it into LandlordViewModel????)
+        val geolocationManager = GeolocationManager(this, this.activityResultRegistry)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
+            // Easy to get location (and will automatically update itself)
+            val location by geolocationManager.location.collectAsState(initial = null)
+            val addressName by geolocationManager.address.collectAsState(initial = null)
             TeamProjectTheme {
                 MainScreen()
             }
