@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowDropUp
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -45,6 +46,7 @@ import com.mintakaaaa.teamproject.ui.components.NavBar
 import com.mintakaaaa.teamproject.ui.components.TenantButton
 import com.mintakaaaa.teamproject.ui.components.TenantButtons
 import java.util.Calendar
+import kotlin.math.sin
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -208,7 +210,8 @@ fun AddBill() {
                     prefix = {Text("£")},
                     onValueChange = { rate.value = it },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
                 )
             }
 
@@ -216,34 +219,47 @@ fun AddBill() {
 
             Row {
                 Text(
-                    text = "Billing Date, future months will be due on the same date (or last day of the month depending on month length)",
+                    text = "Billing Date",
 //                    color = Color.Black,
                     fontSize = 15.sp
                 )
             }
 
             val datePickerState = rememberDatePickerState(initialSelectedDateMillis = System.currentTimeMillis())
+            val expanded = rememberSaveable { mutableStateOf(false) }
             Row {
 
                 billingDate.value = getDate(datePickerState.selectedDateMillis, "dd/MM/yyyy")
                 OutlinedTextField(
+
                     placeholder = @Composable { Text("", color = Color.LightGray) },
                     //state = getDate(datePickerState.selectedDateMillis, "dd/MM/yyyy hh:mm:ss.SSS"),
+                    supportingText = {Text("Future months will be due on the same date (or last day of the month depending on month length)")},
                     value = billingDate.value,
                     onValueChange = { billingDate.value = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    readOnly = true
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable{expanded.value = !expanded.value},
+                    readOnly = true,
+                    trailingIcon = {
+                        Icon(imageVector = Icons.Filled.CalendarMonth,contentDescription = null)
+                    },
+                    enabled = false
                 )
             }
-            Row {
-                Box(modifier = Modifier
-                    .padding(horizontal = 24.dp)
-                    .fillMaxWidth())
-                {
-                    DatePicker(
-                        state = datePickerState,
-                        showModeToggle = true
+            if(expanded.value) {
+                Row {
+                    Box(
+                        modifier = Modifier
+                            .padding(horizontal = 24.dp)
+                            .fillMaxWidth()
                     )
+                    {
+                        DatePicker(
+                            state = datePickerState,
+                            showModeToggle = true
+                        )
+                    }
                 }
             }
 
