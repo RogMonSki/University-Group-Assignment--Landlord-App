@@ -120,7 +120,7 @@ class GeolocationManager(mainActivity: Activity, private val registry: ActivityR
                 }
             }
         }
-        locationPermissionRequest.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.ACCESS_FINE_LOCATION))
+        locationPermissionRequest.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
     }
 
     // Manages the boilerplate of adding the listeners to the location tasks
