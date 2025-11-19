@@ -2,6 +2,7 @@ package com.mintakaaaa.teamproject
 
 import AddPropertyScreen
 import android.location.Geocoder
+import android.location.Location
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -19,6 +20,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mintakaaaa.teamproject.ui.theme.TeamProjectTheme
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
+import com.google.android.gms.maps.model.LatLng
 import com.mintakaaaa.teamproject.navigation.BottomNavigationBar
 import com.mintakaaaa.teamproject.screens.*
 import com.mintakaaaa.teamproject.ui.menus.Map
@@ -37,16 +39,17 @@ class MainActivity : ComponentActivity() {
         setContent {
             // Easy to get location (and will automatically update itself)
             val location by geolocationManager.location.collectAsState(initial = null)
+            println("LOCATION: " + location)
             val addressName by geolocationManager.address.collectAsState(initial = null)
             TeamProjectTheme {
-                MainScreen()
+                MainScreen(location)
             }
         }
     }
 }
 
 @Composable
-fun MainScreen() {
+fun MainScreen(location: Location?) {
     val context = LocalContext.current
     val db = AppDatabase.getInstance(context)
     val repository = Repository(
@@ -77,15 +80,16 @@ fun MainScreen() {
             //Property screens
             composable("addProperty") { AddPropertyScreen(navController) }
 
-            composable("mapTest") { Map() }
+            composable("mapTest") { Map(location) }
         }
     }
 }
 
+/*
 @Preview(showBackground = true)
 @Composable
 fun GreetingPreview() {
     TeamProjectTheme {
         MainScreen()
     }
-}
+}*/
