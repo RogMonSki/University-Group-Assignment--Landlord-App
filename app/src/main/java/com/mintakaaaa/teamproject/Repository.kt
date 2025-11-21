@@ -57,7 +57,7 @@ class Repository(
     suspend fun updateOrInsertProperty(property: Property) = propertyDao.updateOrInsertProperty(property)
     suspend fun deleteProperty(property: Property) = propertyDao.deleteProperty(property)
 
-    fun getPropertyById(propertyId: Long): Flow<Property> = propertyDao.getPropertyById(propertyId)
+    fun getPropertyById(propertyId: Long): Flow<Property?> = propertyDao.getPropertyById(propertyId)
     fun getPropertiesByName(propertyName: String): Flow<List<Property>> =
         propertyDao.getPropertiesByName(propertyName)
 

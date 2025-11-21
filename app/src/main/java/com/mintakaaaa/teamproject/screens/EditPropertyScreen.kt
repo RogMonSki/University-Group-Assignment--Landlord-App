@@ -233,64 +233,6 @@ fun EditPropertyScreen(
                 Text(if (propertyImageUri != null) "Change Image" else "Add Image")
             }
 
-            /*
-            // Utility Suppliers Multi-Select Dropdown
-            Text("Utility Suppliers")
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Box {
-                OutlinedTextField(
-                    value = if (selectedUtilities.isEmpty()) "" else selectedUtilities.joinToString(
-                        ", "
-                    ),
-                    onValueChange = { },
-                    label = { Text("Select utilities") },
-                    modifier = Modifier.fillMaxWidth(),
-                    readOnly = true,
-                    trailingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.ArrowDropDown,
-                            contentDescription = "Dropdown",
-                            modifier = Modifier.clickable { expandedDropdown = !expandedDropdown }
-                        )
-                    }
-                )
-
-                DropdownMenu(
-                    expanded = expandedDropdown,
-                    onDismissRequest = { expandedDropdown = false },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    utilityOptions.forEach { utility ->
-                        DropdownMenuItem(
-                            text = {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Checkbox(
-                                        checked = utility in selectedUtilities,
-                                        onCheckedChange = {
-                                            selectedUtilitiesList = if (it) {
-                                                selectedUtilitiesList + utility
-                                            } else {
-                                                selectedUtilitiesList - utility
-                                            }
-                                        }
-                                    )
-                                    Text(utility)
-                                }
-                            },
-                            onClick = {
-                                selectedUtilitiesList = if (utility in selectedUtilities) {
-                                    selectedUtilitiesList - utility
-                                } else {
-                                    selectedUtilitiesList + utility
-                                }
-                            }
-                        )
-                    }
-                }
-            }
-            */
-
             Spacer(modifier = Modifier.height(24.dp))
 
             // Cancel and save buttons
@@ -364,9 +306,12 @@ fun EditPropertyScreen(
                             onClick = {
                                 property?.let {
                                     viewModel.deleteProperty(it)
-                                    navController.popBackStack()
+                                    showDeleteDialog = false
+                                    navController.navigate("portfolio") {
+                                        popUpTo("portfolio") { inclusive = false }
+                                        launchSingleTop = true
+                                    }
                                 }
-                                showDeleteDialog = false
                             },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFFDC3545)
