@@ -7,8 +7,6 @@ import android.location.Geocoder
 import android.location.Location
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.RequiresPermission
-import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.DefaultLifecycleObserver
 import com.google.android.gms.location.CurrentLocationRequest
 import com.google.android.gms.location.FusedLocationProviderClient
@@ -90,7 +88,6 @@ class GeolocationManager(mainActivity: Activity, private val registry: ActivityR
                     // Then emit the new location
                     emit(latestLocation)
                 }
-
                 delay(locationPeriod)
             }
         }
@@ -123,7 +120,7 @@ class GeolocationManager(mainActivity: Activity, private val registry: ActivityR
                 }
             }
         }
-        locationPermissionRequest.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION))
+        locationPermissionRequest.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
     }
 
     // Manages the boilerplate of adding the listeners to the location tasks
@@ -138,7 +135,6 @@ class GeolocationManager(mainActivity: Activity, private val registry: ActivityR
             gottenLocation = true
         }
     }
-
 
     private fun updateLocation() {
         latestLocation = null

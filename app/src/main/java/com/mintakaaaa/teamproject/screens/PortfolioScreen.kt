@@ -9,11 +9,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
 fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewModel) {
-    val users by viewModel.allUsers.collectAsState(initial = emptyList())
+    val user by viewModel.user.collectAsState(initial = User(userId = 0, contactText = "", paymentText = "", emailText= ""))
 
     Column(
         modifier = Modifier
@@ -25,9 +26,11 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
         Button(onClick = { navController.navigate("addProperty") }) {
             Text("Add Property")
         }
+
         Button(onClick = { navController.navigate("mapTest") }) {
             Text("Test Map")
         }
-        users.forEach { user -> Text("${user.userId}, email: ${user.emailText}") }
+
+        Text("${user.userId}, email: ${user.emailText}")
     }
 }
