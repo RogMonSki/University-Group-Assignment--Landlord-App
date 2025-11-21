@@ -88,7 +88,7 @@ fun PropertyDetailsScreen(
                         }
                         Spacer(Modifier.weight(1f))
                         OutlinedIconButton(
-                            onClick = { /**/ },
+                            onClick = { /*TODO*/ },
                             shape = RoundedCornerShape(5.dp),
                             border = BorderStroke(1.dp, Color.LightGray)
                         ) {
@@ -115,7 +115,8 @@ fun PropertyDetailsScreen(
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 6.dp)
                     )
-                    Text(text = "Octopus, Yorkshire Water, Wifinity")
+                    /*TODO: for utility suppliers we will retrieve based on the bills of the property*/
+                    Text(text = "DUMMY: Octopus, Yorkshire Water, Wifinity")
 
                     Button(
                         onClick = { navController.navigate("editProperty/${propertyId}")},
@@ -145,6 +146,7 @@ fun PropertyDetailsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
+                    /* TODO: Real number of tenants*/
                     text = "Tenants (2)",
                     color = Color(0xFF333333),
                     fontSize = 20.sp,

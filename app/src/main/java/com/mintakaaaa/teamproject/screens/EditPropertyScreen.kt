@@ -1,8 +1,15 @@
 package com.mintakaaaa.teamproject.screens
 
 import androidx.compose.foundation.background
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import coil.compose.AsyncImage
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.platform.LocalContext
+import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -57,12 +64,26 @@ fun EditPropertyScreen(
     var name by rememberSaveable { mutableStateOf("") }
     var directions by rememberSaveable { mutableStateOf("") }
     var expandedDropdown by remember { mutableStateOf(false) }
+    var propertyImageUri by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
 
-    /*todo*/
-    val utilityOptions = listOf("Octopus", "Yorkshire Water", "British Gas", "Eon", "Wifinity")
-        var selectedUtilitiesList by rememberSaveable {
-        mutableStateOf(listOf<String>()) }
-    val selectedUtilities = selectedUtilitiesList.toSet()
+    val imagePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        uri?.let {
+            // Take persistent permission
+            try {
+                context.contentResolver.takePersistableUriPermission(
+                    it,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+            propertyImageUri = it.toString()
+        }
+    }
+
     var showDeleteDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(property) {
@@ -70,6 +91,7 @@ fun EditPropertyScreen(
             address = it.address
             name = it.name
             directions = it.directions
+            propertyImageUri = it.propertyImageUri
             // todo: other properties
         }
     }
@@ -152,8 +174,45 @@ fun EditPropertyScreen(
             Text("Property Image (optional)")
             Spacer(modifier = Modifier.height(8.dp))
 
+            // Show current image if exists
+            propertyImageUri?.let { uri ->
+                AsyncImage(
+                    model = uri,
+                    contentDescription = "Property image",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp)
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // Remove image button
+                OutlinedButton(
+                    onClick = { propertyImageUri = null },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(5.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = Color(0xFFDC3545),
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Remove Image",
+                        tint = Color(0xFFDC3545)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Remove Image")
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+
+            // Add/Change image button
             Button(
-                onClick = { /* TODO: Add image later */ },
+                onClick = {
+                    imagePickerLauncher.launch(
+
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
+                },
                 shape = RoundedCornerShape(5.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF193371),
@@ -171,10 +230,10 @@ fun EditPropertyScreen(
                     tint = Color.White
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Add Image (DUMMY)")
+                Text(if (propertyImageUri != null) "Change Image" else "Add Image")
             }
-            Spacer(modifier = Modifier.height(16.dp))
 
+            /*
             // Utility Suppliers Multi-Select Dropdown
             Text("Utility Suppliers")
             Spacer(modifier = Modifier.height(8.dp))
@@ -230,6 +289,7 @@ fun EditPropertyScreen(
                     }
                 }
             }
+            */
 
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -255,7 +315,8 @@ fun EditPropertyScreen(
                                 val updatedProperty = it.copy(
                                     address = address,
                                     name = name,
-                                    directions = directions
+                                    directions = directions,
+                                    propertyImageUri = propertyImageUri
                                 )
                                 viewModel.updateProperty(updatedProperty)
                                 navController.popBackStack()

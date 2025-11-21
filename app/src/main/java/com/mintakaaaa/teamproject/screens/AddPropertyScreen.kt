@@ -1,43 +1,31 @@
 package com.mintakaaaa.teamproject.screens
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.ui.platform.LocalContext
+import android.content.Intent
 import androidx.compose.material.icons.filled.AddPhotoAlternate
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import coil.compose.AsyncImage
 import com.mintakaaaa.teamproject.data.model.Property
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
@@ -47,12 +35,26 @@ fun AddPropertyScreen(navController: NavHostController, viewModel: LandlordViewM
     var address by rememberSaveable { mutableStateOf("") }
     var name by rememberSaveable { mutableStateOf("") }
     var directions by rememberSaveable { mutableStateOf("") }
-    var expandedDropdown by remember { mutableStateOf(false) }
+    var propertyImageUri by rememberSaveable { mutableStateOf<String?>(null) }
 
-    //utility suppliers options
-    val utilityOptions = listOf("Octopus", "Yorkshire Water", "British Gas", "Eon", "Wifinity")
-    var selectedUtilitiesList by rememberSaveable { mutableStateOf(listOf<String>()) }
-    val selectedUtilities = selectedUtilitiesList.toSet()
+    val context = LocalContext.current
+
+    val imagePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        uri?.let {
+            // Take persistent permission
+            try {
+                context.contentResolver.takePersistableUriPermission(
+                    it,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+            propertyImageUri = it.toString()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -80,7 +82,6 @@ fun AddPropertyScreen(navController: NavHostController, viewModel: LandlordViewM
             )
             Spacer(modifier = Modifier.height(16.dp))
 
-            // these buttons are dummy for now
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -129,12 +130,15 @@ fun AddPropertyScreen(navController: NavHostController, viewModel: LandlordViewM
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Property Image placeholder
             Text("Property Image (optional)")
             Spacer(modifier = Modifier.height(8.dp))
 
             Button(
-                onClick = { /* TODO: Add image later */ },
+                onClick = {
+                    imagePickerLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
+                },
                 shape = RoundedCornerShape(5.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF193371),
@@ -152,62 +156,19 @@ fun AddPropertyScreen(navController: NavHostController, viewModel: LandlordViewM
                     tint = Color.White
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Add Image (DUMMY)")
+                Text("Add Image")
             }
-            Spacer(modifier = Modifier.height(16.dp))
 
-            // Utility Suppliers Multi-Select Dropdown
-            Text("Utility Suppliers")
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Box {
-                OutlinedTextField(
-                    value = if (selectedUtilities.isEmpty()) "" else selectedUtilities.joinToString(", "),
-                    onValueChange = { },
-                    label = { Text("Select utilities") },
-                    modifier = Modifier.fillMaxWidth(),
-                    readOnly = true,
-                    trailingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.ArrowDropDown,
-                            contentDescription = "Dropdown",
-                            modifier = Modifier.clickable { expandedDropdown = !expandedDropdown }
-                        )
-                    }
+            // Show selected image if available
+            propertyImageUri?.let { uri ->
+                Spacer(modifier = Modifier.height(8.dp))
+                AsyncImage(
+                    model = uri,
+                    contentDescription = "Selected property image",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp)
                 )
-
-                DropdownMenu(
-                    expanded = expandedDropdown,
-                    onDismissRequest = { expandedDropdown = false },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    utilityOptions.forEach { utility ->
-                        DropdownMenuItem(
-                            text = {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Checkbox(
-                                        checked = utility in selectedUtilities,
-                                        onCheckedChange = {
-                                            selectedUtilitiesList = if (it) {
-                                                selectedUtilitiesList + utility
-                                            } else {
-                                                selectedUtilitiesList - utility
-                                            }
-                                        }
-                                    )
-                                    Text(utility)
-                                }
-                            },
-                            onClick = {
-                                selectedUtilitiesList = if (utility in selectedUtilities) {
-                                    selectedUtilitiesList - utility
-                                } else {
-                                    selectedUtilitiesList + utility
-                                }
-                            }
-                        )
-                    }
-                }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -234,7 +195,8 @@ fun AddPropertyScreen(navController: NavHostController, viewModel: LandlordViewM
                             val property = Property(
                                 address = address,
                                 name = name,
-                                directions = directions
+                                directions = directions,
+                                propertyImageUri = propertyImageUri
                             )
                             viewModel.insertProperty(property)
                             navController.popBackStack()

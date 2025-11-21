@@ -40,135 +40,142 @@ import com.mintakaaaa.teamproject.ui.components.PropertyCard
 import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
-
 @Composable
 fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewModel) {
-    val user by viewModel.user.collectAsState(initial = User(userId = 0, contactText = "", paymentText = "", emailText= ""))
+    val user by viewModel.user.collectAsState(initial = User(userId = 0, contactText = "", paymentText = "", emailText = ""))
     val properties by viewModel.allProperties.collectAsState(initial = emptyList())
     var expandedPropertyId by remember { mutableStateOf<Long?>(null) }
-    Column(modifier = Modifier
-        .fillMaxSize()
-        .background(Color(0xFFE8EBF4))) {
 
-
-        MenuHeader("Property Portfolio")
-
-        Row(modifier = Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Button(
-                onClick = { /**/ }, shape = RoundedCornerShape(5.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF193371),
-                    contentColor = Color.White
-                ),
-                elevation = ButtonDefaults.buttonElevation(
-                    defaultElevation = 6.dp,
-                    pressedElevation = 10.dp
-                ),
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                modifier = Modifier.padding(top = 5.dp)) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.Sort,
-                    contentDescription = "A",
-                    tint = Color(0xFFfFFFFF)
-                )
-                Text(text = "Sort by", modifier = Modifier.padding(start = 4.dp))
-            }
-            Spacer(Modifier.width(8.dp))
-            Button(
-                onClick = { /**/ },
-                shape = RoundedCornerShape(5.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF193371),
-                    contentColor = Color.White
-                ),
-                contentPadding = PaddingValues(0.dp),
-                elevation = ButtonDefaults.buttonElevation(
-                    defaultElevation = 6.dp,
-                    pressedElevation = 10.dp
-                ),
-                modifier = Modifier
-                    .width(48.dp)
-                    .padding(top = 5.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.ArrowUpward,
-                    contentDescription = "Ascending",
-                    tint = Color.White
-                )
-            }
-            Spacer(Modifier.weight(1f))
-            Button(
-                onClick = { /**/ },
-                shape = RoundedCornerShape(5.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF193371),
-                    contentColor = Color.White
-                ),
-                contentPadding = PaddingValues(0.dp),
-                elevation = ButtonDefaults.buttonElevation(
-                    defaultElevation = 6.dp,
-                    pressedElevation = 10.dp
-                ),
-                modifier = Modifier
-                    .width(48.dp)
-                    .padding(top = 5.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = "Ascending",
-                    tint = Color.White
-                )
-            }
-        }
-
-        Column(modifier = Modifier
-            .weight(1f)
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(0xFFE8EBF4))
         ) {
-            properties.forEach { property ->
-                PropertyCard(
-                    property = property,
-                    actionNeeded = false,
-                    expanded = expandedPropertyId == property.propertyId,
-                    onToggleExpand = {
-                        expandedPropertyId = if (expandedPropertyId ==
-                            property.propertyId) {
-                            null  //collapse if already expanded
-                        } else {
-                            property.propertyId  //expand the property
+            MenuHeader("Property Portfolio")
+
+            Row(
+                modifier = Modifier.padding(horizontal = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Button(
+                    onClick = { /*TODO: SORT BY*/ },
+                    shape = RoundedCornerShape(5.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF193371),
+                        contentColor = Color.White
+                    ),
+                    elevation = ButtonDefaults.buttonElevation(
+                        defaultElevation = 6.dp,
+                        pressedElevation = 10.dp
+                    ),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                    modifier = Modifier.padding(top = 5.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.Sort,
+                        contentDescription = "Sort",
+                        tint = Color(0xFFFFFFFF)
+                    )
+                    Text(text = "Sort by", modifier = Modifier.padding(start = 4.dp))
+                }
+
+                Spacer(Modifier.width(8.dp))
+
+                Button(
+                    onClick = { /*TODO: ASCENDING/DESCENDING? */ },
+                    shape = RoundedCornerShape(5.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF193371),
+                        contentColor = Color.White
+                    ),
+                    contentPadding = PaddingValues(0.dp),
+                    elevation = ButtonDefaults.buttonElevation(
+                        defaultElevation = 6.dp,
+                        pressedElevation = 10.dp
+                    ),
+                    modifier = Modifier
+                        .width(48.dp)
+                        .padding(top = 5.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.ArrowUpward,
+                        contentDescription = "Ascending",
+                        tint = Color.White
+                    )
+                }
+
+                Spacer(Modifier.weight(1f))
+
+                Button(
+                    onClick = { /*TODO: SEARCH*/ },
+                    shape = RoundedCornerShape(5.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF193371),
+                        contentColor = Color.White
+                    ),
+                    contentPadding = PaddingValues(0.dp),
+                    elevation = ButtonDefaults.buttonElevation(
+                        defaultElevation = 6.dp,
+                        pressedElevation = 10.dp
+                    ),
+                    modifier = Modifier
+                        .width(48.dp)
+                        .padding(top = 5.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = "Search",
+                        tint = Color.White
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                properties.forEach { property ->
+                    PropertyCard(
+                        property = property,
+                        actionNeeded = false,
+                        expanded = expandedPropertyId == property.propertyId,
+                        onToggleExpand = {
+                            expandedPropertyId = if (expandedPropertyId == property.propertyId) {
+                                null  // collapse if already expanded
+                            } else {
+                                property.propertyId  // expand the property
+                            }
+                        },
+                        onClick = {
+                            navController.navigate("propertyDetails/${property.propertyId}")
                         }
-                    },
-                    onClick = {
-                        navController.navigate("propertyDetails/${property.propertyId}")
-                    }
-                )
+                    )
+                }
             }
-            /* PropertyCard(false)
-            PropertyCard(actionNeeded = true, expanded = true)
-            PropertyCard(false)
-            PropertyCard(false)
-            PropertyCard(false)
-            PropertyCard(false)*/
-        }
 
-//            this floating action button is not actually floating right now lol. will fix later.
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .padding(10.dp),
-            contentAlignment = Alignment.BottomEnd
-        ) {
-            FloatingActionButton(
-                onClick = { navController.navigate("addProperty") },
-                containerColor = Color(0xFF193371),
-                contentColor = Color.White
-            ) {
-                Icon(Icons.Default.Add, contentDescription = "Add")
-            }
+            //Text("${user.userId}, email: ${user.emailText}")
         }
-        Text("${user.userId}, email: ${user.emailText}")
+        /* PropertyCard(false)
+        PropertyCard(actionNeeded = true, expanded = true)
+        PropertyCard(false)
+        PropertyCard(false)
+        PropertyCard(false)
+        PropertyCard(false)*/
+
+        FloatingActionButton(
+            onClick = { navController.navigate("addProperty") },
+            containerColor = Color(0xFF193371),
+            contentColor = Color.White,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp)
+        ) {
+            Icon(Icons.Default.Add, contentDescription = "Add")
+        }
     }
 }

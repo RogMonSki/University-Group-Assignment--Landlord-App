@@ -66,4 +66,5 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
     implementation("androidx.navigation:navigation-compose:2.9.6")
+    implementation("io.coil-kt:coil-compose:2.5.0")
 }
