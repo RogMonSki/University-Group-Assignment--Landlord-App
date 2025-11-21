@@ -1,6 +1,5 @@
 package com.mintakaaaa.teamproject.screens
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material.icons.filled.Visibility
@@ -31,7 +31,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -39,11 +38,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.util.fastForEachReversed
 import androidx.navigation.NavHostController
 import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
-import com.mintakaaaa.teamproject.ui.components.NavBar
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
@@ -81,21 +78,31 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
 
                     OutlinedTextField(
                         value = paymentText,
-                        onValueChange = { newText ->
-                            paymentText = newText
-                        },
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(top = 5.dp)
-                            .onFocusChanged { focusState ->
-                                if (!focusState.isFocused) {
-                                    viewModel.updatePaymentText(user.userId, paymentText) // save the text to the database when the text field loses focus
-                                }
-                            },
+                        onValueChange = { paymentText = it },
+                        modifier = Modifier.fillMaxSize().padding(top = 5.dp),
                         placeholder = { Text("Payment information") },
                         textStyle = TextStyle(fontSize = 16.sp),
                         singleLine = false
                     )
+
+                    // save text to db on click
+                    Button(onClick = { viewModel.updatePaymentText(user.userId, paymentText) }, shape = RoundedCornerShape(5.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF193371),
+                            contentColor = Color.White
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(
+                            defaultElevation = 6.dp,
+                            pressedElevation = 10.dp
+                        )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Check,
+                            contentDescription = "Save",
+                            tint = Color.White
+                        )
+                        Text(text = "Save", modifier = Modifier.padding(start = 4.dp))
+                    }
 
                     Text(
                         text = "Contact",
@@ -106,21 +113,32 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
 
                     OutlinedTextField(
                         value = contactText,
-                        onValueChange = { newText ->
-                            contactText = newText
-                        },
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(top = 5.dp)
-                            .onFocusChanged { focusState ->
-                                if (!focusState.isFocused) {
-                                    viewModel.updateContactText(user.userId, contactText) // save the text to the database when the text field loses focus
-                                }
-                            },
+                        onValueChange = { contactText = it },
+                        modifier = Modifier.fillMaxSize().padding(top = 5.dp),
                         placeholder = { Text("Contact information") },
                         textStyle = TextStyle(fontSize = 16.sp),
                         singleLine = false
                     )
+
+                    // save text to db on click
+                    Button(onClick = { viewModel.updateContactText(user.userId, contactText) }, shape = RoundedCornerShape(5.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF193371),
+                            contentColor = Color.White
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(
+                            defaultElevation = 6.dp,
+                            pressedElevation = 10.dp
+                        )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Check,
+                            contentDescription = "Save",
+                            tint = Color.White
+                        )
+                        Text(text = "Save", modifier = Modifier.padding(start = 4.dp))
+                    }
+
                 }
             }
 
