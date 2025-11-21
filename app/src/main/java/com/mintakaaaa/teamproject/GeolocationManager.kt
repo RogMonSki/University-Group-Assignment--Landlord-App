@@ -109,7 +109,7 @@ class GeolocationManager(mainActivity: Activity, private val registry: ActivityR
         ) { permissions ->
             when {
                 // Callback for permission update
-                permissions.getOrDefault(Manifest.permission.ACCESS_COARSE_LOCATION, false) -> {
+                permissions.getOrDefault(Manifest.permission.ACCESS_FINE_LOCATION, false) -> {
                     // If we now have permissions, execute the callback
                     hasPermission = true
                     callback()
@@ -120,7 +120,7 @@ class GeolocationManager(mainActivity: Activity, private val registry: ActivityR
                 }
             }
         }
-        locationPermissionRequest.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION))
+        locationPermissionRequest.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
     }
 
     // Manages the boilerplate of adding the listeners to the location tasks
