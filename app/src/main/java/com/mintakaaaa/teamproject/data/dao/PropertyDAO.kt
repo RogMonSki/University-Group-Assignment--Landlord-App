@@ -33,7 +33,7 @@ interface PropertyDAO {
     fun getAllProperties(): Flow<List<Property>>
 
     @Query("SELECT * FROM property WHERE propertyId = :propertyId")
-    fun getPropertyById(propertyId: Long): Flow<Property>
+    fun getPropertyById(propertyId: Long): Flow<Property?>
 
     @Query("SELECT * FROM property WHERE name LIKE :propertyName")
     fun getPropertiesByName(propertyName: String): Flow<List<Property>>
