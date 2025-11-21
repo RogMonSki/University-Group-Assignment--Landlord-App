@@ -43,7 +43,7 @@ import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
 fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewModel) {
-    val user by viewModel.user.collectAsState(initial = User(id = 0, contactText = "", paymentText = "", emailText= ""))
+    val user by viewModel.user.collectAsState(initial = User(userId = 0, contactText = "", paymentText = "", emailText= ""))
     val properties by viewModel.allProperties.collectAsState(initial = emptyList())
     var expandedPropertyId by remember { mutableStateOf<Long?>(null) }
     Column(modifier = Modifier
@@ -169,6 +169,6 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
                 Icon(Icons.Default.Add, contentDescription = "Add")
             }
         }
-        Text("${user.id}, email: ${user.emailText}")
+        Text("${user.userId}, email: ${user.emailText}")
     }
 }

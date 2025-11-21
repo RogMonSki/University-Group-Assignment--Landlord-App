@@ -48,8 +48,7 @@ fun PropertyDetailsScreen(
     val properties by viewModel.allProperties
         .collectAsState(initial = emptyList())
 
-    val property = properties.firstOrNull { it.id ==
-            propertyId }
+    val property = properties.firstOrNull { it.propertyId == propertyId }
 
     Column(
         modifier = Modifier
