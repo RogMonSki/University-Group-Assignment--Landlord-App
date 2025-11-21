@@ -9,6 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.collectAsState
@@ -16,11 +17,14 @@ import androidx.compose.runtime.getValue
 import androidx.navigation.compose.composable
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
 import com.mintakaaaa.teamproject.ui.theme.TeamProjectTheme
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
+import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.navigation.BottomNavigationBar
 import com.mintakaaaa.teamproject.screens.*
+import com.mintakaaaa.teamproject.screens.SettingsScreen
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModelFactory
 
@@ -49,16 +53,17 @@ fun MainScreen() {
     val context = LocalContext.current
     val db = AppDatabase.getInstance(context)
     val repository = Repository(
-        db.userDao(),
+        db.userDAO(),
         db.tenantDAO(),
-        db.tenantBillDao(),
+        db.tenantBillDAO(),
         db.propertyDAO(),
-        db.propertyBillDao(),
+        db.billDAO(),
         db.billCompanyDAO()
     )
     val viewModel: LandlordViewModel = viewModel(factory = LandlordViewModelFactory(repository))
 
     val navController = rememberNavController()
+
     Scaffold(
         bottomBar = { BottomNavigationBar(navController) }
     ) { paddingValues ->
@@ -69,12 +74,32 @@ fun MainScreen() {
         ) {
             //Main bottom nav screens
             composable("portfolio") { PortfolioScreen(navController, viewModel) }
-            composable("bills") { BillsScreen() }
+            composable("bills") { BillsScreen(navController, viewModel) }
             composable("dashboard") { DashboardScreen() }
-            composable("settings") { SettingsScreen() }
+            composable("settings") { SettingsScreen(navController, viewModel) }
 
             //Property screens
             composable("addProperty") { AddPropertyScreen(navController) }
+
+            composable("emailReminder/{billId}/{propertyId}") { backStackEntry: NavBackStackEntry ->
+                val billId = backStackEntry.arguments?.getString("billId")?.toLongOrNull()
+                val propertyId = backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
+
+                if (billId != null && propertyId != null) {
+                    EmailReminderScreen(navController, viewModel, billId, propertyId)
+                } else {
+                    //todo: handle invalid params
+                }
+            }
+
+            composable("emailReminderPreview/{propertyId}") { backStackEntry: NavBackStackEntry ->
+                val propertyId = backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
+                if (propertyId != null) {
+                    EmailReminderPreviewScreen(navController, viewModel, propertyId)
+                } else {
+                    // todo; handle null
+                }
+            }
         }
     }
 }
