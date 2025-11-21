@@ -132,17 +132,17 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
                 PropertyCard(
                     property = property,
                     actionNeeded = false,
-                    expanded = expandedPropertyId == property.id,
+                    expanded = expandedPropertyId == property.propertyId,
                     onToggleExpand = {
                         expandedPropertyId = if (expandedPropertyId ==
-                            property.id) {
+                            property.propertyId) {
                             null  //collapse if already expanded
                         } else {
-                            property.id  //expand the property
+                            property.propertyId  //expand the property
                         }
                     },
                     onClick = {
-                        navController.navigate("propertyDetails/${property.id}")
+                        navController.navigate("propertyDetails/${property.propertyId}")
                     }
                 )
             }

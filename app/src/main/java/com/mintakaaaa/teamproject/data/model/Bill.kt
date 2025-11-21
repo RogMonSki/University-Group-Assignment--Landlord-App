@@ -35,5 +35,5 @@ data class Bill(
     val notes: String? = null,
     @PrimaryKey(autoGenerate = true)
     // Needed so that the tenants can reference it
-    var billId: Long = 0,
+    var billId: Long = 0
 )

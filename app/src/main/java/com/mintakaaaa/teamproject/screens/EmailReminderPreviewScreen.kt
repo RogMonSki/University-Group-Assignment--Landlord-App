@@ -50,7 +50,7 @@ fun EmailReminderPreviewScreen(navController: NavHostController, viewModel: Land
 
     val tenantCheckedStates = remember {
         mutableStateMapOf<Long, Boolean>().apply {
-            tenants.forEach { this[it.id] = false }
+            tenants.forEach { this[it.tenantId] = false }
         }
     }
 
@@ -95,8 +95,8 @@ ${if (eData?.extraNotes != "") "\nFurther information:\n${eData?.extraNotes}" el
                     tenants.forEach { tenant ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(
-                                checked = tenantCheckedStates[tenant.id] ?: false,
-                                onCheckedChange = { tenantCheckedStates[tenant.id] = it }
+                                checked = tenantCheckedStates[tenant.tenantId] ?: false,
+                                onCheckedChange = { tenantCheckedStates[tenant.tenantId] = it }
                             )
                             Text(tenant.fullName)
                         }
@@ -128,7 +128,7 @@ ${if (eData?.extraNotes != "") "\nFurther information:\n${eData?.extraNotes}" el
 
                         Button(onClick = {
                             val recipientEmails = tenants // find selected tenant emails
-                                .filter { tenantCheckedStates[it.id] == true }
+                                .filter { tenantCheckedStates[it.tenantId] == true }
                                 .map { it.email }
                                 .toTypedArray()
 

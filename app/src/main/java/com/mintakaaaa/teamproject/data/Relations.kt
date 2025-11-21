@@ -25,7 +25,7 @@ import com.mintakaaaa.teamproject.data.model.Tenant
     onDelete = CASCADE,
     onUpdate = CASCADE
 )])
-data class TenantBillCrossRef(
+data class TenantBill(
     // Needed so that the tenants can reference it
     var propertyBillId: Long,
     var tenantId: Long,

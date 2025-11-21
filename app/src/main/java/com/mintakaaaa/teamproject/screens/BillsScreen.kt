@@ -38,13 +38,15 @@ fun PropertyBills(
     property: Property,
     timeNowMs: Long
 ) {
-    val propertyBills by viewModel.getPropertyBills(property.id).collectAsState(initial = emptyList())
+    val propertyBills by viewModel.getPropertyBills(property.propertyId).collectAsState(initial = emptyList())
     propertyBills.forEach { bill ->
-        Text(bill.supplierName)
+        val billCompany by viewModel.getBillCompanyById(bill.billCompanyId)
+            .collectAsState(initial = null)
+        Text(billCompany?.companyName ?: "Loading...")
         if (bill.dueDate < timeNowMs) {
             Text("Overdue")
             Button(
-                onClick = { navController.navigate("emailReminder/${bill.id}/${property.id}") },
+                onClick = { navController.navigate("emailReminder/${bill.billId}/${property.propertyId}") },
                 shape = RoundedCornerShape(5.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF193371),
