@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -43,18 +44,20 @@ import com.mintakaaaa.teamproject.data.model.Tenant
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
-fun EditTenantScreen(navController: NavHostController, viewModel: LandlordViewModel, tenant: Tenant) {
-    val name = rememberSaveable { mutableStateOf(tenant.tenantName) }
+fun EditTenantScreen(navController: NavHostController, viewModel: LandlordViewModel, tenantId: Long) {
+    val tenant = viewModel.getTenantById(tenantId).collectAsState(initial = null).value
+
+    val fullName = rememberSaveable { mutableStateOf(tenant?.fullName ?: "") }
+    val email = rememberSaveable { mutableStateOf(tenant?.email ?: "") }
+    val phone = rememberSaveable { mutableLongStateOf(tenant?.phone ?: 0) }
+    val notes = rememberSaveable { mutableStateOf(tenant?.notes ?: "") }
     val selectedProperty = rememberSaveable { mutableStateOf<Property?>(null) }
-    val email = rememberSaveable { mutableStateOf("") }
-    val phone = rememberSaveable { mutableStateOf("") }
-    val notes = rememberSaveable { mutableStateOf("") }
 
     // Fetch properties from the database
     val properties by viewModel.allProperties.collectAsState(initial = emptyList())
 
     // Initialise selectedProperty with the tenant's current property
-    if (selectedProperty.value == null && tenant.propertyId != null) {
+    if (selectedProperty.value == null && tenant?.propertyId != null) {
         val currentProperty = properties.find { it.propertyId == tenant.propertyId }
         if (currentProperty != null) {
             selectedProperty.value = currentProperty
@@ -91,8 +94,8 @@ fun EditTenantScreen(navController: NavHostController, viewModel: LandlordViewMo
             Row {
                 OutlinedTextField(
                     placeholder = @Composable { Text("Jimbob", color = Color.LightGray) },
-                    value = name.value,
-                    onValueChange = { name.value = it },
+                    value = fullName.value,
+                    onValueChange = { fullName.value = it },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -178,8 +181,8 @@ fun EditTenantScreen(navController: NavHostController, viewModel: LandlordViewMo
             }
             Row {
                 OutlinedTextField(
-                    value = phone.value,
-                    onValueChange = { phone.value = it },
+                    value = phone.longValue.toString(),
+                    onValueChange = { phone.longValue = it.toLong() },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -229,12 +232,23 @@ fun EditTenantScreen(navController: NavHostController, viewModel: LandlordViewMo
                 // Edit Button
                 Button(
                     onClick = {
-                        val updatedTenant = tenant.copy(
-                            tenantName = name.value,
-                            propertyId = selectedProperty.value?.propertyId
-                        )
-                        viewModel.updateTenant(updatedTenant)
-                        navController.popBackStack()
+                        val fullName = fullName.value
+                        val email = email.value
+                        val phone = phone.longValue
+                        val notes = notes.value.ifBlank { null }
+                        val propertyId = selectedProperty.value?.propertyId
+
+                        if (tenant != null && fullName.isNotBlank() && email.isNotBlank() && phone != 0.toLong() && propertyId != null) {
+                            val updatedTenant = tenant.copy(
+                                fullName,
+                                email,
+                                phone,
+                                notes,
+                                propertyId
+                            )
+                            viewModel.updateTenant(updatedTenant)
+                            navController.popBackStack()
+                        }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF122B68)),
                     shape = RoundedCornerShape(12.dp),

@@ -34,20 +34,19 @@ import androidx.navigation.NavHostController
 import com.mintakaaaa.teamproject.data.model.Property
 import com.mintakaaaa.teamproject.data.model.Tenant
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 @Composable
-fun TenantDetailsScreen(navController: NavHostController, viewModel: LandlordViewModel, tenant: Tenant) {
-    val property = rememberSaveable { mutableStateOf<Property?>(null) }
+fun TenantDetailsScreen(navController: NavHostController, viewModel: LandlordViewModel, tenantId: Long) {
+    val tenant = viewModel.getTenantById(tenantId).collectAsState(initial = null).value
 
-    // Placeholders for future implementation
-    val email = "jimbob@email.com"
-    val phone = "278349584"
-    val notes = "hi"
+    val property = rememberSaveable { mutableStateOf<Property?>(null) }
 
     val properties by viewModel.allProperties.collectAsState(initial = emptyList())
 
     // Load the tenant's property
-    if (property.value == null && tenant.propertyId != null) {
+    if (property.value == null && tenant?.propertyId != null) {
         val currentProperty = properties.find { it.propertyId == tenant.propertyId }
         if (currentProperty != null) {
             property.value = currentProperty
@@ -88,12 +87,14 @@ fun TenantDetailsScreen(navController: NavHostController, viewModel: LandlordVie
                         fontWeight = FontWeight.Medium
                     )
                     Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = tenant.tenantName,
-                        color = Color.Black,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    tenant?.fullName?.let {
+                        Text(
+                            text = it,
+                            color = Color.Black,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
                 }
             }
 
@@ -138,12 +139,14 @@ fun TenantDetailsScreen(navController: NavHostController, viewModel: LandlordVie
                         fontWeight = FontWeight.Medium
                     )
                     Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = email,
-                        color = Color.Black,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    tenant?.email?.let {
+                        Text(
+                            text = it,
+                            color = Color.Black,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
                 }
             }
 
@@ -163,12 +166,14 @@ fun TenantDetailsScreen(navController: NavHostController, viewModel: LandlordVie
                         fontWeight = FontWeight.Medium
                     )
                     Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = phone,
-                        color = Color.Black,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    tenant?.phone?.let {
+                        Text(
+                            text = it.toString(),
+                            color = Color.Black,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
                 }
             }
 
@@ -188,12 +193,14 @@ fun TenantDetailsScreen(navController: NavHostController, viewModel: LandlordVie
                         fontWeight = FontWeight.Medium
                     )
                     Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = notes.ifEmpty { "No notes" },
-                        color = Color.Black,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    tenant?.notes?.ifEmpty { "No notes" }?.let {
+                        Text(
+                            text = it,
+                            color = Color.Black,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
                 }
             }
 

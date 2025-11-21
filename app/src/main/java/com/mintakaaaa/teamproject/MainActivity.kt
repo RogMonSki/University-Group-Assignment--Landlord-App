@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.navigation.compose.composable
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
 import com.mintakaaaa.teamproject.ui.theme.TeamProjectTheme
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
@@ -78,13 +79,21 @@ fun MainScreen() {
             composable("addProperty") { AddPropertyScreen(navController) }
 
             // Tenant screens
-            val exampleTenant = Tenant(
-                tenantName = "John Smith",
-                propertyId = 1
-            )
-            composable("tenantDetails") { TenantDetailsScreen(navController, viewModel, exampleTenant) }
+            composable("tenantDetails/{tenantId}") { backStackEntry: NavBackStackEntry ->
+                val tenantId = backStackEntry.arguments?.getString("tenantId")?.toLongOrNull()
+
+                if (tenantId != null) {
+                    TenantDetailsScreen(navController, viewModel, tenantId)
+                }
+            }
             composable("addTenant") { AddTenantScreen(navController, viewModel) }
-            composable("editTenant") { EditTenantScreen(navController, viewModel, exampleTenant) }
+            composable("editTenant/{tenantId}") { backStackEntry: NavBackStackEntry ->
+                val tenantId = backStackEntry.arguments?.getString("tenantId")?.toLongOrNull()
+
+                if (tenantId != null) {
+                    EditTenantScreen(navController, viewModel, tenantId)
+                }
+            }
         }
     }
 }

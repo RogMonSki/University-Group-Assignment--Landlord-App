@@ -37,18 +37,20 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.navigation.NavHostController
 import com.mintakaaaa.teamproject.data.model.Property
 import com.mintakaaaa.teamproject.data.model.Tenant
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
+import kotlin.math.absoluteValue
 
 @Composable
 fun AddTenantScreen(navController: NavHostController, viewModel: LandlordViewModel) {
-    val name = rememberSaveable { mutableStateOf("") }
-    val selectedProperty = rememberSaveable { mutableStateOf<Property?>(null) }
+    val fullName = rememberSaveable { mutableStateOf("") }
     val email = rememberSaveable { mutableStateOf("") }
-    val phone = rememberSaveable { mutableStateOf("") }
+    val phone = rememberSaveable { mutableLongStateOf(0) }
     val notes = rememberSaveable { mutableStateOf("") }
+    val selectedProperty = rememberSaveable { mutableStateOf<Property?>(null) }
 
     // Fetch properties from the database
     val properties by viewModel.allProperties.collectAsState(initial = emptyList())
@@ -83,8 +85,8 @@ fun AddTenantScreen(navController: NavHostController, viewModel: LandlordViewMod
             Row {
                 OutlinedTextField(
                     placeholder = @Composable { Text("Jimbob", color = Color.LightGray) },
-                    value = name.value,
-                    onValueChange = { name.value = it },
+                    value = fullName.value,
+                    onValueChange = { fullName.value = it },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -165,8 +167,8 @@ fun AddTenantScreen(navController: NavHostController, viewModel: LandlordViewMod
             }
             Row {
                 OutlinedTextField(
-                    value = phone.value,
-                    onValueChange = { phone.value = it },
+                    value = phone.longValue.toString(),
+                    onValueChange = { phone.longValue = it.toLong() },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -216,13 +218,19 @@ fun AddTenantScreen(navController: NavHostController, viewModel: LandlordViewMod
                 // Add Button
                 Button(
                     onClick = {
-                        val tenantName = name.value
+                        val fullName = fullName.value
+                        val email = email.value
+                        val phone = phone.longValue
+                        val notes = notes.value.ifBlank { null }
                         val propertyId = selectedProperty.value?.propertyId
 
-                        if (tenantName.isNotBlank() && propertyId != null) {
+                        if (fullName.isNotBlank() && email.isNotBlank() && phone != 0.toLong() && propertyId != null) {
                             val newTenant = Tenant(
-                                tenantName = tenantName,
-                                propertyId = propertyId
+                                fullName,
+                                email,
+                                phone,
+                                notes,
+                                propertyId
                             )
                             viewModel.insertTenant(newTenant)
                             navController.popBackStack()
