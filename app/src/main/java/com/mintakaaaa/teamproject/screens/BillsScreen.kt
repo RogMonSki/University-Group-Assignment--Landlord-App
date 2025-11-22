@@ -69,7 +69,4 @@ fun PropertyBills(
     }
 
     Spacer(modifier = Modifier.height(16.dp))
-    Button(onClick = { navController.navigate("addBill") }) {
-        Text("Add Bill")
-    }
 }

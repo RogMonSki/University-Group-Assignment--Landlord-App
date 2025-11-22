@@ -43,9 +43,11 @@ import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
 import com.mintakaaaa.teamproject.ui.components.NavBar
 import com.mintakaaaa.teamproject.ui.components.TenantButton
 import com.mintakaaaa.teamproject.ui.components.TenantButtons
+import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 import java.util.Calendar
 import kotlin.math.sin
 
@@ -53,9 +55,10 @@ import kotlin.math.sin
 @OptIn(ExperimentalMaterial3Api::class)
 @Preview
 @Composable
-fun AddBill() {
+fun AddBill(propertyId : Long?, viewModel: LandlordViewModel, navController: NavHostController) {
     val provider = rememberSaveable { mutableStateOf("") }
     val address = rememberSaveable { mutableStateOf("") }
+
     val rate = rememberSaveable { mutableStateOf("") }
     val billingDate = rememberSaveable { mutableStateOf("") }
     val notes = rememberSaveable { mutableStateOf("") }
