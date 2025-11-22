@@ -35,9 +35,26 @@ interface PropertyDAO {
     @Query("SELECT * FROM property WHERE propertyId = :propertyId")
     fun getPropertyById(propertyId: Long): Flow<Property?>
 
-    @Query("SELECT * FROM property WHERE name LIKE :propertyName")
+    @Query("SELECT * FROM property WHERE UPPER(name) LIKE UPPER(:propertyName)")
     fun getPropertiesByName(propertyName: String): Flow<List<Property>>
 
-    @Query("SELECT * FROM property WHERE address LIKE :propertyAddress")
+    @Query("SELECT * FROM property WHERE UPPER(address) LIKE UPPER(:propertyAddress)")
     fun getPropertiesByAddress(propertyAddress: String): Flow<List<Property>>
+
+    // Fairly complicated SQL query, as we have to sum the amount due of all bills of a property
+    // We create a SQL variable of total_amount as the sum of the bills
+    @Query("SELECT *, SUM(IFNULL(bill.amountDue, 0.0)) AS [total_amount] " +
+            // LEFT JOIN here so even properties with no assigned bills will be kept track of
+            "FROM property LEFT JOIN bill ON bill.propertyId = property.propertyId " +
+            // GROUP BY so that the sum only includes bills of the relevant property
+            "GROUP BY bill.propertyId, property.propertyId " +
+            "ORDER BY total_amount DESC")
+    fun sortPropertiesByAmountDue(): Flow<List<Property>>
+
+    @Query("SELECT * FROM property WHERE UPPER(address) LIKE UPPER(:term) OR UPPER(name) LIKE UPPER(:term)")
+    fun searchPropertiesByAddressOrName(term: String): Flow<List<Property>>
+
+    @Query("SELECT * FROM property INNER JOIN bill ON bill.propertyId = property.propertyId " +
+            "WHERE bill.billCompanyId = :billCompanyId")
+    fun searchPropertiesByBillCompany(billCompanyId: Long): Flow<List<Property>>
 }
