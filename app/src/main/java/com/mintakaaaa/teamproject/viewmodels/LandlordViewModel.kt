@@ -41,7 +41,7 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     //    ----------------------------------------------------------
 
     //    PROPERTIES----------------------------------------------------------
-    fun getPropertyById(id: Long): Flow<Property> =
+    fun getPropertyById(id: Long): Flow<Property?> =
         repository.getPropertyById(id)
     fun getPropertiesByName(name: String): Flow<List<Property>> =
         repository.getPropertiesByName(name)

@@ -1,8 +1,12 @@
+package com.mintakaaaa.teamproject.screens
+
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.navigation.NavHostController
+import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
-fun AddBillsScreen() {
+fun AddBillScreen(navController: NavHostController, viewModel: LandlordViewModel, propertyId: Long) {
 
-    Text("Add Bills Screen")
+        Text("Add Bill Screen")
 }
