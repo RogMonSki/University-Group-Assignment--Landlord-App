@@ -1,5 +1,6 @@
 package com.mintakaaaa.teamproject.screens
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -28,6 +29,7 @@ import com.mintakaaaa.teamproject.components.KPICard
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.components.OwedPropertyRow
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
+import java.util.Calendar
 
 @Composable
 fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewModel) {
@@ -36,6 +38,18 @@ fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewMod
     val allBills by viewModel.allBills.collectAsState(initial = emptyList())
     val spending by viewModel.spendingBySupplier.collectAsState(initial = emptyList())
     val owed by viewModel.owedProperties.collectAsState(initial = emptyList())
+
+    val billsDueThisMonth = allBills.count { bill ->
+        val billCal = Calendar.getInstance().apply { timeInMillis = bill.dueDate }
+        val now = Calendar.getInstance()
+        billCal.get(Calendar.YEAR) == now.get(Calendar.YEAR) &&
+                billCal.get(Calendar.MONTH) == now.get(Calendar.MONTH) &&
+                bill.amountPaid < bill.amountDue // unpaid bill
+    }
+
+    val overdueBills = allBills.count { bill -> bill.dueDate < System.currentTimeMillis() &&
+            bill.amountPaid < bill.amountDue // unpaid
+    }
 
     Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
         MenuHeader("Dashboard")
@@ -72,7 +86,8 @@ fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewMod
                     maxWidth = false,
                     Color(0xFFFFB2B2),
                     Color(0xFF611A1A),
-                    "Overdue bills", allBills.filter { it.dueDate < System.currentTimeMillis() }.size.toString(),
+                    "Overdue bills",
+                    overdueBills.toString(),
                     onKPIClick = { navController.navigate("bills") } // TODO change nav??
                 )
                 Spacer(Modifier.width(10.dp))
@@ -80,7 +95,8 @@ fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewMod
                     maxWidth = true,
                     Color(0xFFFFE1B8),
                     Color(0xFF533D09),
-                    "Bills due this month", "8",
+                    "Bills due this month",
+                    billsDueThisMonth.toString(),
                     onKPIClick = { navController.navigate("bills") } // TODO change nav??
                 )
             }
@@ -177,7 +193,9 @@ fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewMod
                         OwedPropertyRow(
                             address = it.address,
                             amount = it.totalOwed,
-                            onClick = { navController.navigate("propertyDetails/${it.propertyId}") }
+                            onClick = {
+                                navController.navigate("propertyDetails/${it.propertyId}")
+                            }
                         )
                     }
                 } else {

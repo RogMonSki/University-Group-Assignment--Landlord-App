@@ -108,35 +108,40 @@ private suspend fun seedPropertyWithTenants(propertyDao: PropertyDAO, tenantDao:
 }
 
 private suspend fun seedBillsForProperty(propertyId: Long, billCompanyDao: BillCompanyDAO, billDao: BillDAO) {
-    suspend fun createCompany(type: String, name: String): Long {
-        return billCompanyDao.insertBill(
-            BillCompany(
-                billType = type,
-                companyName = name
-            )
-        )
-    }
-
     // note: prepaid bills
-    suspend fun createBill(companyId: Long, amountPaid: Double) {
+    suspend fun createBillDueThisMonth(companyId: Long, amountPaid: Double) {
         billDao.insertBill(
             Bill(
                 propertyId = propertyId,
                 amountDue = 100.0,
-                dueDate = 100000, //overdue
+                dueDate = 1764512161000L, // 30 nov 2025
                 billCompanyId = companyId,
                 amountPaid = amountPaid
             )
         )
     }
 
-    val waterId = createCompany("Water", "Yorkshire Water")
-    val electricId = createCompany("Electric", "Octopus")
-    val gasId = createCompany("Gas", "British Gas")
-    val eonId = createCompany("Electric", "E.ON")
+    suspend fun createOverdueBill(companyId: Long, amountPaid: Double) {
+        billDao.insertBill(
+            Bill(
+                propertyId = propertyId,
+                amountDue = 100.0,
+                dueDate = 1764512161L,
+                billCompanyId = companyId,
+                amountPaid = amountPaid
+            )
+        )
+    }
 
-    createBill(waterId, 30.0)
-    createBill(electricId, 50.0)
-    createBill(gasId, 70.0)
-    createBill(eonId, 80.0)
+
+    val waterId = billCompanyDao.insertBill(BillCompany("Water", "Yorkshire Water"))
+    val electricId = billCompanyDao.insertBill(BillCompany("Electric", "Octopus"))
+    val gasId = billCompanyDao.insertBill(BillCompany("Gas", "British Gas"))
+    val eonId = billCompanyDao.insertBill(BillCompany("Electric", "E.ON"))
+
+    createBillDueThisMonth(waterId, 30.0)
+    createBillDueThisMonth(electricId, 50.0)
+    createOverdueBill(gasId, 70.0)
+    createOverdueBill(eonId, 100.0) // paid
+
 }
