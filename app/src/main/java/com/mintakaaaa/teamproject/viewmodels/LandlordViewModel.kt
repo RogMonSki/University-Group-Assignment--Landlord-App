@@ -58,7 +58,9 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     fun deleteProperty(property: Property) =
         viewModelScope.launch { repository.deleteProperty(property) }
 
-    fun sortPropertiesByAmountDue() = repository.sortPropertiesByAmountDue()
+    fun sortPropertiesByAmountDue(ascending: Boolean = false) = repository.sortPropertiesByAmountDue(ascending)
+
+    fun sortPropertiesByTenants(ascending: Boolean = false) = repository.sortPropertiesByTenants(ascending)
 
     fun searchPropertiesByAddressOrName(term: String) = repository.searchPropertiesByNameOrAddress(term)
     //    ----------------------------------------------------------
@@ -100,7 +102,7 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
 
     // Low tolerance as floating-point comparison should always allow a small amount of tolerance
     fun searchBillsByAmountDue(amountDue: Double, tolerance: Double = 0.0001) = repository.searchBillsByAmountDue(amountDue, tolerance)
-    fun sortBillsByAmountDue() = repository.sortBillsByAmountDue()
+    fun sortBillsByAmountDue(ascending: Boolean = false) = repository.sortBillsByAmountDue(ascending)
     fun sortBillsByDueDate() = repository.sortBillsByDueDate()
     //    ----------------------------------------------------------
 
@@ -169,7 +171,7 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
         viewModelScope.launch { repository.updateOrInsertBill(billCompany) }
     }
 
-    fun sortBillCompaniesByAmountDue() = repository.sortBillCompaniesByAmountDue()
+    fun sortBillCompaniesByAmountDue(ascending: Boolean = false) = repository.sortBillCompaniesByAmountDue(ascending)
     //    ----------------------------------------------------------
 
     // these DAO calls would be in a repository in a method labeled with a @Transaction tag

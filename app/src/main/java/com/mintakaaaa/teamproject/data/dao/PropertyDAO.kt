@@ -49,7 +49,27 @@ interface PropertyDAO {
             // GROUP BY so that the sum only includes bills of the relevant property
             "GROUP BY bill.propertyId, property.propertyId " +
             "ORDER BY total_amount DESC")
-    fun sortPropertiesByAmountDue(): Flow<List<Property>>
+    fun sortPropertiesByAmountDueDescending(): Flow<List<Property>>
+
+    @Query("SELECT *, SUM(IFNULL(bill.amountDue, 0.0)) AS [total_amount] " +
+            // LEFT JOIN here so even properties with no assigned bills will be kept track of
+            "FROM property LEFT JOIN bill ON bill.propertyId = property.propertyId " +
+            // GROUP BY so that the sum only includes bills of the relevant property
+            "GROUP BY bill.propertyId, property.propertyId " +
+            "ORDER BY total_amount ASC")
+    fun sortPropertiesByAmountDueAscending(): Flow<List<Property>>
+
+    @Query("SELECT *, COUNT(tenant.tenantId) AS [tenant_count] " +
+            "FROM property LEFT JOIN tenant ON tenant.propertyId = property.propertyId " +
+            "GROUP BY tenant.propertyId, property.propertyId " +
+            "ORDER BY tenant_count ASC")
+    fun sortPropertiesByTenantsAscending(): Flow<List<Property>>
+
+    @Query("SELECT *, COUNT(tenant.tenantId) AS [tenant_count] " +
+            "FROM property LEFT JOIN tenant ON tenant.propertyId = property.propertyId " +
+            "GROUP BY tenant.propertyId, property.propertyId " +
+            "ORDER BY tenant_count DESC")
+    fun sortPropertiesByTenantsDescending(): Flow<List<Property>>
 
     @Query("SELECT * FROM property WHERE UPPER(address) LIKE UPPER(:term) OR UPPER(name) LIKE UPPER(:term)")
     fun searchPropertiesByAddressOrName(term: String): Flow<List<Property>>

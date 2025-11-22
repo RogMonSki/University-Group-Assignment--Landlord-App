@@ -1,5 +1,6 @@
 package com.mintakaaaa.teamproject.screens
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,16 +18,21 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -39,12 +45,31 @@ import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.ui.components.PropertyCard
 import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
+import kotlinx.coroutines.flow.map
 
 @Composable
 fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewModel) {
     val user by viewModel.user.collectAsState(initial = User(userId = 0, contactText = "", paymentText = "", emailText = ""))
-    val properties by viewModel.allProperties.collectAsState(initial = emptyList())
     var expandedPropertyId by remember { mutableStateOf<Long?>(null) }
+    val featuresToSortBy = listOf("Bills Due", "# Of tenants")
+    var selectedFeature by remember { mutableIntStateOf(0) }
+    var sortingAscended by remember { mutableStateOf(false) }
+    var featuresDropdownExtended by remember { mutableStateOf(false) }
+    var searchTextFieldEnabled by remember { mutableStateOf(false) }
+    var searchText by remember { mutableStateOf("") }
+
+    val properties by
+        when (selectedFeature) {
+            0 -> viewModel.sortPropertiesByAmountDue(sortingAscended)
+            1 -> viewModel.sortPropertiesByTenants(sortingAscended)
+            else -> {viewModel.allProperties}
+        }.collectAsState(initial = listOf())
+
+    val searchedProperties = properties.filter {
+        // Filters by name OR address
+        it.address.uppercase().trim().startsWith(searchText.uppercase().trim()) ||
+                it.name.uppercase().trim().startsWith(searchText.uppercase().trim())
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -59,7 +84,9 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Button(
-                    onClick = { /*TODO: SORT BY*/ },
+                    onClick = {
+                        featuresDropdownExtended = true
+                    },
                     shape = RoundedCornerShape(5.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFF193371),
@@ -79,11 +106,25 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
                     )
                     Text(text = "Sort by", modifier = Modifier.padding(start = 4.dp))
                 }
+                DropdownMenu(expanded = featuresDropdownExtended,
+                    onDismissRequest = {featuresDropdownExtended = false},
+                    shape = RoundedCornerShape(5.dp)) {
+                    for ((featureIndex, feature) in featuresToSortBy.withIndex()) {
+                        Button(onClick = {
+                            selectedFeature = featureIndex
+                            featuresDropdownExtended = false
+                        }) {
+                            Text(text = feature)
+                        }
+                    }
+                }
 
                 Spacer(Modifier.width(8.dp))
 
                 Button(
-                    onClick = { /*TODO: ASCENDING/DESCENDING? */ },
+                    onClick = {
+                        sortingAscended = !sortingAscended
+                    },
                     shape = RoundedCornerShape(5.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFF193371),
@@ -99,8 +140,8 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
                         .padding(top = 5.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.ArrowUpward,
-                        contentDescription = "Ascending",
+                        imageVector = if (sortingAscended) Icons.Default.ArrowUpward else Icons.Default.ArrowDownward,
+                        contentDescription = if (sortingAscended) "Ascending" else "Descending",
                         tint = Color.White
                     )
                 }
@@ -108,7 +149,10 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
                 Spacer(Modifier.weight(1f))
 
                 Button(
-                    onClick = { /*TODO: SEARCH*/ },
+                    onClick = {
+                        // TODO: make the search text field appear onClick
+                        searchTextFieldEnabled = !searchTextFieldEnabled
+                    },
                     shape = RoundedCornerShape(5.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFF193371),
@@ -128,6 +172,9 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
                         contentDescription = "Search",
                         tint = Color.White
                     )
+                    TextField(value = searchText, onValueChange = {
+                        searchText = it
+                    })
                 }
             }
 
@@ -139,7 +186,7 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
                     .padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                properties.forEach { property ->
+                searchedProperties.forEach { property ->
                     PropertyCard(
                         property = property,
                         actionNeeded = false,

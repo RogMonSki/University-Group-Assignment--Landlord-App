@@ -67,7 +67,21 @@ class Repository(
     fun searchPropertiesByNameOrAddress(term: String) = propertyDao.searchPropertiesByAddressOrName(term)
     fun searchPropertiesByBillCompany(billCompany: BillCompany) = propertyDao.searchPropertiesByBillCompany(billCompany.billCompanyId)
 
-    fun sortPropertiesByAmountDue(): Flow<List<Property>> = propertyDao.sortPropertiesByAmountDue()
+    fun sortPropertiesByAmountDue(ascending: Boolean): Flow<List<Property>> {
+        return if (ascending) {
+            propertyDao.sortPropertiesByAmountDueAscending()
+        } else {
+            propertyDao.sortPropertiesByAmountDueDescending()
+        }
+    }
+
+    fun sortPropertiesByTenants(ascending: Boolean): Flow<List<Property>> {
+        return if (ascending) {
+            propertyDao.sortPropertiesByTenantsAscending()
+        } else {
+            propertyDao.sortPropertiesByTenantsDescending()
+        }
+    }
     //    ----------------------------------------------------------
 
     //    PROPERTY BILLS----------------------------------------------------------
@@ -86,7 +100,14 @@ class Repository(
     suspend fun addBillToProperty(property: Property, billCompany: BillCompany, amountOwed: Double, dueDate: Long) = billDao.addBillToProperty(property, billCompany, amountOwed, dueDate)
 
     fun searchBillsByAmountDue(amountDue: Double, tolerance: Double) = billDao.searchBillsByAmountDue(amountDue, tolerance)
-    fun sortBillsByAmountDue() = billDao.sortBillsByAmountDue()
+    fun sortBillsByAmountDue(ascending: Boolean): Flow<List<Bill>> {
+        return if (ascending) {
+            billDao.sortBillsByAmountDueAscending()
+        }
+        else {
+            billDao.sortBillsByAmountDueDescending()
+        }
+    }
     fun sortBillsByDueDate() = billDao.sortBillsByDueDate()
 
     //    TENANTS----------------------------------------------------------
@@ -146,6 +167,13 @@ class Repository(
     fun getBillCompaniesOfProperty(propertyId: Long): Flow<List<BillCompany>> =
         billCompanyDao.getBillCompaniesOfProperty(propertyId)
 
-    fun sortBillCompaniesByAmountDue() = billCompanyDao.sortBillCompaniesByAmountDue()
+    fun sortBillCompaniesByAmountDue(ascending: Boolean): Flow<List<BillCompany>> {
+        return if (ascending) {
+            billCompanyDao.sortBillCompaniesByAmountDueAscending()
+        }
+        else {
+            billCompanyDao.sortBillCompaniesByAmountDueDescending()
+        }
+    }
     //----------------------------------------------------------
 }
