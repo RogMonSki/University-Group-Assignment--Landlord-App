@@ -36,6 +36,8 @@ import java.util.Locale
 fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewModel) {
     val allProperties by viewModel.allProperties.collectAsState(initial = emptyList())
     val allTenants by viewModel.allTenants.collectAsState(initial = emptyList())
+    val allBills by viewModel.allBills.collectAsState(initial = emptyList())
+    val spending by viewModel.spendingBySupplier.collectAsState(initial = emptyList())
 
     Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
         MenuHeader("Dashboard")
@@ -54,14 +56,17 @@ fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewMod
                     maxWidth = false,
                     Color(0xFFA0D1FF),
                     Color(0xFF0A424D),
-                    "Properties", allProperties.size.toString()
+                    "Properties", allProperties.size.toString(),
+                    onKPIClick = { navController.navigate("portfolio") }
+
                 )
                 Spacer(Modifier.width(10.dp))
                 KPICard(
                     maxWidth = true,
                     Color(0xFFAEFF85),
                     Color(0xFF1F4F14),
-                    "Tenants", allTenants.size.toString()
+                    "Tenants", allTenants.size.toString(),
+                    onKPIClick = { navController.navigate("portfolio") } // TODO change nav
                 )
             }
             Row {
@@ -69,14 +74,16 @@ fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewMod
                     maxWidth = false,
                     Color(0xFFFFB2B2),
                     Color(0xFF611A1A),
-                    "Overdue bills", "8"
+                    "Overdue bills", allBills.filter { it.dueDate < System.currentTimeMillis() }.size.toString(),
+                    onKPIClick = { navController.navigate("bills") } // TODO change nav??
                 )
                 Spacer(Modifier.width(10.dp))
                 KPICard(
                     maxWidth = true,
-                    Color(0xFFE3B8FF),
-                    Color(0xFF470953),
-                    "Bills due this month", "8"
+                    Color(0xFFFFE1B8),
+                    Color(0xFF533D09),
+                    "Bills due this month", "8",
+                    onKPIClick = { navController.navigate("bills") } // TODO change nav??
                 )
             }
 
@@ -100,15 +107,30 @@ fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewMod
                     AndroidView(
                         factory = { context ->
                             PieChart(context).apply {
+                                setUsePercentValues(false)
+                                setDrawEntryLabels(false)
+                                description.isEnabled = false
 
-                                // data setup
-                                val entries = listOf(
-                                    PieEntry(140.45f, "Octopus"),
-                                    PieEntry(86.53f, "Yorkshire Water"),
-                                    PieEntry(230.13f, "British Gas"),
-                                    PieEntry(75.40f, "Eon")
-                                )
+                                holeRadius = 30f
+                                transparentCircleRadius = 35f
 
+                                legend.apply {
+                                    textSize = 16f
+                                    formSize = 14f
+                                    formToTextSpace = 8f
+                                    xEntrySpace = 12f
+                                    isWordWrapEnabled = true
+                                    horizontalAlignment = Legend.LegendHorizontalAlignment.CENTER
+                                }
+                            }
+                        },
+                        update = { chart ->
+                            if (spending.isNotEmpty()) {
+                                val entries = spending.map {
+                                    PieEntry(it.total, it.supplierName)
+                                }
+
+                                // todo: make colours either random, settable or whatever...
                                 val dataSet = PieDataSet(entries, "").apply {
                                     colors = listOf(
                                         Color(0XFFFF71CF).toArgb(),
@@ -123,37 +145,16 @@ fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewMod
                                     setValueTextColor(Color.White.toArgb())
                                     setValueFormatter(object : com.github.mikephil.charting.formatter.ValueFormatter() {
                                         override fun getFormattedValue(value: Float): String {
-                                            return "£%.2f".format(Locale.UK, value)
+                                            return "£%.2f".format(value)
                                         }
                                     })
                                 }
-                                setUsePercentValues(false)
 
-                                // chart style
-                                apply {
-                                    setDrawEntryLabels(false)
-                                    this.data = data
-                                    description.isEnabled = false
-                                    holeRadius = 30f
-                                    transparentCircleRadius = 35f
-                                }
-
-                                // legend style
-                                legend.apply {
-                                    textSize = 16f
-                                    formSize = 14f
-                                    formToTextSpace = 8f
-                                    xEntrySpace = 12f
-                                    isWordWrapEnabled = true
-                                    horizontalAlignment = Legend.LegendHorizontalAlignment.CENTER
-                                }
-
-                                invalidate()
+                                chart.data = data
+                                chart.invalidate()
                             }
                         },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(300.dp)
+                        modifier = Modifier.fillMaxWidth().height(300.dp)
                     )
                 }
             }

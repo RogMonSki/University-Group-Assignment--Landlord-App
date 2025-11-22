@@ -1,6 +1,7 @@
 package com.mintakaaaa.teamproject.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,10 +20,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun KPICard(maxWidth: Boolean, backgroundColor: Color, textColor: Color, title: String, content: String) {
+fun KPICard(maxWidth: Boolean, backgroundColor: Color, textColor: Color, title: String, content: String, onKPIClick: () -> Unit) {
     Card(
         modifier = Modifier.height(80.dp).fillMaxWidth(if (maxWidth) 1f else 0.5f),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+        onClick = { onKPIClick() }
     ) {
         Box(
             modifier = Modifier.background(backgroundColor).fillMaxSize(1f),
