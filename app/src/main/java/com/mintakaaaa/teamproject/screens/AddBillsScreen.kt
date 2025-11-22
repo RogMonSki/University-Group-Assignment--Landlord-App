@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ModifierLocalBeyondBoundsLayout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.intl.Locale
@@ -263,6 +264,18 @@ fun AddBill() {
                 }
             }
 
+            Spacer(Modifier.padding(vertical = 10.dp))
+
+            Row{
+                Text("Notes", fontSize = 15.sp)
+            }
+            Row{
+                OutlinedTextField(
+                    value = notes.value,
+                    onValueChange = {notes.value = it},
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
             Spacer(Modifier.padding(vertical = 10.dp))
 
 
