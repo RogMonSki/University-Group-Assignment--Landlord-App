@@ -37,9 +37,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.mintakaaaa.teamproject.data.dto.EmailPreviewData
 import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
-import com.mintakaaaa.teamproject.viewmodels.EmailPreviewData
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
