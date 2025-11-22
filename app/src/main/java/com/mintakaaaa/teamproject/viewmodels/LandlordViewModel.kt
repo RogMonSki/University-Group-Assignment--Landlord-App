@@ -31,7 +31,7 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     val allBillCompanies: Flow<List<BillCompany>> = repository.getAllBillCompanies()
 
     val spendingBySupplier = repository.getSpendingBySupplier()
-
+    val owedProperties = repository.getOwedByProperty()
 
     //    EMAIL----------------------------------------------------------
     var emailPreviewData by mutableStateOf<EmailPreviewData?>(null)

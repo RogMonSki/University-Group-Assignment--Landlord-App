@@ -72,7 +72,7 @@ class Repository(
     fun getBillById(billId: Long) = billDao.getBillById(billId)
     fun getPropertyBills(propertyId: Long): Flow<List<Bill>> = billDao.getPropertyBills(propertyId)
     fun getSpendingBySupplier() = billDao.getSpendingBySupplier()
-
+    fun getOwedByProperty() = billDao.getOwedByProperty()
 
     suspend fun removeBillCompanyFromProperty(billCompanyId: Long, propertyId: Long) {
         billDao.deleteBillCompanyFromProperty(propertyId, billCompanyId)

@@ -12,8 +12,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
@@ -28,9 +26,8 @@ import com.github.mikephil.charting.data.PieDataSet
 import com.github.mikephil.charting.data.PieEntry
 import com.mintakaaaa.teamproject.components.KPICard
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
-import com.mintakaaaa.teamproject.ui.components.OwedPropertyRow
+import com.mintakaaaa.teamproject.components.OwedPropertyRow
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
-import java.util.Locale
 
 @Composable
 fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewModel) {
@@ -38,6 +35,7 @@ fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewMod
     val allTenants by viewModel.allTenants.collectAsState(initial = emptyList())
     val allBills by viewModel.allBills.collectAsState(initial = emptyList())
     val spending by viewModel.spendingBySupplier.collectAsState(initial = emptyList())
+    val owed by viewModel.owedProperties.collectAsState(initial = emptyList())
 
     Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
         MenuHeader("Dashboard")
@@ -173,10 +171,15 @@ fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewMod
                         .align(Alignment.CenterHorizontally)
                 )
 
-                // for each property with unpaid bill(s)
-                OwedPropertyRow()
-                OwedPropertyRow()
-                OwedPropertyRow()
+                // todo
+//                 for each property with unpaid bill(s)
+                owed.forEach {
+                    OwedPropertyRow(
+                        address = it.address,
+                        amount = it.totalOwed,
+                        onClick = { navController.navigate("portfolio") }
+                    )
+                }
             }
         }
     }

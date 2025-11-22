@@ -5,6 +5,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
+import com.mintakaaaa.teamproject.data.dto.OwedProperty
 import com.mintakaaaa.teamproject.data.dto.SupplierSpending
 import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.data.model.BillCompany
@@ -55,4 +56,17 @@ interface BillDAO {
         GROUP BY b.billCompanyId
         """)
     fun getSpendingBySupplier(): Flow<List<SupplierSpending>>
+
+    @Query("""
+        SELECT
+            p.propertyId AS propertyId,
+            p.address AS address,
+            SUM(b.amountDue - b.amountPaid) AS totalOwed
+        FROM Bill b
+        JOIN Property p ON b.propertyId = p.propertyId
+        GROUP BY p.propertyId
+        HAVING totalOwed > 0
+        ORDER BY totalOwed DESC
+    """)
+    fun getOwedByProperty(): Flow<List<OwedProperty>>
 }
