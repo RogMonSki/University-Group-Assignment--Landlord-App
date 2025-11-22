@@ -69,4 +69,16 @@ interface BillDAO {
         ORDER BY totalOwed DESC
     """)
     fun getOwedByProperty(): Flow<List<OwedProperty>>
+
+    @Query("SELECT * FROM bill WHERE ABS(amountDue - :amountDue) < :tolerance")
+    fun searchBillsByAmountDue(amountDue: Double, tolerance: Double): Flow<List<Bill>>
+
+    @Query("SELECT * FROM bill ORDER BY amountDue DESC")
+    fun sortBillsByAmountDue(): Flow<List<Bill>>
+
+    // If due date is an epoch, then the lower it is, the sooner it has to be payed
+    @Query("SELECT * FROM bill " +
+            "WHERE amountDue < amountPaid " +
+            "ORDER BY dueDate ASC")
+    fun sortBillsByDueDate(): Flow<List<Bill>>
 }

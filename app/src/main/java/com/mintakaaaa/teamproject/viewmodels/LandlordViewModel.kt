@@ -18,6 +18,7 @@ import com.mintakaaaa.teamproject.data.model.User
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlin.math.absoluteValue
 
 class LandlordViewModel(private val repository: Repository): ViewModel() {
 
@@ -65,6 +66,10 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
 
     fun deleteProperty(property: Property) =
         viewModelScope.launch { repository.deleteProperty(property) }
+
+    fun sortPropertiesByAmountDue() = repository.sortPropertiesByAmountDue()
+
+    fun searchPropertiesByAddressOrName(term: String) = repository.searchPropertiesByNameOrAddress(term)
     //    ----------------------------------------------------------
 
     // PROPERTY BILLS----------------------------------------------------------
@@ -102,6 +107,11 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
             }
         }
     }
+
+    // Low tolerance as floating-point comparison should always allow a small amount of tolerance
+    fun searchBillsByAmountDue(amountDue: Double, tolerance: Double = 0.0001) = repository.searchBillsByAmountDue(amountDue, tolerance)
+    fun sortBillsByAmountDue() = repository.sortBillsByAmountDue()
+    fun sortBillsByDueDate() = repository.sortBillsByDueDate()
     //    ----------------------------------------------------------
 
     //    TENANTS----------------------------------------------------------
@@ -119,6 +129,15 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     fun deleteTenant(tenant: Tenant) {
         viewModelScope.launch { repository.deleteTenant(tenant) }
     }
+
+    fun getTenantById(id: Long): Flow<Tenant> {
+        return repository.getTenantById(id)
+    }
+
+    fun getTenantsWhichHavePayed(hasPayed: Boolean) = repository.getTenantsWhichHavePayed(hasPayed)
+
+    fun searchTenantsByName(name: String) = repository.searchTenantsByName(name)
+    fun searchTenantsByEmail(email: String) = repository.searchTenantsByEmail(email)
     //    ----------------------------------------------------------
 
     //    TENANT BILLS----------------------------------------------------------
@@ -159,6 +178,8 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     fun updateOrInsertBillCompany(billCompany: BillCompany) {
         viewModelScope.launch { repository.updateOrInsertBill(billCompany) }
     }
+
+    fun sortBillCompaniesByAmountDue() = repository.sortBillCompaniesByAmountDue()
     //    ----------------------------------------------------------
 
     // these DAO calls would be in a repository in a method labeled with a @Transaction tag
