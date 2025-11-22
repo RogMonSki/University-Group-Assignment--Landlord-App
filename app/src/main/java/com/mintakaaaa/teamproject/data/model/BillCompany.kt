@@ -1,4 +1,4 @@
-package com.mintakaaaa.teamproject.data
+package com.mintakaaaa.teamproject.data.model
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
@@ -9,5 +9,5 @@ data class BillCompany(
     var billType: String,
     // i.e. the name of the bill company
     var companyName: String,
-    @PrimaryKey(autoGenerate = true) var billId: Long = 0
+    @PrimaryKey(autoGenerate = true) var billCompanyId: Long = 0
 )

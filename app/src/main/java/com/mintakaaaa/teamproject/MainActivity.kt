@@ -61,16 +61,83 @@ fun MainScreen() {
             modifier = Modifier.padding(paddingValues)
         ) {
             //Main bottom nav screens
-            composable("portfolio") { PortfolioScreen(navController) }
-            composable("bills") { BillsScreen(navController) }
+
+            composable("portfolio") { PortfolioScreen(navController, viewModel) }
+            composable("bills") { BillsScreen(navController, viewModel) }
             composable("dashboard") { DashboardScreen() }
-            composable("settings") { SettingsScreen() }
+            composable("settings") { SettingsScreen(navController, viewModel) }
 
             //Property screens
             composable("addProperty") { AddPropertyScreen(navController) }
 
             //Bills Screens
             composable("addBill") {AddBill()}
+            composable("addProperty") { AddPropertyScreen(navController, viewModel) }
+            composable("propertyDetails/{propertyId}") { backStackEntry ->
+                val propertyId =
+                    backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
+                if (propertyId != null) {
+                    PropertyDetailsScreen(
+                        propertyId = propertyId,
+                        viewModel = viewModel,
+                        navController = navController
+                    )
+                }
+            }
+            composable("addProperty") { AddPropertyScreen(navController,viewModel) }
+            composable("editProperty/{propertyId}") { backStackEntry ->
+                val propertyId =
+                    backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
+                if (propertyId != null) {
+                    EditPropertyScreen(
+                        propertyId = propertyId,
+                        navController = navController,
+                        viewModel = viewModel
+                    )
+                }
+            }
+
+            composable("emailReminder/{billId}/{propertyId}") { backStackEntry: NavBackStackEntry ->
+                val billId = backStackEntry.arguments?.getString("billId")?.toLongOrNull()
+                val propertyId = backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
+
+                if (billId != null && propertyId != null) {
+                    EmailReminderScreen(navController, viewModel, billId, propertyId)
+                } else {
+                    //todo: handle invalid params
+                }
+            }
+
+            composable("emailReminderPreview/{propertyId}") { backStackEntry: NavBackStackEntry ->
+                val propertyId = backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
+                if (propertyId != null) {
+                    EmailReminderPreviewScreen(navController, viewModel, propertyId)
+                } else {
+                    // todo; handle null
+                }
+            }
+            composable("addTenant/{propertyId}") { backStackEntry ->
+                val propertyId = backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
+                if (propertyId != null) {
+                    AddTenantScreen(
+                        navController = navController,
+                        viewModel = viewModel,
+                        propertyId = propertyId
+                    )
+                }
+            }
+            composable("addBill/{propertyId}") { backStackEntry ->
+                val propertyId =
+                    backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
+                if (propertyId != null) {
+                    AddBillScreen(
+                        propertyId = propertyId,
+                        navController = navController,
+                        viewModel = viewModel
+                    )
+                }
+            }
+
         }
     }
 }
@@ -89,7 +156,7 @@ fun DBExample() {
       // Do NOT create viewModel in a function!!!!!
       // this is just to demonstrate how the viewModel is created...
       val landlordViewModel: LandlordViewModel = viewModel()
-      //val appDb = AppDatabase.getDB(applicationContext)
+      val appDb = AppDatabase.getDB(applicationContext)
       val scope = rememberCoroutineScope()
       val allProperties by landlordViewModel.allProperties.collectAsState(listOf())
       Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
@@ -110,10 +177,10 @@ fun DBExample() {
                           )
                       }
                   }) {
-                      /*Greeting(
+                      Greeting(
                           greeting = property.address + bill.billName,
                           modifier = Modifier.padding(innerPadding)
-                      )*/
+                      )
                   }
               }
           }
