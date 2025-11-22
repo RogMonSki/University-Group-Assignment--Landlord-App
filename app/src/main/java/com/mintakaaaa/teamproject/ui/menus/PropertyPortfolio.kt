@@ -117,12 +117,12 @@ fun PropertyPortfolio() {
             .padding(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-
+/*
             PropertyCard(false)
             PropertyCard(actionNeeded = true, expanded = true)
             PropertyCard(false)
             PropertyCard(false)
-            PropertyCard(false)
+            PropertyCard(false)  */
         }
 
 //            this floating action button is not actually floating right now lol. will fix later.

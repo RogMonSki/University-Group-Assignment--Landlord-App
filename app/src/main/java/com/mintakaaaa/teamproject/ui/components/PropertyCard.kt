@@ -2,6 +2,7 @@ package com.mintakaaaa.teamproject.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,30 +28,59 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mintakaaaa.teamproject.R
+import com.mintakaaaa.teamproject.data.model.Property
+import coil.compose.AsyncImage
 
 
 @Composable
 fun PropertyCard(
+    property: Property,
     actionNeeded: Boolean,
-    expanded: Boolean = false
+    expanded: Boolean = false,
+    onToggleExpand: () -> Unit = {},
+    onClick: () -> Unit = {}
     // would pass in the property object with all its data into this function and access data from inside
     // for now im just making it all the same...
     // other params also will need changing like action needed...
 ) {
-    Card(colors = CardDefaults.cardColors(containerColor = Color.White), modifier = Modifier.fillMaxWidth(),
+    Card(colors = CardDefaults.cardColors(containerColor = Color.White), modifier = Modifier
+        .fillMaxWidth(),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp)
     ) {
-        Row(modifier = Modifier.fillMaxWidth().padding(8.dp)) {
+        Row(modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+            .padding(8.dp)) {
             Column(modifier = Modifier.weight(0.5f).padding(end = 10.dp)) {
-                Image(
-                    painter = painterResource(id = R.drawable.house), // ofc this image will come from property object... not stored in drawable folder lol
-                    contentDescription = "Property",
-                    modifier = Modifier.clip(RoundedCornerShape(5.dp))
-                )
+                /*
+                Show the selected property image if one exists in the database
+                Fall back to the default house image if no image was selected
+                */
+                if (property.propertyImageUri != null &&
+                    property.propertyImageUri!!.isNotEmpty()) {
+                    AsyncImage(
+                        model = property.propertyImageUri,
+                        contentDescription = "Property",
+                        modifier = Modifier.clip(RoundedCornerShape(5.dp))
+                    )
+                } else {
+                    // Fallback to default image if no image selected
+                    Image(
+                        painter = painterResource(id = R.drawable.house),
+                        contentDescription = "Property",
+                        modifier = Modifier.clip(RoundedCornerShape(5.dp))
+                    )
+                }
             }
 
             Column(modifier = Modifier.weight(1f)) {
-                Text("Flat 31b, The Moor, S13AB")
+                Text(text = buildString {
+                    if (property.name.isNotEmpty() == true) {
+                        append(property.name)
+                        append(", ")
+                    }
+                    append(property?.address ?: "Loading...")
+                })
                 if (actionNeeded) {
                     Row(verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
@@ -89,9 +119,11 @@ fun PropertyCard(
             }
             Column {
                 Icon(
-                    imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                    imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else
+                        Icons.Filled.KeyboardArrowDown,
                     contentDescription = if (expanded) "Collapse" else "Expand",
-                    tint = Color.Black
+                    tint = Color.Black,
+                    modifier = Modifier.clickable { onToggleExpand() }
                 )
             }
         }

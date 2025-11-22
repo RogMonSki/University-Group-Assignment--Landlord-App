@@ -171,14 +171,19 @@ fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewMod
                         .align(Alignment.CenterHorizontally)
                 )
 
-                // todo
-//                 for each property with unpaid bill(s)
-                owed.forEach {
-                    OwedPropertyRow(
-                        address = it.address,
-                        amount = it.totalOwed,
-                        onClick = { navController.navigate("portfolio") }
-                    )
+                // for each property with unpaid bill(s)
+                if (owed.isNotEmpty()) {
+                    owed.forEach {
+                        OwedPropertyRow(
+                            address = it.address,
+                            amount = it.totalOwed,
+                            onClick = { navController.navigate("propertyDetails/${it.propertyId}") }
+                        )
+                    }
+                } else {
+                    Row(Modifier.fillMaxWidth().background(Color(0xFFEFEFEF)).padding(10.dp)) {
+                        Text(text = "No properties owe", fontSize = 16.sp)
+                    }
                 }
             }
         }
