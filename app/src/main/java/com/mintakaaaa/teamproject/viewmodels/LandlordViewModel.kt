@@ -58,24 +58,9 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     fun deleteProperty(property: Property) =
         viewModelScope.launch { repository.deleteProperty(property) }
 
-    fun<T: Comparable<T>> sortPropertiesBy(key: (Property) -> T): Flow<List<Property>> {
-        return allProperties.map {
-            it.sortedBy(key)
-        }
-    }
+    fun sortPropertiesByAmountDue() = repository.sortPropertiesByAmountDue()
 
-    fun searchPropertiesBy(key: (Property) -> Boolean): Flow<List<Property>> {
-        return allProperties.map {
-            it.filter(key)
-        }
-    }
-
-    // Why these and not SQL LIKE queries??
-    // For one, these are more efficient... using these will mean only one SQL query rather than two
-    // For another, they are more controllable - case and whitespace can be controlled dynamically
-    // on the fly, in a less hacky way than it could be with SQL queries
-    fun searchPropertiesByAddress(address: String) = searchPropertiesBy { it.address.lowercase().trim().startsWith(address.lowercase().trim()) }
-    fun searchPropertiesByName(name: String) = searchPropertiesBy { it.name.lowercase().trim().startsWith(name.lowercase().trim()) }
+    fun searchPropertiesByAddressOrName(term: String) = repository.searchPropertiesByNameOrAddress(term)
     //    ----------------------------------------------------------
 
     // PROPERTY BILLS----------------------------------------------------------
@@ -113,20 +98,10 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
         }
     }
 
-    fun<T: Comparable<T>> sortBillsBy(key: (Bill) -> T): Flow<List<Bill>> {
-        return allBillCrossRefs.map {
-            it.sortedBy(key)
-        }
-    }
-
-    fun searchBillsBy(key: (Bill) -> Boolean): Flow<List<Bill>> {
-        return allBillCrossRefs.map {
-            it.sortedBy(key)
-        }
-    }
-
     // Low tolerance as floating-point comparison should always allow a small amount of tolerance
-    fun searchBillsByAmountDue(amountDue: Double, allowedTolerance: Double = 0.01) = searchBillsBy { (it.amountDue - amountDue).absoluteValue <= allowedTolerance }
+    fun searchBillsByAmountDue(amountDue: Double, tolerance: Double = 0.0001) = repository.searchBillsByAmountDue(amountDue, tolerance)
+    fun sortBillsByAmountDue() = repository.sortBillsByAmountDue()
+    fun sortBillsByDueDate() = repository.sortBillsByDueDate()
     //    ----------------------------------------------------------
 
     //    TENANTS----------------------------------------------------------
@@ -149,19 +124,10 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
         return repository.getTenantById(id)
     }
 
-    fun<T: Comparable<T>> sortTenantsBy(key: (Tenant) -> T): Flow<List<Tenant>> {
-        return allTenants.map {
-            it.sortedBy(key)
-        }
-    }
+    fun getTenantsWhichHavePayed(hasPayed: Boolean) = repository.getTenantsWhichHavePayed(hasPayed)
 
-    fun searchTenantsBy(key: (Tenant) -> Boolean): Flow<List<Tenant>> {
-        return allTenants.map {
-            it.sortedBy(key)
-        }
-    }
-
-    fun searchTenantsByName(name: String): Flow<List<Tenant>> = searchTenantsBy { it.fullName.lowercase().trim().contains(name.lowercase().trim()) }
+    fun searchTenantsByName(name: String) = repository.searchTenantsByName(name)
+    fun searchTenantsByEmail(email: String) = repository.searchTenantsByEmail(email)
     //    ----------------------------------------------------------
 
     //    TENANT BILLS----------------------------------------------------------
@@ -170,18 +136,6 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
 
     fun getBillsOfTenant(tenant: Tenant): Flow<List<TenantBill>> =
         repository.getTenantBills(tenant.tenantId)
-
-    fun<T: Comparable<T>> sortTenantBillsBy(key: (TenantBill) -> T): Flow<List<TenantBill>> {
-        return allTenantBills.map {
-            it.sortedBy(key)
-        }
-    }
-
-    fun searchTenantBillsBy(key: (TenantBill) -> Boolean): Flow<List<TenantBill>> {
-        return allTenantBills.map {
-            it.sortedBy(key)
-        }
-    }
 
     //    ----------------------------------------------------------
 
@@ -215,17 +169,7 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
         viewModelScope.launch { repository.updateOrInsertBill(billCompany) }
     }
 
-    fun<T: Comparable<T>> sortBillCompanyBy(key: (BillCompany) -> T): Flow<List<BillCompany>> {
-        return allBillCompanies.map {
-            it.sortedBy(key)
-        }
-    }
-
-    fun searchBillCompanyBy(key: (BillCompany) -> Boolean): Flow<List<BillCompany>> {
-        return allBillCompanies.map {
-            it.sortedBy(key)
-        }
-    }
+    fun sortBillCompaniesByAmountDue() = repository.sortBillCompaniesByAmountDue()
     //    ----------------------------------------------------------
 
     // these DAO calls would be in a repository in a method labeled with a @Transaction tag

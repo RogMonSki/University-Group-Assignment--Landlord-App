@@ -63,6 +63,11 @@ class Repository(
 
     fun getPropertiesByAddress(propertyAddress: String): Flow<List<Property>> =
         propertyDao.getPropertiesByAddress(propertyAddress)
+
+    fun searchPropertiesByNameOrAddress(term: String) = propertyDao.searchPropertiesByAddressOrName(term)
+    fun searchPropertiesByBillCompany(billCompany: BillCompany) = propertyDao.searchPropertiesByBillCompany(billCompany.billCompanyId)
+
+    fun sortPropertiesByAmountDue(): Flow<List<Property>> = propertyDao.sortPropertiesByAmountDue()
     //    ----------------------------------------------------------
 
     //    PROPERTY BILLS----------------------------------------------------------
@@ -81,6 +86,10 @@ class Repository(
 
     suspend fun addBillToProperty(property: Property, billCompany: BillCompany, amountOwed: Double, dueDate: Long) = billDao.addBillToProperty(property, billCompany, amountOwed, dueDate)
 
+    fun searchBillsByAmountDue(amountDue: Double, tolerance: Double) = billDao.searchBillsByAmountDue(amountDue, tolerance)
+    fun sortBillsByAmountDue() = billDao.sortBillsByAmountDue()
+    fun sortBillsByDueDate() = billDao.sortBillsByDueDate()
+
     //    TENANTS----------------------------------------------------------
     fun getTenantById(tenantId: Long): Flow<Tenant> =
         tenantDao.getTenantById(tenantId)
@@ -92,6 +101,9 @@ class Repository(
 
     fun getTenantsOfProperty(propertyId: Long) : Flow<List<Tenant>> =
         tenantDao.getTenantsOfProperty(propertyId)
+
+    fun searchTenantsByName(name: String) = tenantDao.searchTenantsByName(name)
+    fun searchTenantsByEmail(email: String) = tenantDao.searchTenantsByEmail(email)
 
     // TenantBillCrossRef
     fun getTenantBills(tenantId: Long): Flow<List<TenantBill>> =
@@ -107,6 +119,8 @@ class Repository(
         tenantBillDao.tenantsPayedBill(billId)
     suspend fun updateOrInsertTenantBill(tenantBill: TenantBill) =
         tenantDao.updateOrInsertTenantBill(tenantBill)
+
+    fun getTenantsWhichHavePayed(havePayed: Boolean) = tenantDao.getTenantsWhichHavePayed(havePayed)
 
     //    ----------------------------------------------------------
 
@@ -129,5 +143,7 @@ class Repository(
         billCompanyDao.getBillCompanyById(billId)
     fun getBillCompaniesOfProperty(propertyId: Long): Flow<List<BillCompany>> =
         billCompanyDao.getBillCompaniesOfProperty(propertyId)
+
+    fun sortBillCompaniesByAmountDue() = billCompanyDao.sortBillCompaniesByAmountDue()
     //----------------------------------------------------------
 }

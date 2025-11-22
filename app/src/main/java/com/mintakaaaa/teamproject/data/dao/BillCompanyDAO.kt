@@ -44,4 +44,10 @@ interface BillCompanyDAO {
             "INNER JOIN property ON property.propertyId = bill.propertyId " +
             "WHERE property.propertyId = :propertyId")
     fun getBillCompaniesOfProperty(propertyId: Long): Flow<List<BillCompany>>
+
+    @Query("SELECT *, SUM(IFNULL(bill.amountDue, 0.0)) AS [total_amount]" +
+            "FROM billcompany LEFT JOIN bill ON bill.billCompanyId = billcompany.billCompanyId " +
+            "GROUP BY bill.billCompanyId, billCompany.billCompanyId " +
+            "ORDER BY amountDue DESC")
+    fun sortBillCompaniesByAmountDue(): Flow<List<BillCompany>>
 }
