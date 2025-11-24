@@ -1,5 +1,6 @@
 package com.mintakaaaa.teamproject.screens
 
+import android.location.Location
 import androidx.compose.material3.Text
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -37,10 +38,12 @@ import com.mintakaaaa.teamproject.ui.components.BillCard
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.ui.components.NavBar
 import com.mintakaaaa.teamproject.ui.components.TenantSmall
+import com.mintakaaaa.teamproject.ui.menus.Map
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
 fun PropertyDetailsScreen(
+    userLocation: Location?,
     propertyId: Long,
     viewModel: LandlordViewModel,
     navController: NavHostController
@@ -117,6 +120,12 @@ fun PropertyDetailsScreen(
                     )
                     /*TODO: for utility suppliers we will retrieve based on the bills of the property*/
                     Text(text = "DUMMY: Octopus, Yorkshire Water, Wifinity")
+
+                    Map(
+                        location = userLocation,
+                        false,
+                        mutableListOf()
+                    )
 
                     Button(
                         onClick = { navController.navigate("editProperty/${propertyId}")},

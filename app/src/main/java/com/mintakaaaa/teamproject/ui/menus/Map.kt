@@ -1,5 +1,6 @@
 package com.mintakaaaa.teamproject.ui.menus
 
+import android.R
 import android.app.Notification
 import android.content.Context
 import android.graphics.Bitmap
@@ -35,6 +36,7 @@ import com.mintakaaaa.teamproject.MapStyle
 import com.mintakaaaa.teamproject.ui.components.NavBar
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.geometry.Offset
 import androidx.core.content.ContextCompat
 import com.google.android.gms.maps.CameraUpdate
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -56,6 +58,8 @@ import kotlinx.coroutines.coroutineScope
 @Composable
 fun Map(
     location: Location?,
+    shouldFocusOnMe: Boolean = true,
+    locations: MutableList<Location?> = mutableListOf(null),
     modifier: Modifier = Modifier
 ){
     // Should only remember states that change
@@ -67,7 +71,7 @@ fun Map(
     )
     var isMyLocationEnabled by remember { mutableStateOf(true) }
 
-    // Const settings - doesn't change much if these are removed but is good practice
+    // Const settings
     val mapType = MapType.NORMAL
     val isTrafficEnabled = false
     val isIndoorEnabled = true
@@ -76,7 +80,7 @@ fun Map(
     val maxZoomPreference = 20f
 
     // UI Settings constants
-    val zoomControlsEnabled = true
+    val zoomControlsEnabled = false
     val zoomGesturesEnabled = true
     val scrollGesturesEnabled = true
     val tiltGesturesEnabled = true
@@ -140,7 +144,31 @@ fun Map(
                     context = LocalContext.current,
                     iconResourceId = com.mintakaaaa.teamproject.R.drawable.user_location
                 )*/
+                locations.forEachIndexed { index, position ->
+                    if (position != null) {
+                        var position = LatLng(
+                            position?.latitude ?: 0.0,
+                            position?.longitude ?: 0.0
+                        )
 
+                        Marker(
+                            state = MarkerState(position = position),
+                            title = "",
+                            snippet = "",
+
+                            // All marker attributes
+                            alpha = 1.0f,                    // Transparency (0.0 - 1.0)
+                            anchor = Offset(0.5f, 1.0f),     // Anchor point (bottom center)
+                            draggable = index == 0,          // Only first marker draggable
+                            flat = false,                    // Lies flat against map surface
+                            rotation = (index * 45f),        // Rotation in degrees
+                            visible = true,                  // Visibility
+                            zIndex = index.toFloat(),        // Stack order
+
+
+                        )
+                    }
+                }
 
 
             }

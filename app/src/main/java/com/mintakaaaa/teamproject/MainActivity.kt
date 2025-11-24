@@ -82,6 +82,7 @@ fun MainScreen(location: Location?) {
                     backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
                 if (propertyId != null) {
                     PropertyDetailsScreen(
+                        userLocation = location,
                         propertyId = propertyId,
                         viewModel = viewModel,
                         navController = navController
