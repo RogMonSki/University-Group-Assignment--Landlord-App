@@ -148,10 +148,11 @@ fun MainScreen(location: Location?) {
     }
 }
 
+/*
 @Preview(showBackground = true)
 @Composable
 fun GreetingPreview() {
     TeamProjectTheme {
         MainScreen()
     }
-}
+}*/

@@ -49,8 +49,7 @@ import kotlinx.coroutines.coroutineScope
 
 
 /*
-        TODO! : -Change the way location is accessed to it can be constantly updated
-                -Turn this into a mini box that can be added to any screen
+        TODO! : -Turn this into a mini box that can be added to any screen
                 -Loads of other stuff
                 -Add location map markers w/ property info on
      */
