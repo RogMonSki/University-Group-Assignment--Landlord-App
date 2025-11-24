@@ -52,11 +52,6 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.lifecycle.livedata.ktx)
-    implementation("androidx.activity:activity:1.11.0")
-    implementation("androidx.activity:activity-ktx:1.11.0")
-    implementation("androidx.fragment:fragment:1.8.9")
-    implementation("androidx.fragment:fragment-ktx:1.8.9")
-    implementation("androidx.fragment:fragment-compose:1.8.9")
     implementation(libs.play.services.location)
     ksp(libs.androidx.room.compiler)
     annotationProcessor(libs.androidx.room.compiler)
@@ -71,7 +66,7 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
     implementation("androidx.navigation:navigation-compose:2.9.6")
-
+    implementation("io.coil-kt:coil-compose:2.5.0")
 
     // Jetpack Compose BOM for version alignment
     implementation(platform("androidx.compose:compose-bom:2025.07.00"))
@@ -83,4 +78,5 @@ dependencies {
     implementation("com.google.android.gms:play-services-location:21.3.0")
     // Permissions handling made easy
     implementation("com.google.accompanist:accompanist-permissions:0.32.0")
+    implementation("io.coil-kt:coil-compose:2.5.0")
 }

@@ -21,12 +21,23 @@ fun BottomNavigationBar(navController: NavHostController) {
             NavigationBarItem(
 
                 selected = currentRoute == item.route, //highlight if active
-                onClick = {
+                /*onClick = {
                     navController.navigate(item.route) {
                         popUpTo(navController.graph.startDestinationId) {
                             saveState = true } //remember state when leaving
                         launchSingleTop = true //prevent duplicates
                         restoreState = true
+                    }
+                }*/
+                onClick = {
+                    if (currentRoute != item.route) {
+                        navController.navigate(item.route) {
+                            // Pop everything back to the start destination
+                            popUpTo(navController.graph.startDestinationId) {
+                                inclusive = false //  inclusive = false keeps Portfolio as the "root" of your app, so you always have proper back navigation. inclusive = true would remove Portfolio and break the back stack!
+                            }
+                            launchSingleTop = true
+                        }
                     }
                 },
                 icon = { Icon(item.icon, contentDescription = item.label)

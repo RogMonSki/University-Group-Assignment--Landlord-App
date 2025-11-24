@@ -1,7 +1,5 @@
 package com.mintakaaaa.teamproject
 
-import AddPropertyScreen
-import android.location.Geocoder
 import android.location.Location
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -10,7 +8,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.collectAsState
@@ -22,7 +19,6 @@ import androidx.navigation.NavBackStackEntry
 import com.mintakaaaa.teamproject.ui.theme.TeamProjectTheme
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
-import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.navigation.BottomNavigationBar
 import com.mintakaaaa.teamproject.screens.*
 import com.mintakaaaa.teamproject.screens.SettingsScreen
@@ -65,7 +61,6 @@ fun MainScreen(location: Location?) {
     val viewModel: LandlordViewModel = viewModel(factory = LandlordViewModelFactory(repository))
 
     val navController = rememberNavController()
-
     Scaffold(
         bottomBar = { BottomNavigationBar(navController) }
     ) { paddingValues ->
@@ -81,7 +76,30 @@ fun MainScreen(location: Location?) {
             composable("settings") { SettingsScreen(navController, viewModel) }
 
             //Property screens
-            composable("addProperty") { AddPropertyScreen(navController) }
+            composable("addProperty") { AddPropertyScreen(navController, viewModel) }
+            composable("propertyDetails/{propertyId}") { backStackEntry ->
+                val propertyId =
+                    backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
+                if (propertyId != null) {
+                    PropertyDetailsScreen(
+                        propertyId = propertyId,
+                        viewModel = viewModel,
+                        navController = navController
+                    )
+                }
+            }
+            composable("addProperty") { AddPropertyScreen(navController,viewModel) }
+            composable("editProperty/{propertyId}") { backStackEntry ->
+                val propertyId =
+                    backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
+                if (propertyId != null) {
+                    EditPropertyScreen(
+                        propertyId = propertyId,
+                        navController = navController,
+                        viewModel = viewModel
+                    )
+                }
+            }
 
             composable("mapTest") { Map(location) }
 
@@ -104,15 +122,36 @@ fun MainScreen(location: Location?) {
                     // todo; handle null
                 }
             }
+            composable("addTenant/{propertyId}") { backStackEntry ->
+                val propertyId = backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
+                if (propertyId != null) {
+                    AddTenantScreen(
+                        navController = navController,
+                        viewModel = viewModel,
+                        propertyId = propertyId
+                    )
+                }
+            }
+            composable("addBill/{propertyId}") { backStackEntry ->
+                val propertyId =
+                    backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
+                if (propertyId != null) {
+                    AddBillScreen(
+                        propertyId = propertyId,
+                        navController = navController,
+                        viewModel = viewModel
+                    )
+                }
+            }
+
         }
     }
 }
 
-/*
 @Preview(showBackground = true)
 @Composable
 fun GreetingPreview() {
     TeamProjectTheme {
         MainScreen()
     }
-}*/
+}

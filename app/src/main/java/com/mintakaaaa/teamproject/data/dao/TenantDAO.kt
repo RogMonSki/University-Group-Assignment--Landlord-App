@@ -33,6 +33,8 @@ interface TenantDAO {
 
     @Query("SELECT * FROM tenant WHERE tenantId = :tenantId")
     fun getTenantById(tenantId: Long): Flow<Tenant>
+    @Query("SELECT * FROM tenant WHERE propertyId = :propertyId")
+    fun getTenantsByPropertyId(propertyId: Long): Flow<List<Tenant>>
 
     @Query("SELECT * FROM tenantbill WHERE tenantId = :tenantId")
     fun getTenantBills(tenantId: Long): Flow<List<TenantBill>>
@@ -53,4 +55,13 @@ interface TenantDAO {
     @Query("""SELECT * FROM tenant WHERE propertyId = :propertyId""")
     fun getTenantsOfProperty(propertyId: Long): Flow<List<Tenant>>
 
+    @Query("SELECT * FROM tenant WHERE UPPER(fullName) LIKE UPPER(:name)")
+    fun searchTenantsByName(name: String): Flow<List<Tenant>>
+
+    @Query("SELECT * FROM tenant WHERE UPPER(email) LIKE UPPER(:email)")
+    fun searchTenantsByEmail(email: String): Flow<List<Tenant>>
+
+    @Query("SELECT * FROM tenant INNER JOIN tenantbill ON tenant.tenantId = tenantbill.tenantId " +
+            "WHERE tenantbill.hasPayed = :hasPayed")
+    fun getTenantsWhichHavePayed(hasPayed: Boolean): Flow<List<Tenant>>
 }
