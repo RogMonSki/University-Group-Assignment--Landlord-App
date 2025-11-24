@@ -58,8 +58,9 @@ import kotlinx.coroutines.coroutineScope
 @Composable
 fun Map(
     location: Location?,
+    startLocation: LatLng? = null,
     shouldFocusOnMe: Boolean = true,
-    locations: MutableList<Location?> = mutableListOf(null),
+    locations: MutableList<LatLng?> = mutableListOf(null),
     modifier: Modifier = Modifier
 ){
     // Should only remember states that change
@@ -91,91 +92,125 @@ fun Map(
     val myLocationButtonEnabled = true
     val indoorLevelPickerEnabled = false
 
+    // Set as remember as otherwise it would be reset to false every
+    //  update, making it useless
+    var startLocationGained by remember { mutableStateOf(false) }
+
     // Setting camera position and giving it an initial value of Sheffield
     // Will be set to this position on load unless otherwise changed
+
+    // IMPORTANT - this composable often loads before startinglocation
+    //  so there is a check later for if this changes and will update camera accordingly
     val cameraPositionState = rememberCameraPositionState {
-        position = CameraPosition.fromLatLngZoom(
-            LatLng(53.3829, -1.4659), // Sheffield
-            12f,
-        )
-    }
-
-    Box (
-        modifier = Modifier.fillMaxSize()
-    ) {
-        Column() {
-            GoogleMap (
-                modifier = Modifier.fillMaxSize(),
-                cameraPositionState = cameraPositionState,
-
-                properties = MapProperties(
-                    // Map display type: NORMAL, SATELLITE, TERRAIN, HYBRID
-                    mapType = mapType,
-
-                    // Show user's current location dot
-                    isMyLocationEnabled = isMyLocationEnabled,
-
-                    // Show real-time traffic information
-                    isTrafficEnabled = isTrafficEnabled,
-
-                    // Enable indoor maps for malls, airports, etc.
-                    isIndoorEnabled = isIndoorEnabled,
-
-                    // Zoom level constraints
-                    minZoomPreference = minZoomPreference,
-                    maxZoomPreference = maxZoomPreference,
-
-                    // Restrict camera movement to specific bounds
-                    latLngBoundsForCameraTarget = null, // LatLngBounds for area restriction
-                ),
-
-                onMyLocationButtonClick = {
-                    // Handle my location button click with permission check
-                    println("My location: ${latLngPos.latitude}, ${latLngPos.longitude}")
-                    cameraPositionState.move(
-                        CameraUpdateFactory.newLatLngZoom(latLngPos, 17f)
-                    )
-                    true
-                },
-            ) {
-               /* MapMarker(
-                    position = latLngPos,
-                    title = "Your Location",
-                    context = LocalContext.current,
-                    iconResourceId = com.mintakaaaa.teamproject.R.drawable.user_location
-                )*/
-                locations.forEachIndexed { index, position ->
-                    if (position != null) {
-                        var position = LatLng(
-                            position?.latitude ?: 0.0,
-                            position?.longitude ?: 0.0
-                        )
-
-                        Marker(
-                            state = MarkerState(position = position),
-                            title = "",
-                            snippet = "",
-
-                            // All marker attributes
-                            alpha = 1.0f,                    // Transparency (0.0 - 1.0)
-                            anchor = Offset(0.5f, 1.0f),     // Anchor point (bottom center)
-                            draggable = index == 0,          // Only first marker draggable
-                            flat = false,                    // Lies flat against map surface
-                            rotation = (index * 45f),        // Rotation in degrees
-                            visible = true,                  // Visibility
-                            zIndex = index.toFloat(),        // Stack order
-
-
-                        )
-                    }
-                }
-
-
-            }
-
+        println("STARTING LOCATION: " + startLocation)
+        if (startLocation != null) {
+            position = CameraPosition.fromLatLngZoom(
+                LatLng(
+                    startLocation.latitude,
+                    startLocation.longitude
+                ), // Given start location
+                18f,
+            )
+            startLocationGained = true
+        } else {
+            position = CameraPosition.fromLatLngZoom(
+                LatLng(53.3829, -1.4659), // Sheffield
+                12f,
+            )
         }
     }
 
+    Row(
+        modifier = modifier
+    ) {
+        GoogleMap (
+            modifier = Modifier.fillMaxSize(),
+            cameraPositionState = cameraPositionState,
+
+            properties = MapProperties(
+                // Map display type: NORMAL, SATELLITE, TERRAIN, HYBRID
+                mapType = mapType,
+
+                // Show user's current location dot
+                isMyLocationEnabled = isMyLocationEnabled,
+
+                // Show real-time traffic information
+                isTrafficEnabled = isTrafficEnabled,
+
+                // Enable indoor maps for malls, airports, etc.
+                isIndoorEnabled = isIndoorEnabled,
+
+                // Zoom level constraints
+                minZoomPreference = minZoomPreference,
+                maxZoomPreference = maxZoomPreference,
+
+                // Restrict camera movement to specific bounds
+                latLngBoundsForCameraTarget = null, // LatLngBounds for area restriction
+            ),
+
+            onMyLocationButtonClick = {
+
+                //println("My location: ${latLngPos.latitude}, ${latLngPos.longitude}")
+                if (shouldFocusOnMe) {
+                    cameraPositionState.move(
+                        CameraUpdateFactory.newLatLngZoom(latLngPos, 17f)
+                    )
+                } else {
+                    cameraPositionState.move(
+                        CameraUpdateFactory.newLatLngZoom(
+                            LatLng(
+                                startLocation?.latitude ?: 0.0,
+                                startLocation?.longitude ?: 0.0),
+                            17f)
+                    )
+                }
+                true
+            },
+        ) {
+            // Moves camera to start position once finally obtained, since
+            //  it can sometimes be obtained after the composable has loaded initially
+            if (startLocationGained == false) {
+                if (startLocation != null) {
+                    cameraPositionState.move(
+                        CameraUpdateFactory.newLatLngZoom(
+                            LatLng(startLocation.latitude,
+                            startLocation.longitude),
+                            17f)
+                    )
+                    startLocationGained = true
+                }
+            }
+
+            locations.forEachIndexed { index, position ->
+                if (position != null) {
+                    var position = LatLng(
+                        position?.latitude ?: 0.0,
+                        position?.longitude ?: 0.0
+                    )
+
+                    Marker(
+                        state = MarkerState(position = position),
+                        title = "",
+                        snippet = "",
+
+                        // All marker attributes
+                        alpha = 1.0f,                    // Transparency (0.0 - 1.0)
+                        anchor = Offset(0.5f, 1.0f),     // Anchor point (bottom center)
+                        draggable = index == 0,          // Only first marker draggable
+                        flat = false,                    // Lies flat against map surface
+                        rotation = (index * 45f),        // Rotation in degrees
+                        visible = true,                  // Visibility
+                        zIndex = index.toFloat(),        // Stack order
+
+
+                    )
+                }
+            }
+
+
+        }
+
+    }
 }
 
 /*

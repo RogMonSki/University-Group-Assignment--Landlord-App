@@ -8,9 +8,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -29,11 +32,13 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusModifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.mintakaaaa.teamproject.GeolocationManager
 import com.mintakaaaa.teamproject.ui.components.BillCard
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.ui.components.NavBar
@@ -46,12 +51,15 @@ fun PropertyDetailsScreen(
     userLocation: Location?,
     propertyId: Long,
     viewModel: LandlordViewModel,
-    navController: NavHostController
+    navController: NavHostController,
+    geoManager: GeolocationManager
 ) {
     val properties by viewModel.allProperties
         .collectAsState(initial = emptyList())
 
     val property = properties.firstOrNull { it.propertyId == propertyId }
+    val propertyAddress = geoManager.getLatLngFromAddress(property?.address ?: "")
+
 
     Column(
         modifier = Modifier
@@ -120,11 +128,16 @@ fun PropertyDetailsScreen(
                     )
                     /*TODO: for utility suppliers we will retrieve based on the bills of the property*/
                     Text(text = "DUMMY: Octopus, Yorkshire Water, Wifinity")
-
+                    println("YOGURT!!!: " + propertyAddress)
                     Map(
                         location = userLocation,
+                        propertyAddress,
                         false,
-                        mutableListOf()
+                        mutableListOf(propertyAddress),
+                        modifier = Modifier
+                            .height(250.dp)
+                            .padding(all = 10.dp)
+
                     )
 
                     Button(
@@ -243,4 +256,8 @@ fun PropertyDetailsScreen(
         }
 
     }
+}
+
+fun convertAddressToLatLng(address : String) {
+
 }

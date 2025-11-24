@@ -11,6 +11,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import com.google.android.gms.location.CurrentLocationRequest
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
+import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.tasks.Task
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -202,5 +203,26 @@ class GeolocationManager(mainActivity: Activity, private val registry: ActivityR
             delay(100)
         }
         return address
+    }
+
+    fun getLatLngFromAddress(addressName: String): LatLng? {
+
+        try {
+            var address: MutableList<Address>? = geocoder.getFromLocationName(addressName, 1)
+
+            if (address == null) {
+                return null
+            }
+
+            var desiredAddress = address[(0)]
+
+            return LatLng(
+                desiredAddress.latitude,
+                desiredAddress.longitude
+            )
+        } catch (e:Exception) {
+            return null
+        }
+
     }
 }

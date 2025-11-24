@@ -67,7 +67,7 @@ abstract class AppDatabase : RoomDatabase() {
                                     val billDAO = INSTANCE!!.billDAO()
 
                                     // CREATE PROPERTY WITH 2 TENANTS
-                                    val property = Property("abc", "house")
+                                    val property = Property("1 Pisgah House Road", "house")
                                     val propertyId = propertyDao.insertProperty(property)
                                     val tenantId = tenantDao.insertTenant(Tenant(
                                         fullName = "aa bb",

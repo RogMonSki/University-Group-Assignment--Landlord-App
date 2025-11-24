@@ -40,14 +40,14 @@ class MainActivity : ComponentActivity() {
             val location by geolocationManager.location.collectAsState(initial = null)
             val addressName by geolocationManager.address.collectAsState(initial = null)
             TeamProjectTheme {
-                MainScreen(location)
+                MainScreen(location, geolocationManager)
             }
         }
     }
 }
 
 @Composable
-fun MainScreen(location: Location?) {
+fun MainScreen(location: Location?, geoManager: GeolocationManager) {
     val context = LocalContext.current
     val db = AppDatabase.getInstance(context)
     val repository = Repository(
@@ -85,7 +85,8 @@ fun MainScreen(location: Location?) {
                         userLocation = location,
                         propertyId = propertyId,
                         viewModel = viewModel,
-                        navController = navController
+                        navController = navController,
+                        geoManager
                     )
                 }
             }
