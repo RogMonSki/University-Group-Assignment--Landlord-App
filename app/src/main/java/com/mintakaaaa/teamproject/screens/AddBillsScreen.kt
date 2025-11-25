@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -23,11 +26,17 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,15 +62,25 @@ import kotlin.math.sin
 
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Preview
-@Composable
-fun AddBill(propertyId : Long?, viewModel: LandlordViewModel, navController: NavHostController) {
-    val provider = rememberSaveable { mutableStateOf("") }
-    val address = rememberSaveable { mutableStateOf("") }
 
+@Composable
+fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavHostController) {
+    val provider = rememberSaveable { mutableStateOf("") }
+    val address = rememberSaveable { mutableStateOf<Long?>(null)}
+    val property by viewModel.getPropertyById(propertyId).collectAsState(initial = null)
+    val addressName = rememberSaveable { mutableStateOf("") }
     val rate = rememberSaveable { mutableStateOf("") }
     val billingDate = rememberSaveable { mutableStateOf("") }
     val notes = rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(property) {
+        property?.let {
+            if (address.value == null) {
+                address.value = it.propertyId
+                addressName.value = it.address
+            }
+        }
+    }
+
 
     Column(Modifier
         .fillMaxSize()
@@ -151,20 +170,16 @@ fun AddBill(propertyId : Long?, viewModel: LandlordViewModel, navController: Nav
                 )
             }
             Row {
+
+                val addresses by viewModel.allProperties.collectAsState(initial = emptyList())
                 val expanded = rememberSaveable { mutableStateOf(false) }
-                val addresses = listOf(
-                    "123 Main St, Springfield",
-                    "456 Oak Ave, Smalltown",
-                    "789 Pine Rd, Lakeview",
-                    "101 Maple Blvd, Rivertown"
-                )
 
                 Box(Modifier
                     .fillMaxWidth()
                 ) {
                     OutlinedTextField(
-                        value = address.value,
-                        onValueChange = { address.value = it },
+                        value =  addressName.value,
+                        onValueChange = { addressName.value = it},
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { expanded.value = true },
@@ -178,20 +193,21 @@ fun AddBill(propertyId : Long?, viewModel: LandlordViewModel, navController: Nav
                             )
                         }
                     )
-
                     DropdownMenu(
                         expanded = expanded.value,
                         onDismissRequest = { expanded.value = false },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        addresses.forEach { addr ->
+                        addresses.forEach { property ->
                             DropdownMenuItem(
-                                text = { Text(addr) },
+                                text = { Text(property.address) },
                                 onClick = {
-                                    address.value = addr
+                                    address.value = property.propertyId
+                                    addressName.value = property.address
                                     expanded.value = false
                                 }
                             )
+
                         }
                     }
                 }
