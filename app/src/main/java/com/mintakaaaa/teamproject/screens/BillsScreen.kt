@@ -66,6 +66,19 @@ fun PropertyBills(
                 Text(text = "SEND REMINDER", modifier = Modifier.padding(start = 4.dp))
             }
         }
+        Button(
+            onClick = {navController.navigate("editBill/${bill.billId}")},
+            shape = RoundedCornerShape(5.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF193371),
+                contentColor = Color.White
+            ),
+            elevation = ButtonDefaults.buttonElevation(
+                defaultElevation = 6.dp,
+                pressedElevation = 10.dp
+            ),
+            modifier = Modifier.padding(top = 4.dp)
+        ) { Text(text = "Edit Bill", modifier = Modifier.padding(start = 4.dp)) }
     }
 
     Spacer(modifier = Modifier.height(16.dp))

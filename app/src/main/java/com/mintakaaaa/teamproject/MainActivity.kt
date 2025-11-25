@@ -138,6 +138,17 @@ fun MainScreen() {
                     )
                 }
             }
+            composable("editBill/{billId}") { backStackEntry ->
+                val billId =
+                    backStackEntry.arguments?.getString("billId")?.toLongOrNull()
+                if (billId != null) {
+                    EditBill(
+                        billId = billId,
+                        navController = navController,
+                        viewModel = viewModel
+                    )
+                }
+            }
 
         }
     }
