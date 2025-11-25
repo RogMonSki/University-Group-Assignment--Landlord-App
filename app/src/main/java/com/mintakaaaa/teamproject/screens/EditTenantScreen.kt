@@ -26,7 +26,9 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -39,30 +41,36 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
-import com.mintakaaaa.teamproject.data.model.Property
 import com.mintakaaaa.teamproject.data.model.Tenant
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
 fun EditTenantScreen(navController: NavHostController, viewModel: LandlordViewModel, tenantId: Long) {
-    val tenant = viewModel.getTenantById(tenantId).collectAsState(initial = null).value
+    val tenant by viewModel.getTenantById(tenantId).collectAsState(initial = null)
 
-    val fullName = rememberSaveable { mutableStateOf(tenant?.fullName ?: "") }
-    val email = rememberSaveable { mutableStateOf(tenant?.email ?: "") }
-    val phone = rememberSaveable { mutableLongStateOf(tenant?.phone ?: 0) }
-    val notes = rememberSaveable { mutableStateOf(tenant?.notes ?: "") }
-    val selectedProperty = rememberSaveable { mutableStateOf<Property?>(null) }
+    val fullName = rememberSaveable { mutableStateOf("") }
+    val email = rememberSaveable { mutableStateOf("") }
+    val phone = rememberSaveable { mutableLongStateOf(0L) }
+    val notes = rememberSaveable { mutableStateOf("") }
+    val selectedPropertyId = rememberSaveable { mutableStateOf<Long?>(null) }
 
     // Fetch properties from the database
     val properties by viewModel.allProperties.collectAsState(initial = emptyList())
 
-    // Initialise selectedProperty with the tenant's current property
-    if (selectedProperty.value == null && tenant?.propertyId != null) {
-        val currentProperty = properties.find { it.propertyId == tenant.propertyId }
-        if (currentProperty != null) {
-            selectedProperty.value = currentProperty
+    // Populate form fields when tenant loads from database
+    LaunchedEffect(tenant) {
+        tenant?.let { t ->
+            if (fullName.value.isEmpty()) {
+                fullName.value = t.fullName
+                email.value = t.email
+                phone.longValue = t.phone
+                notes.value = t.notes ?: ""
+                selectedPropertyId.value = t.propertyId
+            }
         }
     }
+
+    val selectedProperty = properties.find { it.propertyId == selectedPropertyId.value }
 
     Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
         Row(Modifier.fillMaxWidth().background(Color(0xFF122B68))) {
@@ -112,24 +120,29 @@ fun EditTenantScreen(navController: NavHostController, viewModel: LandlordViewMo
             Row {
                 val expanded = rememberSaveable { mutableStateOf(false) }
 
-                Box(Modifier.fillMaxWidth()) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable { expanded.value = !expanded.value }
+                ) {
                     OutlinedTextField(
-                        value = selectedProperty.value?.address ?: "",
+                        value = selectedProperty?.address ?: "",
                         onValueChange = { },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { expanded.value = true },
-                        placeholder = @Composable {
-                            Text(
-                                "Select address",
-                                color = Color.DarkGray
-                            )
-                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = @Composable { Text("Select address", color = Color.DarkGray) },
                         readOnly = true,
+                        enabled = false,
+                        colors = TextFieldDefaults.colors(
+                            disabledTextColor = Color.Black,
+                            disabledContainerColor = Color.Transparent,
+                            disabledIndicatorColor = Color(0xFF79747E),
+                            disabledPlaceholderColor = Color.DarkGray
+                        ),
                         trailingIcon = {
                             Icon(
                                 imageVector = if (expanded.value) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
-                                contentDescription = null
+                                contentDescription = null,
+                                tint = Color(0xFF49454F)
                             )
                         }
                     )
@@ -143,7 +156,7 @@ fun EditTenantScreen(navController: NavHostController, viewModel: LandlordViewMo
                             DropdownMenuItem(
                                 text = { Text(property.address) },
                                 onClick = {
-                                    selectedProperty.value = property
+                                    selectedPropertyId.value = property.propertyId
                                     expanded.value = false
                                 }
                             )
@@ -181,8 +194,8 @@ fun EditTenantScreen(navController: NavHostController, viewModel: LandlordViewMo
             }
             Row {
                 OutlinedTextField(
-                    value = phone.longValue.toString(),
-                    onValueChange = { phone.longValue = it.toLong() },
+                    value = if (phone.longValue != 0L) phone.longValue.toString() else "",
+                    onValueChange = { phone.longValue = it.toLongOrNull() ?: 0L },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -236,17 +249,17 @@ fun EditTenantScreen(navController: NavHostController, viewModel: LandlordViewMo
                         val email = email.value
                         val phone = phone.longValue
                         val notes = notes.value.ifBlank { null }
-                        val propertyId = selectedProperty.value?.propertyId
+                        val propertyId = selectedPropertyId.value
 
                         if (tenant != null && fullName.isNotBlank() && email.isNotBlank() && phone != 0.toLong() && propertyId != null) {
-                            val updatedTenant = tenant.copy(
+                            val updatedTenant = tenant?.copy(
                                 fullName = fullName,
                                 email = email,
                                 phone = phone,
                                 notes = notes,
                                 propertyId = propertyId
                             )
-                            viewModel.updateTenant(updatedTenant)
+                            viewModel.updateTenant(updatedTenant!!)
                             navController.popBackStack()
                         }
                     },

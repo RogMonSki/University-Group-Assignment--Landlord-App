@@ -23,7 +23,9 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,10 +41,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.navigation.NavHostController
-import com.mintakaaaa.teamproject.data.model.Property
 import com.mintakaaaa.teamproject.data.model.Tenant
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
-import kotlin.math.absoluteValue
 
 @Composable
 fun AddTenantScreen(navController: NavHostController, viewModel: LandlordViewModel, propertyId: Long) {
@@ -51,10 +51,22 @@ fun AddTenantScreen(navController: NavHostController, viewModel: LandlordViewMod
     val phone = rememberSaveable { mutableLongStateOf(0) }
     val notes = rememberSaveable { mutableStateOf("") }
     val property by viewModel.getPropertyById(propertyId).collectAsState(initial = null)
-    val selectedProperty = rememberSaveable { mutableStateOf<Property?>(property) }
+    val selectedPropertyId = rememberSaveable { mutableStateOf<Long?>(null) }
+
+    // Update selectedPropertyId when property is loaded from database
+    LaunchedEffect(property) {
+        property?.let {
+            if (selectedPropertyId.value == null) {
+                selectedPropertyId.value = it.propertyId
+            }
+        }
+    }
 
     // Fetch properties from the database
     val properties by viewModel.allProperties.collectAsState(initial = emptyList())
+
+    // Get the selected property from the list
+    val selectedProperty = properties.find { it.propertyId == selectedPropertyId.value }
 
     Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
         Row(Modifier.fillMaxWidth().background(Color(0xFF122B68))) {
@@ -104,19 +116,29 @@ fun AddTenantScreen(navController: NavHostController, viewModel: LandlordViewMod
             Row {
                 val expanded = rememberSaveable { mutableStateOf(false) }
 
-                Box(Modifier.fillMaxWidth()) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable { expanded.value = !expanded.value }
+                ) {
                     OutlinedTextField(
-                        value = selectedProperty.value?.address ?: "",
+                        value = selectedProperty?.address ?: "",
                         onValueChange = { },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { expanded.value = true },
+                        modifier = Modifier.fillMaxWidth(),
                         placeholder = @Composable { Text("Select address", color = Color.DarkGray) },
                         readOnly = true,
+                        enabled = false,
+                        colors = TextFieldDefaults.colors(
+                            disabledTextColor = Color.Black,
+                            disabledContainerColor = Color.Transparent,
+                            disabledIndicatorColor = Color(0xFF79747E),
+                            disabledPlaceholderColor = Color.DarkGray
+                        ),
                         trailingIcon = {
                             Icon(
                                 imageVector = if (expanded.value) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
-                                contentDescription = null
+                                contentDescription = null,
+                                tint = Color(0xFF49454F)
                             )
                         }
                     )
@@ -130,7 +152,7 @@ fun AddTenantScreen(navController: NavHostController, viewModel: LandlordViewMod
                             DropdownMenuItem(
                                 text = { Text(property.address) },
                                 onClick = {
-                                    selectedProperty.value = property
+                                    selectedPropertyId.value = property.propertyId
                                     expanded.value = false
                                 }
                             )
@@ -168,8 +190,8 @@ fun AddTenantScreen(navController: NavHostController, viewModel: LandlordViewMod
             }
             Row {
                 OutlinedTextField(
-                    value = phone.longValue.toString(),
-                    onValueChange = { phone.longValue = it.toLong() },
+                    value = if (phone.longValue != 0L) phone.longValue.toString() else "",
+                    onValueChange = { phone.longValue = it.toLongOrNull() ?: 0L },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -223,7 +245,7 @@ fun AddTenantScreen(navController: NavHostController, viewModel: LandlordViewMod
                         val email = email.value
                         val phone = phone.longValue
                         val notes = notes.value.ifBlank { null }
-                        val propertyId = selectedProperty.value?.propertyId
+                        val propertyId = selectedPropertyId.value
 
                         if (fullName.isNotBlank() && email.isNotBlank() && phone != 0.toLong() && propertyId != null) {
                             val newTenant = Tenant(

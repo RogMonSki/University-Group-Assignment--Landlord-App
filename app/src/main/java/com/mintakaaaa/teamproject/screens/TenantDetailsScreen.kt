@@ -31,27 +31,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
-import com.mintakaaaa.teamproject.data.model.Property
-import com.mintakaaaa.teamproject.data.model.Tenant
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 
 @Composable
 fun TenantDetailsScreen(navController: NavHostController, viewModel: LandlordViewModel, tenantId: Long) {
-    val tenant = viewModel.getTenantById(tenantId).collectAsState(initial = null).value
+    val tenant by viewModel.getTenantById(tenantId).collectAsState(initial = null)
 
-    val property = rememberSaveable { mutableStateOf<Property?>(null) }
+    val selectedPropertyId = rememberSaveable { mutableStateOf<Long?>(null) }
 
     val properties by viewModel.allProperties.collectAsState(initial = emptyList())
 
     // Load the tenant's property
-    if (property.value == null && tenant?.propertyId != null) {
-        val currentProperty = properties.find { it.propertyId == tenant.propertyId }
-        if (currentProperty != null) {
-            property.value = currentProperty
-        }
+    if (selectedPropertyId.value == null && tenant?.propertyId != null) {
+        selectedPropertyId.value = tenant?.propertyId
     }
+
+    val property = properties.find { it.propertyId == selectedPropertyId.value }
 
     Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
         Row(Modifier.fillMaxWidth().background(Color(0xFF122B68))) {
@@ -115,7 +110,7 @@ fun TenantDetailsScreen(navController: NavHostController, viewModel: LandlordVie
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = property.value?.address ?: "No property assigned",
+                        text = property?.address ?: "No property assigned",
                         color = Color.Black,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold
@@ -233,7 +228,7 @@ fun TenantDetailsScreen(navController: NavHostController, viewModel: LandlordVie
                 // Edit Button
                 Button(
                     onClick = {
-                        navController.navigate("editTenant")
+                        navController.navigate("editTenant/${tenantId}")
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF122B68)),
                     shape = RoundedCornerShape(12.dp),
