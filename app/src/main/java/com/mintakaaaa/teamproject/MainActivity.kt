@@ -69,7 +69,7 @@ fun MainScreen() {
             //Main bottom nav screens
             composable("portfolio") { PortfolioScreen(navController, viewModel) }
             composable("bills") { BillsScreen(navController, viewModel) }
-            composable("dashboard") { DashboardScreen() }
+            composable("dashboard") { DashboardScreen(navController, viewModel) }
             composable("settings") { SettingsScreen(navController, viewModel) }
 
             //Property screens

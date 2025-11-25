@@ -75,12 +75,14 @@ class Repository(
     suspend fun updateBill(bill: Bill): Int = billDao.updateBill(bill)
     suspend fun deleteBill(bill: Bill) = billDao.deleteBill(bill)
     fun getBillById(billId: Long) = billDao.getBillById(billId)
+    fun getPropertyBills(propertyId: Long): Flow<List<Bill>> = billDao.getPropertyBills(propertyId)
+    fun getSpendingBySupplier() = billDao.getSpendingBySupplier()
+    fun getOwedByProperty() = billDao.getOwedByProperty()
 
     suspend fun removeBillCompanyFromProperty(billCompanyId: Long, propertyId: Long) {
         billDao.deleteBillCompanyFromProperty(propertyId, billCompanyId)
     }
 
-    fun getPropertyBills(propertyId: Long): Flow<List<Bill>> = billDao.getPropertyBills(propertyId)
     fun getBillsByProperty(propertyId: Long, billId: Long): Flow<List<Bill>> = billDao.getPropertyBills(propertyId)
 
     suspend fun addBillToProperty(property: Property, billCompany: BillCompany, amountOwed: Double, dueDate: Long) = billDao.addBillToProperty(property, billCompany, amountOwed, dueDate)
@@ -147,5 +149,10 @@ class Repository(
         billCompanyDao.getBillCompaniesOfProperty(propertyId)
 
     fun sortBillCompaniesByAmountDue() = billCompanyDao.sortBillCompaniesByAmountDue()
+    //----------------------------------------------------------
+
+    //    BILL----------------------------------------------------------
+
+    fun getOverdueBillCount(): Int = billDao.getOverdueBillCount()
     //----------------------------------------------------------
 }
