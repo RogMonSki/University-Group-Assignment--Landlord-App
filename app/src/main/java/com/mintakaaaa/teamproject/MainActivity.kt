@@ -1,7 +1,5 @@
 package com.mintakaaaa.teamproject
 
-import AddPropertyScreen
-import android.location.Geocoder
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -20,7 +18,6 @@ import androidx.navigation.NavBackStackEntry
 import com.mintakaaaa.teamproject.ui.theme.TeamProjectTheme
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
-import com.mintakaaaa.teamproject.data.model.Tenant
 import com.mintakaaaa.teamproject.navigation.BottomNavigationBar
 import com.mintakaaaa.teamproject.screens.*
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
@@ -51,11 +48,11 @@ fun MainScreen() {
     val context = LocalContext.current
     val db = AppDatabase.getInstance(context)
     val repository = Repository(
-        db.userDao(),
+        db.userDAO(),
         db.tenantDAO(),
-        db.tenantBillDao(),
+        db.tenantBillDAO(),
         db.propertyDAO(),
-        db.propertyBillDao(),
+        db.billDAO(),
         db.billCompanyDAO()
     )
     val viewModel: LandlordViewModel = viewModel(factory = LandlordViewModelFactory(repository))
@@ -69,31 +66,79 @@ fun MainScreen() {
             startDestination = "portfolio",
             modifier = Modifier.padding(paddingValues)
         ) {
-            // Main bottom nav screens
+            //Main bottom nav screens
             composable("portfolio") { PortfolioScreen(navController, viewModel) }
-            composable("bills") { BillsScreen() }
+            composable("bills") { BillsScreen(navController, viewModel) }
             composable("dashboard") { DashboardScreen() }
-            composable("settings") { SettingsScreen() }
+            composable("settings") { SettingsScreen(navController, viewModel) }
 
-            // Property screens
-            composable("addProperty") { AddPropertyScreen(navController) }
-
-            // Tenant screens
-            composable("tenantDetails/{tenantId}") { backStackEntry: NavBackStackEntry ->
-                val tenantId = backStackEntry.arguments?.getString("tenantId")?.toLongOrNull()
-
-                if (tenantId != null) {
-                    TenantDetailsScreen(navController, viewModel, tenantId)
+            //Property screens
+            composable("addProperty") { AddPropertyScreen(navController, viewModel) }
+            composable("propertyDetails/{propertyId}") { backStackEntry ->
+                val propertyId =
+                    backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
+                if (propertyId != null) {
+                    PropertyDetailsScreen(
+                        propertyId = propertyId,
+                        viewModel = viewModel,
+                        navController = navController
+                    )
                 }
             }
-            composable("addTenant") { AddTenantScreen(navController, viewModel) }
-            composable("editTenant/{tenantId}") { backStackEntry: NavBackStackEntry ->
-                val tenantId = backStackEntry.arguments?.getString("tenantId")?.toLongOrNull()
-
-                if (tenantId != null) {
-                    EditTenantScreen(navController, viewModel, tenantId)
+            composable("addProperty") { AddPropertyScreen(navController,viewModel) }
+            composable("editProperty/{propertyId}") { backStackEntry ->
+                val propertyId =
+                    backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
+                if (propertyId != null) {
+                    EditPropertyScreen(
+                        propertyId = propertyId,
+                        navController = navController,
+                        viewModel = viewModel
+                    )
                 }
             }
+
+            composable("emailReminder/{billId}/{propertyId}") { backStackEntry: NavBackStackEntry ->
+                val billId = backStackEntry.arguments?.getString("billId")?.toLongOrNull()
+                val propertyId = backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
+
+                if (billId != null && propertyId != null) {
+                    EmailReminderScreen(navController, viewModel, billId, propertyId)
+                } else {
+                    //todo: handle invalid params
+                }
+            }
+
+            composable("emailReminderPreview/{propertyId}") { backStackEntry: NavBackStackEntry ->
+                val propertyId = backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
+                if (propertyId != null) {
+                    EmailReminderPreviewScreen(navController, viewModel, propertyId)
+                } else {
+                    // todo; handle null
+                }
+            }
+            composable("addTenant/{propertyId}") { backStackEntry ->
+                val propertyId = backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
+                if (propertyId != null) {
+                    AddTenantScreen(
+                        navController = navController,
+                        viewModel = viewModel,
+                        propertyId = propertyId
+                    )
+                }
+            }
+            composable("addBill/{propertyId}") { backStackEntry ->
+                val propertyId =
+                    backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
+                if (propertyId != null) {
+                    AddBillScreen(
+                        propertyId = propertyId,
+                        navController = navController,
+                        viewModel = viewModel
+                    )
+                }
+            }
+
         }
     }
 }

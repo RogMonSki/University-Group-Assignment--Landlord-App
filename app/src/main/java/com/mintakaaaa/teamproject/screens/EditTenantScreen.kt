@@ -240,11 +240,11 @@ fun EditTenantScreen(navController: NavHostController, viewModel: LandlordViewMo
 
                         if (tenant != null && fullName.isNotBlank() && email.isNotBlank() && phone != 0.toLong() && propertyId != null) {
                             val updatedTenant = tenant.copy(
-                                fullName,
-                                email,
-                                phone,
-                                notes,
-                                propertyId
+                                fullName = fullName,
+                                email = email,
+                                phone = phone,
+                                notes = notes,
+                                propertyId = propertyId
                             )
                             viewModel.updateTenant(updatedTenant)
                             navController.popBackStack()

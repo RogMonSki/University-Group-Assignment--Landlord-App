@@ -36,12 +36,18 @@ interface BillCompanyDAO {
     @Query("SELECT * FROM billcompany WHERE companyName LIKE :billName")
     fun getBillCompaniesByName(billName: String): Flow<List<BillCompany>>
 
-    @Query("SELECT * FROM billcompany WHERE billCompanyId = :billId")
-    fun getBillCompanyById(billId: Long): Flow<BillCompany>
+    @Query("SELECT * FROM billcompany WHERE billCompanyId = :billId LIMIT 1")
+    fun getBillCompanyById(billId: Long): Flow<BillCompany?>
 
     @Query("SELECT * FROM billcompany " +
             "INNER JOIN bill ON bill.billCompanyId = billcompany.billCompanyId " +
             "INNER JOIN property ON property.propertyId = bill.propertyId " +
             "WHERE property.propertyId = :propertyId")
     fun getBillCompaniesOfProperty(propertyId: Long): Flow<List<BillCompany>>
+
+    @Query("SELECT *, SUM(IFNULL(bill.amountDue, 0.0)) AS [total_amount]" +
+            "FROM billcompany LEFT JOIN bill ON bill.billCompanyId = billcompany.billCompanyId " +
+            "GROUP BY bill.billCompanyId, billCompany.billCompanyId " +
+            "ORDER BY amountDue DESC")
+    fun sortBillCompaniesByAmountDue(): Flow<List<BillCompany>>
 }

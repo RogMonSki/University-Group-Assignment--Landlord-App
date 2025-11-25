@@ -45,12 +45,13 @@ import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 import kotlin.math.absoluteValue
 
 @Composable
-fun AddTenantScreen(navController: NavHostController, viewModel: LandlordViewModel) {
+fun AddTenantScreen(navController: NavHostController, viewModel: LandlordViewModel, propertyId: Long) {
     val fullName = rememberSaveable { mutableStateOf("") }
     val email = rememberSaveable { mutableStateOf("") }
     val phone = rememberSaveable { mutableLongStateOf(0) }
     val notes = rememberSaveable { mutableStateOf("") }
-    val selectedProperty = rememberSaveable { mutableStateOf<Property?>(null) }
+    val property by viewModel.getPropertyById(propertyId).collectAsState(initial = null)
+    val selectedProperty = rememberSaveable { mutableStateOf<Property?>(property) }
 
     // Fetch properties from the database
     val properties by viewModel.allProperties.collectAsState(initial = emptyList())
