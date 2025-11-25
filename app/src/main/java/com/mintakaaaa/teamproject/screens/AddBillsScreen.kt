@@ -1,5 +1,6 @@
 package com.mintakaaaa.teamproject.screens
 
+import android.R
 import android.icu.text.SimpleDateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -38,6 +39,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -69,6 +72,7 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
     val address = rememberSaveable { mutableStateOf<Long?>(null)}
     val property by viewModel.getPropertyById(propertyId).collectAsState(initial = null)
     val addressName = rememberSaveable { mutableStateOf("") }
+    val providerId = rememberSaveable { mutableLongStateOf(-1) }
     val rate = rememberSaveable { mutableStateOf("") }
     val billingDate = rememberSaveable { mutableStateOf("") }
     val notes = rememberSaveable { mutableStateOf("") }
@@ -115,12 +119,7 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
             }
             Row {
                 val expanded = rememberSaveable { mutableStateOf(false) }
-                val bills = listOf(
-                    "Rent",
-                    "Yorkshire Water",
-                    "British Gas",
-                    "BT Broadband"
-                )
+                val bills by viewModel.allBillCompanies.collectAsState(initial = emptyList())
 
                 Box(Modifier
                     .fillMaxWidth()
@@ -147,11 +146,12 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                         onDismissRequest = { expanded.value = false },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        bills.forEach { bill ->
+                        bills.forEach { billProvider ->
                             DropdownMenuItem(
-                                text = { Text(bill) },
+                                text = { Text(billProvider.companyName + ", " + billProvider.billType) },
                                 onClick = {
-                                    provider.value = bill
+                                    provider.value = billProvider.companyName + ", " + billProvider.billType
+                                    providerId.longValue = billProvider.billCompanyId
                                     expanded.value = false
                                 }
                             )
