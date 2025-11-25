@@ -7,13 +7,17 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.paddingFromBaseline
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -23,6 +27,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowDropUp
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -56,6 +62,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.ui.components.NavBar
 import com.mintakaaaa.teamproject.ui.components.TenantButton
 import com.mintakaaaa.teamproject.ui.components.TenantButtons
@@ -304,8 +311,63 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TenantButton("Cancel", TenantButtons.CANCEL)
-                TenantButton("Add", TenantButtons.ADD)
+                // Cancel Button
+                Button(
+                    onClick = { navController.popBackStack() },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF122B68)),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .padding(horizontal = 4.dp)
+                        .height(64.dp)
+                        .width(180.dp),
+                    contentPadding = PaddingValues(0.dp)
+                ) {
+                    Text(
+                        text = "Cancel",
+                        color = Color.White,
+                        fontSize = 15.sp
+                    )
+                }
+
+                // Add Button
+                Button(
+                    onClick = {
+                        val propertyId = address.value
+                        val billCompanyId =providerId.value
+                        val amountDue = rate.value.toDouble()
+
+                        val dueDate = datePickerState.selectedDateMillis
+                        val photoUri = null
+                        val notes = notes.value
+
+                        if (propertyId != null && billCompanyId != -1L && amountDue != null && dueDate != null) {
+                            val newBill = Bill(
+                                propertyId = propertyId,
+                                billCompanyId = billCompanyId,
+                                amountDue = amountDue,
+                                dueDate = dueDate,
+                                reminderDate = dueDate,
+                                amountPaid = 0.0,
+                                notes = notes
+                            )
+                            viewModel.insertBill(newBill)
+                            navController.popBackStack()
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF122B68)),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .padding(horizontal = 4.dp)
+                        .height(64.dp)
+                        .width(180.dp),
+                    contentPadding = PaddingValues(0.dp)
+                ) {
+                    Text(
+                        text = "Add",
+                        color = Color.White,
+                        fontSize = 15.sp
+                    )
+                }
             }
         }
 
