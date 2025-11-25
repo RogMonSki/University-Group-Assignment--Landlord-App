@@ -86,17 +86,22 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
     val rate = rememberSaveable { mutableStateOf("") }
     val billingDate = rememberSaveable { mutableStateOf("") }
     val notes = rememberSaveable { mutableStateOf("") }
+    val dateMillis = rememberSaveable { mutableStateOf<Long?>(null) }
     LaunchedEffect(bill) {
+
         bill?.let{
             providerId.value = it.billCompanyId
             address.value = it.propertyId
             rate.value = it.amountDue.toString()
-            billingDate.value = getDate(it.dueDate,"dd/MM/yyyy")
+
+            billingDate.value = it.dueDate.toString()
+            dateMillis.value = it.dueDate
             if(it.notes != null) {
                 notes.value = it.notes
             }
         }
     }
+
     val company by viewModel.getBillCompanyById(providerId.value).collectAsState(initial = null)
     val pId = address.value
 
@@ -270,41 +275,49 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
                     fontSize = 15.sp
                 )
             }
-
-            val datePickerState = rememberDatePickerState(initialSelectedDateMillis = System.currentTimeMillis())
-            val expanded = rememberSaveable { mutableStateOf(false) }
-            Row {
-
-                billingDate.value = getDate(datePickerState.selectedDateMillis, "dd/MM/yyyy")
-                OutlinedTextField(
-
-                    placeholder = @Composable { Text("", color = Color.LightGray) },
-                    //state = getDate(datePickerState.selectedDateMillis, "dd/MM/yyyy hh:mm:ss.SSS"),
-                    supportingText = {Text("Future months will be due on the same date (or last day of the month depending on month length)")},
-                    value = billingDate.value,
-                    onValueChange = { billingDate.value = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable{expanded.value = !expanded.value},
-                    readOnly = true,
-                    trailingIcon = {
-                        Icon(imageVector = Icons.Filled.CalendarMonth,contentDescription = null)
-                    },
-                    enabled = false
-                )
-            }
-            if(expanded.value) {
+            if(dateMillis.value != null) {
+                val datePickerState =
+                    rememberDatePickerState(initialSelectedDateMillis = dateMillis.value)
+                val expanded = rememberSaveable { mutableStateOf(false) }
                 Row {
-                    Box(
+
+                    billingDate.value = getDate(datePickerState.selectedDateMillis, "dd/MM/yyyy")
+                    dateMillis.value = datePickerState.selectedDateMillis
+                    OutlinedTextField(
+
+                        placeholder = @Composable { Text("", color = Color.LightGray) },
+                        //state = getDate(datePickerState.selectedDateMillis, "dd/MM/yyyy hh:mm:ss.SSS"),
+                        supportingText = { Text("Future months will be due on the same date (or last day of the month depending on month length)") },
+                        value = billingDate.value,
+                        onValueChange = {
+                            billingDate.value = it
+                             },
                         modifier = Modifier
-                            .padding(horizontal = 24.dp)
                             .fillMaxWidth()
+                            .clickable { expanded.value = !expanded.value },
+                        readOnly = true,
+                        trailingIcon = {
+                            Icon(
+                                imageVector = Icons.Filled.CalendarMonth,
+                                contentDescription = null
+                            )
+                        },
+                        enabled = false
                     )
-                    {
-                        DatePicker(
-                            state = datePickerState,
-                            showModeToggle = true
+                }
+                if (expanded.value) {
+                    Row {
+                        Box(
+                            modifier = Modifier
+                                .padding(horizontal = 24.dp)
+                                .fillMaxWidth()
                         )
+                        {
+                            DatePicker(
+                                state = datePickerState,
+                                showModeToggle = true
+                            )
+                        }
                     }
                 }
             }
@@ -355,22 +368,25 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
                         val billCompanyId =providerId.value
                         val amountDue = rate.value.toDouble()
 
-                        val dueDate = datePickerState.selectedDateMillis
+                        val dueDate = dateMillis.value
                         val photoUri = null
                         val notes = notes.value
 
                         if (propertyId != null && billCompanyId != -1L && amountDue != null && dueDate != null) {
-                            val newBill = Bill(
-                                propertyId = propertyId,
-                                billCompanyId = billCompanyId,
-                                amountDue = amountDue,
-                                dueDate = dueDate,
-                                reminderDate = dueDate,
-                                amountPaid = 0.0,
-                                notes = notes
-                            )
-                            viewModel.updateBill(newBill)
-                            navController.popBackStack()
+                            bill?.let {
+                                val newBill = it.copy(
+                                    propertyId = propertyId,
+                                    billCompanyId = billCompanyId,
+                                    amountDue = amountDue,
+                                    dueDate = dueDate,
+                                    reminderDate = dueDate,
+                                    amountPaid = 0.0,
+                                    notes = notes
+                                )
+                                viewModel.updateBill(newBill)
+                                navController.popBackStack()
+                            }
+
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF122B68)),
