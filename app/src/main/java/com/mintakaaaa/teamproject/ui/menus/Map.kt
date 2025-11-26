@@ -51,8 +51,7 @@ import kotlinx.coroutines.coroutineScope
 
 
 /*
-        TODO! : -Turn this into a mini box that can be added to any screen
-                -Loads of other stuff
+        TODO! : -Loads of other stuff
                 -Add location map markers w/ property info on
      */
 @Composable

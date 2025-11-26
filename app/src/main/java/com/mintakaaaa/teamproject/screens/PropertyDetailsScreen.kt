@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusModifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -60,6 +61,7 @@ fun PropertyDetailsScreen(
     val property = properties.firstOrNull { it.propertyId == propertyId }
     val propertyAddress = geoManager.getLatLngFromAddress(property?.address ?: "")
 
+    val uriHandler = LocalUriHandler.current
 
     Column(
         modifier = Modifier
@@ -99,7 +101,9 @@ fun PropertyDetailsScreen(
                         }
                         Spacer(Modifier.weight(1f))
                         OutlinedIconButton(
-                            onClick = { /*TODO*/ },
+                            onClick = {
+                                uriHandler.openUri("http://maps.google.com/?q=${propertyAddress?.latitude}, ${propertyAddress?.longitude}")
+                            },
                             shape = RoundedCornerShape(5.dp),
                             border = BorderStroke(1.dp, Color.LightGray)
                         ) {
@@ -128,7 +132,7 @@ fun PropertyDetailsScreen(
                     )
                     /*TODO: for utility suppliers we will retrieve based on the bills of the property*/
                     Text(text = "DUMMY: Octopus, Yorkshire Water, Wifinity")
-                    println("YOGURT!!!: " + propertyAddress)
+                    println("YOGURT!!!: " + propertyAddress) // DEBUG print
                     Map(
                         location = userLocation,
                         propertyAddress,
