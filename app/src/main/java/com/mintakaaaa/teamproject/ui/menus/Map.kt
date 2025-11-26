@@ -69,7 +69,13 @@ fun Map(
         currentLocation?.latitude ?: 0.0,
         currentLocation?.longitude ?: 0.0
     )
-    var isMyLocationEnabled by remember { mutableStateOf(true) }
+    var isMyLocationEnabled by remember {
+        if (location != null) {
+            mutableStateOf(true)
+        } else {
+            mutableStateOf(false)
+        }
+    }
 
     // Const settings
     val mapType = MapType.NORMAL
@@ -210,45 +216,4 @@ fun Map(
         }
 
     }
-}
-
-/*
-    Credits: BoltUIX @https://www.youtube.com/watch?v=sZNzKsG11z0
-
-    Two functions to create a custom map marker using a bitmap image
-    stored inside the src/main/res/drawable/ folder
- */
-@Composable
-fun MapMarker(
-    context: Context,
-    position: LatLng,
-    title: String,
-    @DrawableRes iconResourceId: Int
-) {
-    val icon = bitmapDescriptorFromVector(
-        context, iconResourceId
-    )
-    Marker (
-        state = MarkerState(position = position),
-        title = title,
-        icon = icon,
-    )
-}
-
-fun bitmapDescriptorFromVector(
-    context: Context,
-    vectorResId: Int
-): BitmapDescriptor {
-
-    val drawable = ContextCompat.getDrawable(context, vectorResId)
-    drawable!!.setBounds(0,0,drawable.intrinsicWidth/100, drawable.intrinsicHeight/100)
-    val bm = Bitmap.createBitmap(
-        drawable.intrinsicWidth/100,
-        drawable.intrinsicHeight/100,
-        Bitmap.Config.ARGB_8888
-    )
-
-    val canvas = android.graphics.Canvas(bm)
-    drawable.draw(canvas)
-    return BitmapDescriptorFactory.fromBitmap(bm)
 }
