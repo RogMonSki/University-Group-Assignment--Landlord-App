@@ -60,7 +60,7 @@ fun BillCard (
     val billId = rememberSaveable { mutableStateOf(0L) }
     LaunchedEffect(bill) {
         bill?.let{
-            amountDue.value = it.amountDue
+            amountDue.value = it.amountDue - it.amountPaid
             dueDate.value = it.dueDate
             billCompanyID.value = it.billCompanyId
             billId.value = it.billId
@@ -85,7 +85,7 @@ fun BillCard (
         ) {
             Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = if (overdue > 0) Icons.Rounded.Warning else Icons.Rounded.CheckCircle,
+                    imageVector = if (overdue > 0 && amountDue.value > 0) Icons.Rounded.Warning else Icons.Rounded.CheckCircle,
                     contentDescription = if (overdue > 0) "Warning" else "Check",
                     tint = if (overdue > 0) Color(0xFFE42222) else Color(0xFF6BD561),
 

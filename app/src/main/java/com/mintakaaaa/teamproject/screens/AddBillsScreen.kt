@@ -71,6 +71,8 @@ import java.util.Calendar
 import kotlin.math.sin
 
 
+
+
 @OptIn(ExperimentalMaterial3Api::class)
 
 @Composable
@@ -83,6 +85,7 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
     val rate = rememberSaveable { mutableStateOf("") }
     val billingDate = rememberSaveable { mutableStateOf("") }
     val notes = rememberSaveable { mutableStateOf("") }
+    var unavailable = mutableListOf<Long>()
     LaunchedEffect(property) {
         property?.let {
             if (address.value == null) {
@@ -127,7 +130,14 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
             Row {
                 val expanded = rememberSaveable { mutableStateOf(false) }
                 val bills by viewModel.allBillCompanies.collectAsState(initial = emptyList())
-
+                val propertyId = address.value
+                if (propertyId != null){
+                    val billCompanyiesUsed by viewModel.getBillCompaniesOfProperty(propertyId).collectAsState(initial = emptyList())
+                    unavailable = mutableListOf<Long>()
+                    billCompanyiesUsed.forEach{ company ->
+                        unavailable.add(company.billCompanyId)
+                    }
+                }
                 Box(Modifier
                     .fillMaxWidth()
                 ) {
@@ -154,6 +164,7 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         bills.forEach { billProvider ->
+                            
                             DropdownMenuItem(
                                 text = { Text(billProvider.companyName + ", " + billProvider.billType) },
                                 onClick = {
@@ -266,7 +277,7 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                     onValueChange = { billingDate.value = it },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable{expanded.value = !expanded.value},
+                        .clickable { expanded.value = !expanded.value },
                     readOnly = true,
                     trailingIcon = {
                         Icon(imageVector = Icons.Filled.CalendarMonth,contentDescription = null)
@@ -334,13 +345,22 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                     onClick = {
                         val propertyId = address.value
                         val billCompanyId =providerId.value
-                        val amountDue = rate.value.toDouble()
+                        var amountDue : Double?
+                        try {
+                            amountDue = rate.value.toDouble()
+                        }
+                        catch(e : Exception){
+                            amountDue = null
+                        }
+
 
                         val dueDate = datePickerState.selectedDateMillis
                         val photoUri = null
                         val notes = notes.value
 
-                        if (propertyId != null && billCompanyId != -1L && amountDue != null && dueDate != null) {
+
+
+                        if (propertyId != null && billCompanyId != -1L && amountDue != null && dueDate != null && !unavailable.contains(billCompanyId)) {
                             val newBill = Bill(
                                 propertyId = propertyId,
                                 billCompanyId = billCompanyId,
@@ -374,6 +394,8 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
     }
 
 }
+
+
 
 
 fun getDate(milliSeconds : Long?, dateFormat : String) : String{

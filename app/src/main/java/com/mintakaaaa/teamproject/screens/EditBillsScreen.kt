@@ -2,6 +2,8 @@ package com.mintakaaaa.teamproject.screens
 
 import android.R
 import android.icu.text.SimpleDateFormat
+import android.util.Log
+import androidx.collection.longListOf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -87,12 +89,16 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
     val billingDate = rememberSaveable { mutableStateOf("") }
     val notes = rememberSaveable { mutableStateOf("") }
     val dateMillis = rememberSaveable { mutableStateOf<Long?>(null) }
+    val currentCompany = rememberSaveable { mutableStateOf<Long>(0L) }
+    val currentAddress = rememberSaveable { mutableStateOf<Long>(0L) }
+    var unavailable = mutableListOf<Long>()
     LaunchedEffect(bill) {
 
         bill?.let{
             providerId.value = it.billCompanyId
             address.value = it.propertyId
             rate.value = it.amountDue.toString()
+            currentCompany.value = it.billCompanyId
 
             billingDate.value = it.dueDate.toString()
             dateMillis.value = it.dueDate
@@ -151,7 +157,16 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
             Row {
                 val expanded = rememberSaveable { mutableStateOf(false) }
                 val bills by viewModel.allBillCompanies.collectAsState(initial = emptyList())
-
+                val propertyId = address.value
+                if (propertyId != null){
+                    val billCompanyiesUsed by viewModel.getBillCompaniesOfProperty(propertyId).collectAsState(initial = emptyList())
+                    unavailable = mutableListOf<Long>()
+                    billCompanyiesUsed.forEach{ company ->
+                        if(company.billCompanyId != currentCompany.value || propertyId != currentAddress.value) {
+                            unavailable.add(company.billCompanyId)
+                        }
+                    }
+                }
                 Box(Modifier
                     .fillMaxWidth()
                 ) {
@@ -366,13 +381,25 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
                     onClick = {
                         val propertyId = address.value
                         val billCompanyId =providerId.value
-                        val amountDue = rate.value.toDouble()
+
+                        var amountDue : Double?
+                        try{
+                            amountDue = rate.value.toDouble()
+                        }
+                        catch(e: Exception){
+                            amountDue = null
+                        }
+
 
                         val dueDate = dateMillis.value
                         val photoUri = null
                         val notes = notes.value
-
-                        if (propertyId != null && billCompanyId != -1L && amountDue != null && dueDate != null) {
+                        var unString = ""
+                        unavailable.forEach { long ->
+                            unString += long.toString()
+                        }
+                        Log.d("Unavailable List",unString)
+                        if (propertyId != null && billCompanyId != -1L && amountDue != null && dueDate != null && !unavailable.contains(billCompanyId)) {
                             bill?.let {
                                 val newBill = it.copy(
                                     propertyId = propertyId,
