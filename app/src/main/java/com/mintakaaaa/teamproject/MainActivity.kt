@@ -117,6 +117,19 @@ fun MainScreen() {
                     // todo; handle null
                 }
             }
+
+            // Tenant screens
+            composable("tenantDetails/{tenantId}") { backStackEntry ->
+                val tenantId = backStackEntry.arguments?.getString("tenantId")?.toLongOrNull()
+                if (tenantId != null) {
+                    TenantDetailsScreen(
+                        navController = navController,
+                        viewModel = viewModel,
+                        tenantId = tenantId
+                    )
+                }
+            }
+
             composable("addTenant/{propertyId}") { backStackEntry ->
                 val propertyId = backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
                 if (propertyId != null) {
@@ -127,6 +140,18 @@ fun MainScreen() {
                     )
                 }
             }
+
+            composable("editTenant/{tenantId}") { backStackEntry ->
+                val tenantId = backStackEntry.arguments?.getString("tenantId")?.toLongOrNull()
+                if (tenantId != null) {
+                    EditTenantScreen(
+                        navController = navController,
+                        viewModel = viewModel,
+                        tenantId = tenantId
+                    )
+                }
+            }
+
             composable("addBill/{propertyId}") { backStackEntry ->
                 val propertyId =
                     backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()

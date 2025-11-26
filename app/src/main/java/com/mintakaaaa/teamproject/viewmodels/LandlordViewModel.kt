@@ -118,6 +118,9 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     fun getTenantsOfProperty(propertyId: Long): Flow<List<Tenant>> =
         repository.getTenantsOfProperty(propertyId)
 
+    fun getTenantById(tenantId: Long): Flow<Tenant> =
+        repository.getTenantById(tenantId)
+
     fun insertTenant(tenant: Tenant) {
         viewModelScope.launch { repository.insertTenant(tenant) }
     }
@@ -128,10 +131,6 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
 
     fun deleteTenant(tenant: Tenant) {
         viewModelScope.launch { repository.deleteTenant(tenant) }
-    }
-
-    fun getTenantById(id: Long): Flow<Tenant> {
-        return repository.getTenantById(id)
     }
 
     fun getTenantsWhichHavePayed(hasPayed: Boolean) = repository.getTenantsWhichHavePayed(hasPayed)
