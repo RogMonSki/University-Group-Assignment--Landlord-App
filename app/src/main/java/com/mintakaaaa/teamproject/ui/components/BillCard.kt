@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
@@ -81,24 +82,45 @@ fun BillCard (
             elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { navController.navigate("editBill/${billId.value}") }
+                .clickable {  }
         ) {
             Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = if (overdue > 0 && amountDue.value > 0) Icons.Rounded.Warning else Icons.Rounded.CheckCircle,
-                    contentDescription = if (overdue > 0) "Warning" else "Check",
-                    tint = if (overdue > 0) Color(0xFFE42222) else Color(0xFF6BD561),
+                if(amountDue.value > 0) {
+                    Icon(
+                        imageVector = if (overdue > 0) Icons.Rounded.Warning else Icons.Rounded.Warning,
+                        contentDescription = if (overdue > 0) "Warning" else "Due",
+                        tint = if (overdue > 0) Color(0xFFE42222) else Color(0xFFDEB50D),
 
-                    modifier = Modifier
-                        .size(30.dp)
-                        .align(Alignment.CenterVertically)
-                        .padding(end = 4.dp)
-                )
-                Text(
-                    text = if (overdue > 0)  "${overdue} days overdue" else "Paid",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                        modifier = Modifier
+                            .size(30.dp)
+                            .align(Alignment.CenterVertically)
+                            .padding(end = 4.dp)
+                    )
+                }else{
+                    Icon(
+                        imageVector =Icons.Rounded.CheckCircle,
+                        contentDescription = "Check",
+                        tint = Color(0xFF6BD561),
+
+                        modifier = Modifier
+                            .size(30.dp)
+                            .align(Alignment.CenterVertically)
+                            .padding(end = 4.dp)
+                    )
+                }
+                if(amountDue.value > 0) {
+                    Text(
+                        text = if (overdue > 0) "${overdue} days overdue" else "Due",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }else{
+                    Text(
+                        text = "Paid",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
                 Spacer(Modifier.weight(1f))
                 Text(
                     text = billCom.value,
@@ -130,28 +152,7 @@ fun BillCard (
                     Text("Payment due")
                     Text(getDate(dueDate.value, "dd/MM/yyyy"))
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (overdue > 0) {
-                        Button(
-                            onClick = { /*TODO*/ }, shape = RoundedCornerShape(5.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF193371),
-                                contentColor = Color.White
-                            ),
-                            elevation = ButtonDefaults.buttonElevation(
-                                defaultElevation = 6.dp,
-                                pressedElevation = 10.dp
-                            ),
-                            modifier = Modifier.padding(top = 4.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.Send,
-                                contentDescription = "A",
-                                tint = Color.White
-                            )
-                            Text(text = "SEND REMINDER", modifier = Modifier.padding(start = 4.dp))
-                        }
-                    }
+                Row(verticalAlignment = Alignment.CenterVertically){
                     Spacer(Modifier.weight(1f))
                     Text(text = "Paid")
                     Spacer(modifier = Modifier.width(10.dp))
@@ -165,6 +166,58 @@ fun BillCard (
                         )
                     )
                 }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (overdue > 0) {
+                        Button(
+                            onClick = { /*TODO*/ }, shape = RoundedCornerShape(5.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF193371),
+                                contentColor = Color.White
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(
+                                defaultElevation = 6.dp,
+                                pressedElevation = 10.dp
+                            ),
+                            modifier = Modifier
+                                .padding(top = 4.dp, end = 2.dp)
+                                .fillMaxWidth(0.5f)
+
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.Send,
+                                contentDescription = "A",
+                                tint = Color.White
+                            )
+                            Text(text = "SEND REMINDER", modifier = Modifier.padding(start = 4.dp))
+
+                        }
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Button(
+                        onClick = { navController.navigate("editBill/${billId.value}") }, shape = RoundedCornerShape(5.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF193371),
+                            contentColor = Color.White
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(
+                            defaultElevation = 6.dp,
+                            pressedElevation = 10.dp
+                        ),
+                        modifier = Modifier
+                            .padding(top = 4.dp, start = 2.dp)
+
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Edit,
+                            contentDescription = "A",
+                            tint = Color.White
+                        )
+                        Text(text = "Edit Bill", modifier = Modifier.padding(start = 4.dp))
+                    }
+
+
+                }
+
             }
         }
     }
