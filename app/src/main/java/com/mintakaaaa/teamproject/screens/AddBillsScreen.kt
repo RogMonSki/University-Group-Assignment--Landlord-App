@@ -284,7 +284,7 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                     {
                         DatePicker(
                             state = datePickerState,
-                            showModeToggle = true
+                            showModeToggle = false
                         )
                     }
                 }

@@ -315,7 +315,7 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
                         {
                             DatePicker(
                                 state = datePickerState,
-                                showModeToggle = true
+                                showModeToggle = false
                             )
                         }
                     }
