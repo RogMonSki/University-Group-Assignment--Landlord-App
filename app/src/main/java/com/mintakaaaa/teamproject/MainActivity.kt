@@ -103,8 +103,6 @@ fun MainScreen(location: Location?, geoManager: GeolocationManager) {
                 }
             }
 
-            composable("mapTest") { Map(location) }
-
             composable("emailReminder/{billId}/{propertyId}") { backStackEntry: NavBackStackEntry ->
                 val billId = backStackEntry.arguments?.getString("billId")?.toLongOrNull()
                 val propertyId = backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
