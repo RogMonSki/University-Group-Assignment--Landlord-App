@@ -35,7 +35,6 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.mintakaaaa.teamproject.ui.components.BillCard
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
-import com.mintakaaaa.teamproject.ui.components.NavBar
 import com.mintakaaaa.teamproject.ui.components.TenantSmall
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 

@@ -190,7 +190,7 @@ fun BillCard (
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
 //                    Spacer(Modifier.weight(1f))
-                    if (overdue > 0) {
+                    if (overdue > 0 && amountDue.value > 0) {
                         Button(
                             onClick = { /*TODO*/ }, shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(

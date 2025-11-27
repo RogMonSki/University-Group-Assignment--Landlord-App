@@ -5,49 +5,77 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowDropUp
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mintakaaaa.teamproject.ui.components.NavBar
-import com.mintakaaaa.teamproject.ui.components.TenantButton
-import com.mintakaaaa.teamproject.ui.components.TenantButtons
+import androidx.navigation.NavHostController
+import com.mintakaaaa.teamproject.data.model.Tenant
+import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
-
-@Preview
 @Composable
-fun AddTenant() {
-    val name = rememberSaveable { mutableStateOf("") }
-    val address = rememberSaveable { mutableStateOf("") }
+fun EditTenantScreen(navController: NavHostController, viewModel: LandlordViewModel, tenantId: Long) {
+    val tenant by viewModel.getTenantById(tenantId).collectAsState(initial = null)
+
+    val fullName = rememberSaveable { mutableStateOf("") }
     val email = rememberSaveable { mutableStateOf("") }
-    val phone = rememberSaveable { mutableStateOf("") }
+    val phone = rememberSaveable { mutableLongStateOf(0L) }
     val notes = rememberSaveable { mutableStateOf("") }
+    val selectedPropertyId = rememberSaveable { mutableStateOf<Long?>(null) }
+
+    // Fetch properties from the database
+    val properties by viewModel.allProperties.collectAsState(initial = emptyList())
+
+    // Populate form fields when tenant loads from database
+    LaunchedEffect(tenant) {
+        tenant?.let { t ->
+            if (fullName.value.isEmpty()) {
+                fullName.value = t.fullName
+                email.value = t.email
+                phone.longValue = t.phone
+                notes.value = t.notes ?: ""
+                selectedPropertyId.value = t.propertyId
+            }
+        }
+    }
+
+    val selectedProperty = properties.find { it.propertyId == selectedPropertyId.value }
 
     Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
         Row(Modifier.fillMaxWidth().background(Color(0xFF122B68))) {
             Text(
-                text = "Add Tenant",
+                text = "Edit Tenant",
                 color = Color.White,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
@@ -74,8 +102,8 @@ fun AddTenant() {
             Row {
                 OutlinedTextField(
                     placeholder = @Composable { Text("Jimbob", color = Color.LightGray) },
-                    value = name.value,
-                    onValueChange = { name.value = it },
+                    value = fullName.value,
+                    onValueChange = { fullName.value = it },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -91,26 +119,30 @@ fun AddTenant() {
             }
             Row {
                 val expanded = rememberSaveable { mutableStateOf(false) }
-                val addresses = listOf(
-                    "123 Main St, Springfield",
-                    "456 Oak Ave, Smalltown",
-                    "789 Pine Rd, Lakeview",
-                    "101 Maple Blvd, Rivertown"
-                )
 
-                Box(Modifier.fillMaxWidth()) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable { expanded.value = !expanded.value }
+                ) {
                     OutlinedTextField(
-                        value = address.value,
-                        onValueChange = { address.value = it },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { expanded.value = true },
+                        value = selectedProperty?.address ?: "",
+                        onValueChange = { },
+                        modifier = Modifier.fillMaxWidth(),
                         placeholder = @Composable { Text("Select address", color = Color.DarkGray) },
                         readOnly = true,
+                        enabled = false,
+                        colors = TextFieldDefaults.colors(
+                            disabledTextColor = Color.Black,
+                            disabledContainerColor = Color.Transparent,
+                            disabledIndicatorColor = Color(0xFF79747E),
+                            disabledPlaceholderColor = Color.DarkGray
+                        ),
                         trailingIcon = {
                             Icon(
                                 imageVector = if (expanded.value) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
-                                contentDescription = null
+                                contentDescription = null,
+                                tint = Color(0xFF49454F)
                             )
                         }
                     )
@@ -120,11 +152,11 @@ fun AddTenant() {
                         onDismissRequest = { expanded.value = false },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        addresses.forEach { addr ->
+                        properties.forEach { property ->
                             DropdownMenuItem(
-                                text = { Text(addr) },
+                                text = { Text(property.address) },
                                 onClick = {
-                                    address.value = addr
+                                    selectedPropertyId.value = property.propertyId
                                     expanded.value = false
                                 }
                             )
@@ -162,8 +194,8 @@ fun AddTenant() {
             }
             Row {
                 OutlinedTextField(
-                    value = phone.value,
-                    onValueChange = { phone.value = it },
+                    value = if (phone.longValue != 0L) phone.longValue.toString() else "",
+                    onValueChange = { phone.longValue = it.toLongOrNull() ?: 0L },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -192,12 +224,60 @@ fun AddTenant() {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TenantButton("Cancel", TenantButtons.CANCEL)
-                TenantButton("Add", TenantButtons.ADD)
+                // Cancel Button
+                Button(
+                    onClick = { navController.popBackStack() },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF122B68)),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .padding(horizontal = 4.dp)
+                        .height(64.dp)
+                        .width(180.dp),
+                    contentPadding = PaddingValues(0.dp)
+                ) {
+                    Text(
+                        text = "Cancel",
+                        color = Color.White,
+                        fontSize = 15.sp
+                    )
+                }
+
+                // Edit Button
+                Button(
+                    onClick = {
+                        val fullName = fullName.value
+                        val email = email.value
+                        val phone = phone.longValue
+                        val notes = notes.value.ifBlank { null }
+                        val propertyId = selectedPropertyId.value
+
+                        if (tenant != null && fullName.isNotBlank() && email.isNotBlank() && phone != 0.toLong() && propertyId != null) {
+                            val updatedTenant = tenant?.copy(
+                                fullName = fullName,
+                                email = email,
+                                phone = phone,
+                                notes = notes,
+                                propertyId = propertyId
+                            )
+                            viewModel.updateTenant(updatedTenant!!)
+                            navController.popBackStack()
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF122B68)),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .padding(horizontal = 4.dp)
+                        .height(64.dp)
+                        .width(180.dp),
+                    contentPadding = PaddingValues(0.dp)
+                ) {
+                    Text(
+                        text = "Edit",
+                        color = Color.White,
+                        fontSize = 15.sp
+                    )
+                }
             }
         }
-
-        NavBar()
     }
 }
-

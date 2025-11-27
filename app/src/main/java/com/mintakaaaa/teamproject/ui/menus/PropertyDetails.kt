@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mintakaaaa.teamproject.ui.components.BillCard
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
-import com.mintakaaaa.teamproject.ui.components.NavBar
 import com.mintakaaaa.teamproject.ui.components.TenantSmall
 
 @Composable
@@ -169,7 +168,5 @@ fun PropertyDetails(
 //                BillCard(0)
             }
         }
-
-        NavBar()
     }
 }

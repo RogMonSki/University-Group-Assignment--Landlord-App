@@ -32,7 +32,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
-import com.mintakaaaa.teamproject.ui.components.NavBar
 import com.mintakaaaa.teamproject.ui.components.PropertyCard
 
 @Composable
@@ -141,6 +140,5 @@ fun PropertyPortfolio() {
                 Icon(Icons.Default.Add, contentDescription = "Add")
             }
         }
-        NavBar()
     }
 }

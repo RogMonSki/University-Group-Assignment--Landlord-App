@@ -76,9 +76,7 @@ import coil.compose.AsyncImage
 import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.data.model.BillCompany
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
-import com.mintakaaaa.teamproject.ui.components.NavBar
-import com.mintakaaaa.teamproject.ui.components.TenantButton
-import com.mintakaaaa.teamproject.ui.components.TenantButtons
+
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 import okhttp3.internal.format
 import java.util.Calendar
