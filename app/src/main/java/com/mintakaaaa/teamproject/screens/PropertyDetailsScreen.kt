@@ -227,8 +227,11 @@ fun PropertyDetailsScreen(
                 modifier = Modifier.padding(10.dp)
             ) {
                 // for every bill in property, generate...
-                BillCard(3)
-                BillCard(0)
+                val bills by viewModel.getPropertyBills(propertyId).collectAsState(initial = emptyList())
+                bills.forEach { bill ->
+                    BillCard(bill.billId, viewModel,navController)
+                }
+
             }
         }
 

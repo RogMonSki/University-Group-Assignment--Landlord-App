@@ -138,9 +138,11 @@ private suspend fun seedBillsForProperty(propertyId: Long, billCompanyDao: BillC
     val electricId = billCompanyDao.insertBill(BillCompany("Electric", "Octopus"))
     val gasId = billCompanyDao.insertBill(BillCompany("Gas", "British Gas"))
     val eonId = billCompanyDao.insertBill(BillCompany("Electric", "E.ON"))
+    val internetId = billCompanyDao.insertBill(BillCompany("Internet", "BT"))
 
     createBillDueThisMonth(waterId, 30.0)
     createBillDueThisMonth(electricId, 50.0)
+    createBillDueThisMonth(internetId, 0.0)
     createOverdueBill(gasId, 70.0)
     createOverdueBill(eonId, 100.0) // paid
 

@@ -178,12 +178,12 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
             Icon(Icons.Default.Add, contentDescription = "Add")
         }
 
-        FloatingActionButton(
-            onClick = { navController.navigate("tenantDetails/${3L}") },
-            containerColor = Color(0xFF193371),
-            contentColor = Color.White,,
-            modifier = Modifier
-                .align(Alignment)
-        )
+//        FloatingActionButton(
+//            onClick = { navController.navigate("tenantDetails/${3L}") },
+//            containerColor = Color(0xFF193371),
+//            contentColor = Color.White,,
+//            modifier = Modifier
+//                .align(Alignment)
+//        )
     }
 }

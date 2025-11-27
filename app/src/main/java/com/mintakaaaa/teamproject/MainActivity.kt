@@ -156,8 +156,19 @@ fun MainScreen() {
                 val propertyId =
                     backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
                 if (propertyId != null) {
-                    AddBillScreen(
+                    AddBill(
                         propertyId = propertyId,
+                        navController = navController,
+                        viewModel = viewModel
+                    )
+                }
+            }
+            composable("editBill/{billId}") { backStackEntry ->
+                val billId =
+                    backStackEntry.arguments?.getString("billId")?.toLongOrNull()
+                if (billId != null) {
+                    EditBill(
+                        billId = billId,
                         navController = navController,
                         viewModel = viewModel
                     )

@@ -164,8 +164,8 @@ fun PropertyDetails(
 
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(10.dp)) {
                 // for every bill in property, generate...
-                BillCard(3)
-                BillCard(0)
+//                BillCard(3)
+//                BillCard(0)
             }
         }
     }
