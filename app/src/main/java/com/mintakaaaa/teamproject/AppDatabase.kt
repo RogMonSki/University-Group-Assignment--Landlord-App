@@ -97,7 +97,24 @@ abstract class AppDatabase : RoomDatabase() {
                                         dueDate = 100000,
                                         billCompanyId = billCompanyId // rest are optionals...
                                     )
+
                                     billDAO.insertBill(bill)
+                                    // ADD MORE BILL COMPANIES
+                                    val billCompany2 = BillCompany(
+                                        billType = "Electric",
+                                        companyName = "Eon"
+                                    )
+                                    billCompanyDao.insertBill(billCompany2)
+                                    val billCompany3 = BillCompany(
+                                        billType = "Internet",
+                                        companyName = "BT"
+                                    )
+                                    billCompanyDao.insertBill(billCompany3)
+                                    val billCompany4 = BillCompany(
+                                        billType = "Gas",
+                                        companyName = "British Gas"
+                                    )
+                                    billCompanyDao.insertBill(billCompany4)
                                 }
                             }
                         }
