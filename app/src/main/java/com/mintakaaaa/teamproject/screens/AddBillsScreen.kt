@@ -1,7 +1,11 @@
 package com.mintakaaaa.teamproject.screens
 
-import android.R
+import android.content.Intent
 import android.icu.text.SimpleDateFormat
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,16 +18,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowDropUp
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -33,44 +34,32 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ModifierLocalBeyondBoundsLayout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.intl.Locale
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import coil.compose.AsyncImage
 import com.mintakaaaa.teamproject.data.model.Bill
-import com.mintakaaaa.teamproject.ui.components.NavBar
-import com.mintakaaaa.teamproject.ui.components.TenantButton
-import com.mintakaaaa.teamproject.ui.components.TenantButtons
+import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 import java.util.Calendar
-import kotlin.math.sin
-
-
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -82,9 +71,11 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
     val property by viewModel.getPropertyById(propertyId).collectAsState(initial = null)
     val addressName = rememberSaveable { mutableStateOf("") }
     val providerId = rememberSaveable { mutableLongStateOf(-1) }
-    val rate = rememberSaveable { mutableStateOf("") }
+    val rate = rememberSaveable { mutableStateOf(0.0) }
     val billingDate = rememberSaveable { mutableStateOf("") }
+    var billImageUri by rememberSaveable { mutableStateOf<String?>(null) }
     val notes = rememberSaveable { mutableStateOf("") }
+    val context = LocalContext.current
     var unavailable = mutableListOf<Long>()
     LaunchedEffect(property) {
         property?.let {
@@ -94,21 +85,39 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
             }
         }
     }
+    val imagePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        uri?.let {
+            // Take persistent permission
+            try {
+                context.contentResolver.takePersistableUriPermission(
+                    it,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+            billImageUri = it.toString()
+        }
+    }
 
 
     Column(Modifier
         .fillMaxSize()
+
     ){
         Row(Modifier
             .fillMaxWidth()
             ) {
-            Text(
-                text = "Add Bill",
-//                color = Color.White,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 30.dp, bottom = 10.dp, start = 10.dp)
-            )
+//            Text(
+//                text = "Add Bill",
+////                color = Color.White,
+//                fontSize = 20.sp,
+//                fontWeight = FontWeight.Bold,
+//                modifier = Modifier.padding(top = 30.dp, bottom = 10.dp, start = 10.dp)
+//            )
+            MenuHeader("Add Bill")
         }
 
         Spacer(Modifier.padding(vertical = 10.dp))
@@ -244,9 +253,9 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
 
                 OutlinedTextField(
                     placeholder = @Composable { Text("100.00", color = Color.LightGray) },
-                    value = rate.value,
+                    value =String.format("%.2f",rate.value),
                     prefix = {Text("£")},
-                    onValueChange = { rate.value = it },
+                    onValueChange = { try { rate.value = it.toDouble() }catch(e : Exception){ rate.value = 0.0 }  },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
@@ -314,9 +323,53 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                 )
             }
             Spacer(Modifier.padding(vertical = 10.dp))
+            Row {
+                Text("Property Image (optional)")
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+            Row {
+
+                Button(
+                    onClick = {
+                        imagePickerLauncher.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        )
+                    },
+                    shape = RoundedCornerShape(5.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF193371),
+                        contentColor = Color.White
+                    ),
+                    elevation = ButtonDefaults.buttonElevation(
+                        defaultElevation = 6.dp,
+                        pressedElevation = 10.dp
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.AddPhotoAlternate,
+                        contentDescription = "Add Image",
+                        tint = Color.White
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Add Image")
+                }
+            }
+
+                // Show selected image if available
+                billImageUri?.let { uri ->
+                    Spacer(modifier = Modifier.height(8.dp))
+                    AsyncImage(
+                        model = uri,
+                        contentDescription = "Selected property image",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp)
+                    )
+                }
 
 
-
+            Spacer(Modifier.padding(vertical = 10.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -345,20 +398,10 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                     onClick = {
                         val propertyId = address.value
                         val billCompanyId =providerId.value
-                        var amountDue : Double?
-                        try {
-                            amountDue = rate.value.toDouble()
-                        }
-                        catch(e : Exception){
-                            amountDue = null
-                        }
-
-
+                        val amountDue = rate.value
                         val dueDate = datePickerState.selectedDateMillis
-                        val photoUri = null
+                        val photoUri = billImageUri
                         val notes = notes.value
-
-
 
                         if (propertyId != null && billCompanyId != -1L && amountDue != null && dueDate != null && !unavailable.contains(billCompanyId)) {
                             val newBill = Bill(
@@ -368,7 +411,8 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                                 dueDate = dueDate,
                                 reminderDate = dueDate,
                                 amountPaid = 0.0,
-                                notes = notes
+                                notes = notes,
+                                photoUri =photoUri
                             )
                             viewModel.insertBill(newBill)
                             navController.popBackStack()

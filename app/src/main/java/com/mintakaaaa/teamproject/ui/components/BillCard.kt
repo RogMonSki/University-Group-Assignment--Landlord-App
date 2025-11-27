@@ -153,6 +153,28 @@ fun BillCard (
                     Text(getDate(dueDate.value, "dd/MM/yyyy"))
                 }
                 Row(verticalAlignment = Alignment.CenterVertically){
+                    Button(
+                        onClick = { navController.navigate("editBill/${billId.value}") }, shape = RoundedCornerShape(5.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF193371),
+                            contentColor = Color.White
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(
+                            defaultElevation = 6.dp,
+                            pressedElevation = 10.dp
+                        ),
+                        modifier = Modifier
+                            .padding(top = 4.dp, start = 2.dp)
+
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Edit,
+                            contentDescription = "A",
+                            tint = Color.White
+                        )
+                        Text(text = "Edit Bill", modifier = Modifier.padding(start = 4.dp))
+                    }
+
                     Spacer(Modifier.weight(1f))
                     Text(text = "Paid")
                     Spacer(modifier = Modifier.width(10.dp))
@@ -167,6 +189,7 @@ fun BillCard (
                     )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
+//                    Spacer(Modifier.weight(1f))
                     if (overdue > 0) {
                         Button(
                             onClick = { /*TODO*/ }, shape = RoundedCornerShape(5.dp),
@@ -192,28 +215,7 @@ fun BillCard (
 
                         }
                     }
-                    Spacer(Modifier.weight(1f))
-                    Button(
-                        onClick = { navController.navigate("editBill/${billId.value}") }, shape = RoundedCornerShape(5.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF193371),
-                            contentColor = Color.White
-                        ),
-                        elevation = ButtonDefaults.buttonElevation(
-                            defaultElevation = 6.dp,
-                            pressedElevation = 10.dp
-                        ),
-                        modifier = Modifier
-                            .padding(top = 4.dp, start = 2.dp)
 
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Edit,
-                            contentDescription = "A",
-                            tint = Color.White
-                        )
-                        Text(text = "Edit Bill", modifier = Modifier.padding(start = 4.dp))
-                    }
 
 
                 }
