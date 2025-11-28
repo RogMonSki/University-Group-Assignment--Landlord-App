@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.mintakaaaa.teamproject.ui.components.BillCard
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
-import com.mintakaaaa.teamproject.ui.components.TenantSmall
+import com.mintakaaaa.teamproject.components.TenantSmall
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
@@ -48,6 +48,8 @@ fun PropertyDetailsScreen(
         .collectAsState(initial = emptyList())
 
     val property = properties.firstOrNull { it.propertyId == propertyId }
+
+    val tenants by viewModel.getTenantsOfProperty(propertyId).collectAsState(initial = emptyList())
 
     Column(
         modifier = Modifier
@@ -183,8 +185,9 @@ fun PropertyDetailsScreen(
             ) {
                 Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     // for each tenant in property generate...
-                    TenantSmall()
-                    TenantSmall()
+                    tenants.forEach { tenant ->
+                        TenantSmall(navController, viewModel, tenant.tenantId)
+                    }
                 }
             }
 
