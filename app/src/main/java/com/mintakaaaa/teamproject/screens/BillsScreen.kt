@@ -13,6 +13,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -27,20 +29,31 @@ fun BillsScreen(navController: NavHostController, viewModel: LandlordViewModel) 
     val bills by viewModel.allBills.collectAsState(initial = emptyList())
     val timeNowMs = System.currentTimeMillis()
     val billsSorted = bills.sortedBy{it.dueDate}
+    val anyOverdue = rememberSaveable { mutableStateOf(false)}
     Column {
         MenuHeader("Bills")
         Column(modifier = Modifier
             .padding(10.dp)
             .verticalScroll(rememberScrollState())) {
             Column {
-                Row{
-                    Text("Overdue bills")
+                if(anyOverdue.value){
+                    Row{
+                        Text("Overdue bills")
+                    }
                 }
+                var empty = true
                 billsSorted.forEach { bill ->
+
                     if(bill.dueDate - timeNowMs < 0 && bill.amountDue - bill.amountPaid >0) {
                         BillCard(bill.billId, viewModel, navController)
                         Spacer(Modifier.padding(vertical = 4.dp))
+                        anyOverdue.value = true
+                        empty = false
                     }
+
+                }
+                if(empty){
+                    anyOverdue.value = false
                 }
             }
             Column{
