@@ -84,6 +84,12 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     fun getPropertyBills(propertyId: Long): Flow<List<Bill>> =
         repository.getPropertyBills(propertyId)
 
+    fun updateBillAmountPaid(billId: Long, amountPaid: Double) {
+        viewModelScope.launch {
+            repository.updateBillAmountPaid(billId, amountPaid)
+        }
+    }
+
 //    fun addBillToProperty(property: Property, billCompany: BillCompany, amountOwed: Double) {
 //        viewModelScope.launch {
 //            repository.addBillToProperty(property, billCompany, amountOwed, dueDate)
