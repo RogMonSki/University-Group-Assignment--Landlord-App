@@ -28,7 +28,7 @@ import kotlinx.coroutines.launch
     Bill::class,
     TenantBill::class,
     User::class],
-    version = 2)
+    version = 3)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun tenantDAO(): TenantDAO
     abstract fun billCompanyDAO(): BillCompanyDAO
@@ -126,7 +126,7 @@ private suspend fun seedBillsForProperty(propertyId: Long, billCompanyDao: BillC
             Bill(
                 propertyId = propertyId,
                 amountDue = 100.0,
-                dueDate = 1764512161L,
+                dueDate =  1764028800000L,
                 billCompanyId = companyId,
                 amountPaid = amountPaid
             )
