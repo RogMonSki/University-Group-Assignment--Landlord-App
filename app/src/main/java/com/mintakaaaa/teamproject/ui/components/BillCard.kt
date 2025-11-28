@@ -92,7 +92,7 @@ fun BillCard (
             elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable {  }
+                .clickable { navController.navigate("viewBill/${billId.value}") }
         ) {
             Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if(amountDue.value > 0) {
