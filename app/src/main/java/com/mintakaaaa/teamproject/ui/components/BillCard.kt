@@ -59,14 +59,17 @@ fun BillCard (
     val billType = rememberSaveable { mutableStateOf("") }
     val billCom = rememberSaveable { mutableStateOf("") }
     val billId = rememberSaveable { mutableStateOf(0L) }
+    val propertyName = rememberSaveable { mutableStateOf("") }
+    val propertyID = rememberSaveable { mutableStateOf(0L) }
     LaunchedEffect(bill) {
         bill?.let{
             amountDue.value = it.amountDue - it.amountPaid
             dueDate.value = it.dueDate
             billCompanyID.value = it.billCompanyId
             billId.value = it.billId
-        }
+            propertyID.value = it.propertyId
 
+        }
     }
     val billCompany by viewModel.getBillCompanyById(billCompanyID.value).collectAsState(initial = null)
     LaunchedEffect(billCompany) {
@@ -75,6 +78,13 @@ fun BillCard (
             billCom.value = it.companyName
         }
     }
+    val property by viewModel.getPropertyById(propertyID.value).collectAsState(initial = null)
+    LaunchedEffect(property) {
+        property?.let{
+            propertyName.value = it.address
+        }
+    }
+
     if(dueDate.value != 0L) {
         val overdue = (System.currentTimeMillis() - dueDate.value)/ 86400000
         Card(
@@ -121,6 +131,8 @@ fun BillCard (
                         fontWeight = FontWeight.Bold
                     )
                 }
+                Spacer(Modifier.weight(0.5f))
+                Text(propertyName.value)
                 Spacer(Modifier.weight(1f))
                 Text(
                     text = billCom.value,
