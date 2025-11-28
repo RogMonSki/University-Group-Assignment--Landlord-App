@@ -80,7 +80,7 @@ class Repository(
     fun getOwedByProperty() = billDao.getOwedByProperty()
 
     fun getBill(propertyId: Long, billCompanyId: Long) = billDao.getBill(propertyId, billCompanyId)
-
+    suspend fun updateBillAmountPaid(billId: Long, amountPaid: Double) = billDao.updateBillAmountPaid(billId, amountPaid)
     suspend fun removeBillCompanyFromProperty(billCompanyId: Long, propertyId: Long) {
         billDao.deleteBillCompanyFromProperty(propertyId, billCompanyId)
     }

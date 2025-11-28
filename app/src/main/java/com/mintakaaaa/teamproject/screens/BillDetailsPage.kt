@@ -1,6 +1,7 @@
 package com.mintakaaaa.teamproject.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,10 +16,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedButton
@@ -38,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ModifierLocalBeyondBoundsLayout
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -95,58 +101,61 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
         }
 
     }
-    CompositionLocalProvider(LocalTextStyle provides TextStyle(fontSize = 18.sp)) {
-        Column(Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-        ) {
-            Row {
-                MenuHeader("Bill Details")
-            }
-            Column(Modifier.padding(10.dp)) {
-                Row {
-                    Text(address.value)
-                    Spacer(Modifier.weight(2f))
-                    Text(
-                        text = companyName.value,
-                        Modifier
-                            .background(
-                                color = ChooseColor(billType.value),
-                                shape = RoundedCornerShape(8.dp)
-                            )
-                            .padding(horizontal = 8.dp, vertical = 2.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.height(16.dp))
-                Row {
-                    image.value?.let { uri ->
-                        Spacer(modifier = Modifier.height(16.dp))
-                        AsyncImage(
-                            model = uri,
-                            contentDescription = "Selected property image",
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(400.dp)
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.height(16.dp))
-                Row(Modifier.fillMaxWidth()) {
-                    Column(Modifier.fillMaxWidth(0.5f)) {
-                        Row {
-                            Text("Bill Cost:")
-                            Spacer(Modifier.weight(0.25f))
-                            Text(String.format("£%.2f", due.value))
+
+    Column{
+        MenuHeader("Bill Details")
+        CompositionLocalProvider(LocalTextStyle provides TextStyle(fontSize = 18.sp)) {
+            Column(Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+            ) {
+                Card(colors = CardDefaults.cardColors(containerColor = Color.White), modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(10.dp),
+                    elevation = CardDefaults.elevatedCardElevation(
+                        defaultElevation = 3.dp
+                    ),
+                ) {
+                    Column(Modifier.padding(10.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth(1f),
+                            horizontalArrangement = Arrangement.SpaceBetween) {
+                            Column {
+                                Text("Property address", fontWeight = FontWeight.Bold)
+                                Text(address.value)
+                            }
+                            Column {
+                                Text(
+                                    text = companyName.value,
+                                    modifier = Modifier.background(
+                                        color = ChooseColor(billType.value),
+                                        shape = RoundedCornerShape(8.dp)
+                                    ).padding(horizontal = 8.dp, vertical = 2.dp))
+                            }
                         }
-                        Spacer(modifier = Modifier.height(8.dp))
+                        if (image.value != null) {
+                            Spacer(Modifier.height(10.dp))
+                            Row {
+                                Text("Bill image")
+                                image.value?.let { uri ->
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    AsyncImage(
+                                        model = uri,
+                                        contentDescription = "Selected property image",
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(400.dp)
+                                    )
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(20.dp))
+
                         Row{
                             Text("Amount Paid:")
                             Spacer(Modifier.weight(0.25f))
-                            Text(String.format("£%.2f", paid.value))
+                            Text(String.format("£%.2f / £%.2f", paid.value, due.value))
                         }
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    Column(Modifier.fillMaxWidth()) {
+                        Spacer(modifier = Modifier.height(8.dp))
                         Row {
                             Text("Amount Due:")
                             Spacer(Modifier.weight(0.25f))
@@ -154,20 +163,16 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         Row{
-                            Text("Due:")
+                            Text("Date Due:")
                             Spacer(Modifier.weight(0.25f))
                             Text(getDate(dueDate.value, "dd/MM/yyyy"))
                         }
-                    }
-                }
-                Spacer(modifier = Modifier.height(16.dp))
 
-                if(paid.value < due.value) {
-                    Row{
-                        Text("Add partial payment: ")
+                        Spacer(modifier = Modifier.height(10.dp))
 
-                    }
-                    Row {
+                        Text("Update amount paid: ")
+                        Spacer(modifier = Modifier.height(8.dp))
+
                         OutlinedTextField(
                             placeholder = @Composable { Text("100.00", color = Color.LightGray) },
                             value = String.format("%.2f", addPaid.value),
@@ -183,133 +188,127 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true
                         )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row {
 
-                        Button(
-                            onClick = {
-                                if (addPaid.value != 0.0 && bill != null) {
-                                    val updatedBill = bill?.copy(
-                                        amountPaid = paid.value + addPaid.value
-                                    )
-                                    viewModel.updateBill(updatedBill!!)
-
-                                }
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF122B68)),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier
-                                .padding(horizontal = 4.dp)
-                                .height(32.dp)
-                                .fillMaxWidth(),
-                            contentPadding = PaddingValues(0.dp)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Button(onClick = {
+                            viewModel.updateBillAmountPaid(billID, addPaid.value)
+                                         }, shape = RoundedCornerShape(5.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF193371),
+                                contentColor = Color.White
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(
+                                defaultElevation = 6.dp,
+                                pressedElevation = 10.dp
+                            ),
+                            modifier = Modifier.fillMaxWidth(1f)
                         ) {
-                            Text(
-                                text = "Add",
-                                color = Color.White,
-                                fontSize = 15.sp
-                            )
+                            Text(text = "Update amount", modifier = Modifier.padding(start = 4.dp))
                         }
-                    }
-                    Spacer(modifier = Modifier.height(16.dp))
-                }
 
-                if (notes.value != null && notes.value != "") {
-                    Row {
-                        Text("Notes: \n" + notes.value)
-                    }
-                    Spacer(modifier = Modifier.height(16.dp))
-                }
-                Row(
-                        modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-                )
-                {
-                    Button(
-                        onClick = { navController.popBackStack() },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF122B68)),
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier
-                            .padding(horizontal = 4.dp)
-                            .height(64.dp)
-                            .width(180.dp),
-                        contentPadding = PaddingValues(0.dp)
-                    ) {
-                        Text(
-                            text = "Back",
-                            color = Color.White,
-                            fontSize = 15.sp
-                        )
-                    }
+                        if (notes.value != null && notes.value != "") {
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Row {
+                                Text("Notes: \n" + notes.value)
+                            }
+                        }
 
-                    // Delete Button
-                    Button(
-                        onClick = { showDeleteDialog = true },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFDC3545),
-                            contentColor = Color.White),
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier
-                            .padding(horizontal = 4.dp)
-                            .height(64.dp)
-                            .width(180.dp),
-                        contentPadding = PaddingValues(0.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Delete,
-                            contentDescription = "Delete",
-                            tint = Color.White
-                        )
-                        Text(
-                            text = "Delete",
-                            color = Color.White,
-                            fontSize = 15.sp
-                        )
-                    }
-                    if (showDeleteDialog) {
-                        AlertDialog(
-                            onDismissRequest = { showDeleteDialog = false },
-                            title = { Text("Delete Bill") },
-                            text = {
-                                Text("Are you sure you want to delete this bill? This action cannot be undone.")
-                            },
-                            confirmButton = {
-                                Button(
-                                    onClick = {
-                                        bill?.let {
-                                            viewModel.deleteBill(it)
-                                            showDeleteDialog = false
-                                            navController.popBackStack()
+                        Spacer(modifier = Modifier.height(20.dp))
+
+                        Button(onClick = { navController.navigate("editBill/${billID}") }, shape = RoundedCornerShape(5.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF193371),
+                                contentColor = Color.White
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(
+                                defaultElevation = 6.dp,
+                                pressedElevation = 10.dp
+                            ),
+                            modifier = Modifier.fillMaxWidth(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Edit,
+                                contentDescription = "Edit",
+                                tint = Color.White
+                            )
+                            Text(text = "Edit", modifier = Modifier.padding(start = 4.dp))
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Button(onClick = { navController.popBackStack() }, shape = RoundedCornerShape(5.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color(0xFF193371),
+                                    contentColor = Color.White
+                                ),
+                                elevation = ButtonDefaults.buttonElevation(
+                                    defaultElevation = 6.dp,
+                                    pressedElevation = 10.dp
+                                ),
+                                modifier = Modifier.fillMaxWidth(0.5f)
+                            ) {
+                                Text(text = "Back", modifier = Modifier.padding(start = 4.dp))
+                            }
+//                    delete button
+                            Button(onClick = { showDeleteDialog = true  }, shape = RoundedCornerShape(5.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color(0xFFDC3545),
+                                    contentColor = Color.White
+                                ),
+                                elevation = ButtonDefaults.buttonElevation(
+                                    defaultElevation = 6.dp,
+                                    pressedElevation = 10.dp
+                                ),
+                                modifier = Modifier.fillMaxWidth(1f)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Delete,
+                                    contentDescription = "Delete",
+                                    tint = Color.White
+                                )
+                                Text(text = "Delete", modifier = Modifier.padding(start = 4.dp))
+                            }
+                            if (showDeleteDialog) {
+                                AlertDialog(
+                                    onDismissRequest = { showDeleteDialog = false },
+                                    title = { Text("Delete Bill") },
+                                    text = {
+                                        Text("Are you sure you want to delete this bill? This action cannot be undone.")
+                                    },
+                                    confirmButton = {
+                                        Button(
+                                            onClick = {
+                                                bill?.let {
+                                                    viewModel.deleteBill(it)
+                                                    showDeleteDialog = false
+                                                    navController.popBackStack()
+                                                }
+                                            },
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = Color(0xFFDC3545)
+                                            )
+                                        ) {
+                                            Text("Delete")
                                         }
                                     },
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = Color(0xFFDC3545)
-                                    )
-                                ) {
-                                    Text("Delete")
-                                }
-                            },
-                            dismissButton = {
-                                OutlinedButton(
-                                    onClick = { showDeleteDialog = false },
-                                    colors = ButtonDefaults.outlinedButtonColors(
-                                        contentColor = Color(0xFF193371)
-                                    )
-                                ) {
-                                    Text("Cancel")
-                                }
+                                    dismissButton = {
+                                        OutlinedButton(
+                                            onClick = { showDeleteDialog = false },
+                                            colors = ButtonDefaults.outlinedButtonColors(
+                                                contentColor = Color(0xFF193371)
+                                            )
+                                        ) {
+                                            Text("Cancel")
+                                        }
+                                    }
+                                )
                             }
-                        )
+                        }
                     }
-
                 }
-
-
-
             }
-
         }
     }
 }

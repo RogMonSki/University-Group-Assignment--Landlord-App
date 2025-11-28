@@ -41,6 +41,9 @@ interface BillDAO {
     @Update
     suspend fun updateBill(bill: Bill): Int
 
+    @Query("UPDATE bill SET amountPaid = :amountPaid WHERE billId = :billId")
+    suspend fun updateBillAmountPaid(billId: Long, amountPaid: Double)
+
     suspend fun addBillToProperty(property: Property, billCompany: BillCompany, amountOwed: Double, dueDate: Long) {
         val bill =
             Bill(property.propertyId, billCompany.billCompanyId, amountOwed, dueDate)

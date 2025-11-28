@@ -44,9 +44,6 @@ import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
 fun BillCard (
-    // pass in bill here...
-    // right now putting fake params in...
-//    overdue: Int // days overdue
     billId : Long,
     viewModel: LandlordViewModel,
     navController: NavHostController
@@ -158,7 +155,10 @@ fun BillCard (
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("Amount due")
-                    Text("£"+String.format("%.2f", amountDue.value- amountPaid.value ))
+                    Text(buildString {
+                        append("£")
+                        append(String.format("%.2f / %.2f", amountDue.value - amountPaid.value, amountDue.value))
+                    })
                 }
                 Row(
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -199,7 +199,6 @@ fun BillCard (
                             onCheckedChange = {
                                 checked = it
                                 if(checked){
-
                                     val updatedBill = bill?.copy(amountPaid = amountDue.value)
                                     viewModel.updateBill(updatedBill!!)
                                 }

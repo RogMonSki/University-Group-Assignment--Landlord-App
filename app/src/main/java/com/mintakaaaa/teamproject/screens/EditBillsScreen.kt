@@ -155,21 +155,8 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
             provider.value = it.companyName + ", " + it.billType
         }
     }
-    Column(Modifier
-        .fillMaxSize()
-
-    ){
-        Row(Modifier
-            .fillMaxWidth()
-
-        ) {
-//            Text(
-//                text = "Edit Bill",
-////                color = Color.White,
-//                fontSize = 20.sp,
-//                fontWeight = FontWeight.Bold,
-//                modifier = Modifier.padding(top = 30.dp, bottom = 10.dp, start = 10.dp)
-//            )
+    Column(Modifier.fillMaxSize()){
+        Row(Modifier.fillMaxWidth()) {
             MenuHeader("Edit Bill")
         }
 
