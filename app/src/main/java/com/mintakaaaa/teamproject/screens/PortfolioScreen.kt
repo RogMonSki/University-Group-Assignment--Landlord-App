@@ -1,5 +1,6 @@
 package com.mintakaaaa.teamproject.screens
 
+import android.location.Location
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -41,27 +42,31 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.mintakaaaa.teamproject.GeolocationManager
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.ui.components.PropertyCard
 import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.runBlocking
 
 @Composable
-fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewModel) {
+fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewModel, geolocationManager: GeolocationManager) {
     val user by viewModel.user.collectAsState(initial = User(userId = 0, contactText = "", paymentText = "", emailText = ""))
     var expandedPropertyId by remember { mutableStateOf<Long?>(null) }
-    val featuresToSortBy = listOf("Bills Due", "# Of tenants")
+    val featuresToSortBy = listOf("Distance", "Bills Due", "# Of tenants")
     var selectedFeature by remember { mutableIntStateOf(0) }
     var sortingAscended by remember { mutableStateOf(false) }
     var featuresDropdownExtended by remember { mutableStateOf(false) }
     var searchTextFieldEnabled by remember { mutableStateOf(false) }
     var searchText by remember { mutableStateOf("") }
+    val currentLocation by geolocationManager.location.collectAsState(null)
 
     val properties by
         when (selectedFeature) {
-            0 -> viewModel.sortPropertiesByAmountDue(sortingAscended)
-            1 -> viewModel.sortPropertiesByTenants(sortingAscended)
+            0 -> viewModel.sortPropertiesByDistance(currentLocation, geolocationManager, sortingAscended)
+            1 -> viewModel.sortPropertiesByAmountDue(sortingAscended)
+            2 -> viewModel.sortPropertiesByTenants(sortingAscended)
             else -> {viewModel.allProperties}
         }.collectAsState(initial = listOf())
 

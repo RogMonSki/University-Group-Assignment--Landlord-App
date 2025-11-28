@@ -1,11 +1,14 @@
 package com.mintakaaaa.teamproject.viewmodels
 
+import android.location.Location
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.mintakaaaa.teamproject.GeolocationManager
 import com.mintakaaaa.teamproject.Repository
 import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.data.model.BillCompany
@@ -70,6 +73,31 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     fun sortPropertiesByAmountDue(ascending: Boolean = false) = repository.sortPropertiesByAmountDue(ascending)
 
     fun sortPropertiesByTenants(ascending: Boolean = false) = repository.sortPropertiesByTenants(ascending)
+
+    fun sortPropertiesByDistance(currentLocation: Location?, geolocationManager: GeolocationManager, sortingAscended: Boolean = false): Flow<List<Property>> {
+        return allProperties.map {
+            // Use map first so that the suspend fun can be used rather than forcing a runBlocking
+            var sorted = it.map {
+                it to geolocationManager.getAddressFromName(it.address)
+            }.sortedBy {
+                val address = it.second
+                if (address == null || currentLocation == null) {
+                    Float.POSITIVE_INFINITY
+                }
+                else {
+                    val results: FloatArray = floatArrayOf(0.0f)
+                    Location.distanceBetween(currentLocation!!.latitude, currentLocation!!.longitude, address!!.latitude, address!!.longitude, results)
+                    results[0]
+                }
+            }.map {
+                it.first
+            }
+            if (!sortingAscended) {
+                sorted = sorted.reversed()
+            }
+            sorted
+        }
+    }
 
     fun searchPropertiesByAddressOrName(term: String) = repository.searchPropertiesByNameOrAddress(term)
     //    ----------------------------------------------------------
