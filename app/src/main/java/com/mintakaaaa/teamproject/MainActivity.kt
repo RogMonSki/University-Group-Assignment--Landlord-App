@@ -171,6 +171,17 @@ fun MainScreen(geolocationManager: GeolocationManager) {
                     )
                 }
             }
+            composable("viewBill/{billId}") { backStackEntry ->
+                val billId =
+                    backStackEntry.arguments?.getString("billId")?.toLongOrNull()
+                if (billId != null) {
+                    BillDetails(
+                        billID = billId,
+                        navController = navController,
+                        viewModel = viewModel
+                    )
+                }
+            }
 
         }
     }

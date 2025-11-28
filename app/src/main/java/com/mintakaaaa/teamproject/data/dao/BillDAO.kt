@@ -18,7 +18,7 @@ interface BillDAO {
     fun getBills(): Flow<List<Bill>>
 
     @Query("SELECT * FROM bill WHERE billId = :billId")
-    fun getBillById(billId: Long): Flow<Bill>
+    fun getBillById(billId: Long): Flow<Bill?>
 
     @Query("SELECT * FROM bill WHERE propertyId = :propertyId")
     fun getPropertyBills(propertyId: Long): Flow<List<Bill>>
