@@ -35,7 +35,6 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.mintakaaaa.teamproject.ui.components.BillCard
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
-import com.mintakaaaa.teamproject.ui.components.NavBar
 import com.mintakaaaa.teamproject.ui.components.TenantSmall
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
@@ -228,8 +227,11 @@ fun PropertyDetailsScreen(
                 modifier = Modifier.padding(10.dp)
             ) {
                 // for every bill in property, generate...
-                BillCard(3)
-                BillCard(0)
+                val bills by viewModel.getPropertyBills(propertyId).collectAsState(initial = emptyList())
+                bills.forEach { bill ->
+                    BillCard(bill.billId, viewModel,navController)
+                }
+
             }
         }
 

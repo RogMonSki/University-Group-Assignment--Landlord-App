@@ -27,7 +27,7 @@ data class Bill(
     // Amount that all the property's tenants need to have payed
     var amountDue: Double,
 
-    val dueDate: Long, // epoch? idk
+    val dueDate: Long, // epoch
     val amountPaid: Double = 0.0,
     val reminderDate: Long? = null,
 

@@ -27,8 +27,8 @@ import kotlinx.coroutines.launch
     Property::class,
     Bill::class,
     TenantBill::class,
-    User::class], version = 1)
-// TODO: later add callback for adding dummy data... good for testing...
+    User::class],
+    version = 1)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun tenantDAO(): TenantDAO
     abstract fun billCompanyDAO(): BillCompanyDAO
@@ -61,43 +61,15 @@ abstract class AppDatabase : RoomDatabase() {
                                     userDao.addUser(
                                         User(contactText = "dont contact me", paymentText = "cool pay me now", emailText = "")
                                     )
-                                    val propertyDao = INSTANCE!!.propertyDAO();
-                                    val tenantDao = INSTANCE!!.tenantDAO()
-                                    val billCompanyDao = INSTANCE!!.billCompanyDAO()
+                                    val propertyDAO = INSTANCE!!.propertyDAO();
+                                    val tenantDAO = INSTANCE!!.tenantDAO()
+                                    val billCompanyDAO = INSTANCE!!.billCompanyDAO()
                                     val billDAO = INSTANCE!!.billDAO()
 
-                                    // CREATE PROPERTY WITH 2 TENANTS
-                                    val property = Property("abc", "house")
-                                    val propertyId = propertyDao.insertProperty(property)
-                                    val tenantId = tenantDao.insertTenant(Tenant(
-                                        fullName = "aa bb",
-                                        email = "abc@gmail.com",
-                                        phone = 2490909035L,
-                                        notes = "HAHA notes",
-                                        propertyId = propertyId
-                                    ))
-                                    val secondTenantId = tenantDao.insertTenant(Tenant(
-                                        fullName = "cc dd",
-                                        email = "fosfc@gmail.com",
-                                        phone = 249093534545L,
-                                        notes = "HAHA HAHA note",
-                                        propertyId = propertyId
-                                    ))
-
-                                    // ADD BILL TO PROPERTY
-                                    val billCompany = BillCompany(
-                                        billType = "Water",
-                                        companyName = "YoWa"
-                                    )
-                                    val billCompanyId = billCompanyDao.insertBill(billCompany)
-
-                                    val bill = Bill(
-                                        propertyId = propertyId,
-                                        amountDue = 100.0,
-                                        dueDate = 100000,
-                                        billCompanyId = billCompanyId // rest are optionals...
-                                    )
-                                    billDAO.insertBill(bill)
+                                    // CREATE PROPERTY WITH TENANTS
+                                    val propertyId = seedPropertyWithTenants(propertyDAO, tenantDAO)
+                                    // ADD BILLS TO PROPERTY
+                                    seedBillsForProperty(propertyId, billCompanyDAO, billDAO)
                                 }
                             }
                         }
@@ -108,4 +80,70 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
     }
+}
+
+private suspend fun seedPropertyWithTenants(propertyDao: PropertyDAO, tenantDao: TenantDAO): Long {
+    val propertyId = propertyDao.insertProperty(Property(address = "abc road", name = "cool house"))
+
+    tenantDao.insertTenant(
+        Tenant(
+            fullName = "aa bb",
+            email = "abc@gmail.com",
+            phone = 249093534545L,
+            notes = "lajdksjfo note",
+            propertyId = propertyId
+        )
+    )
+
+    tenantDao.insertTenant(
+        Tenant(
+            fullName = "cc dd",
+            email = "fosfc@gmail.com",
+            phone = 2490909035L,
+            notes = "alaklaklka notes",
+            propertyId = propertyId
+        )
+    )
+    return propertyId
+}
+
+private suspend fun seedBillsForProperty(propertyId: Long, billCompanyDao: BillCompanyDAO, billDao: BillDAO) {
+    // note: prepaid bills
+    suspend fun createBillDueThisMonth(companyId: Long, amountPaid: Double) {
+        billDao.insertBill(
+            Bill(
+                propertyId = propertyId,
+                amountDue = 100.0,
+                dueDate = 1764512161000L, // 30 nov 2025
+                billCompanyId = companyId,
+                amountPaid = amountPaid
+            )
+        )
+    }
+
+    suspend fun createOverdueBill(companyId: Long, amountPaid: Double) {
+        billDao.insertBill(
+            Bill(
+                propertyId = propertyId,
+                amountDue = 100.0,
+                dueDate = 1764512161L,
+                billCompanyId = companyId,
+                amountPaid = amountPaid
+            )
+        )
+    }
+
+
+    val waterId = billCompanyDao.insertBill(BillCompany("Water", "Yorkshire Water"))
+    val electricId = billCompanyDao.insertBill(BillCompany("Electric", "Octopus"))
+    val gasId = billCompanyDao.insertBill(BillCompany("Gas", "British Gas"))
+    val eonId = billCompanyDao.insertBill(BillCompany("Electric", "E.ON"))
+    val internetId = billCompanyDao.insertBill(BillCompany("Internet", "BT"))
+
+    createBillDueThisMonth(waterId, 30.0)
+    createBillDueThisMonth(electricId, 50.0)
+    createBillDueThisMonth(internetId, 0.0)
+    createOverdueBill(gasId, 70.0)
+    createOverdueBill(eonId, 100.0) // paid
+
 }

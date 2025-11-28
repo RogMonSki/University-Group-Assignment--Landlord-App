@@ -52,12 +52,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.AlertDialog
+import com.mintakaaaa.teamproject.GeolocationManager
+import kotlinx.coroutines.runBlocking
 
 @Composable
 fun EditPropertyScreen(
     propertyId: Long,
     navController: NavHostController,
-    viewModel: LandlordViewModel
+    viewModel: LandlordViewModel,
+    geolocationManager: GeolocationManager
 ) {
     val property by viewModel.getPropertyById(propertyId).collectAsState(initial = null)
     var address by rememberSaveable { mutableStateOf("") }
@@ -66,6 +69,7 @@ fun EditPropertyScreen(
     var expandedDropdown by remember { mutableStateOf(false) }
     var propertyImageUri by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
+    val userAddress by geolocationManager.address.collectAsState(null)
 
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -127,7 +131,18 @@ fun EditPropertyScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Button(
-                    onClick = { /* TODO */ },
+                    onClick = {
+                        if (userAddress != null && property != null) {
+                            val newProperty = Property(
+                                address = userAddress?.getAddressLine(0) ?: property!!.address,
+                                name = property!!.name,
+                                directions = property!!.directions,
+                                propertyImageUri = property!!.propertyImageUri,
+                                propertyId = property!!.propertyId
+                            )
+                            viewModel.updateProperty(newProperty)
+                        }
+                    },
                     shape = RoundedCornerShape(5.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFF193371),

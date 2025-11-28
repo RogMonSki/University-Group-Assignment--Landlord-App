@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mintakaaaa.teamproject.ui.components.BillCard
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
-import com.mintakaaaa.teamproject.ui.components.NavBar
 import com.mintakaaaa.teamproject.ui.components.TenantSmall
 
 @Composable
@@ -165,11 +164,9 @@ fun PropertyDetails(
 
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(10.dp)) {
                 // for every bill in property, generate...
-                BillCard(3)
-                BillCard(0)
+//                BillCard(3)
+//                BillCard(0)
             }
         }
-
-        NavBar()
     }
 }

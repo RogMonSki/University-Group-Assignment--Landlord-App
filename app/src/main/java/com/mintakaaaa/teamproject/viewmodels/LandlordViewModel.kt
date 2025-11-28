@@ -10,6 +10,7 @@ import com.mintakaaaa.teamproject.Repository
 import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.data.model.BillCompany
 import com.mintakaaaa.teamproject.data.TenantBill
+import com.mintakaaaa.teamproject.data.dto.EmailPreviewData
 import com.mintakaaaa.teamproject.data.model.Property
 import com.mintakaaaa.teamproject.data.model.Tenant
 
@@ -23,13 +24,21 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
 
     val user = repository.getUser()
     val allProperties = repository.getAllProperties()
-    val allBillCrossRefs: Flow<List<Bill>> =
-        repository.getAllBills()
+    val allBills = repository.getAllBills()
 
     val allTenants = repository.getAllTenants()
     val allTenantBills: Flow<List<TenantBill>> = repository.getAllTenantBills()
 
     val allBillCompanies: Flow<List<BillCompany>> = repository.getAllBillCompanies()
+
+    val spendingBySupplier = repository.getSpendingBySupplier()
+    val owedProperties = repository.getOwedByProperty()
+
+    //    EMAIL----------------------------------------------------------
+    var emailPreviewData by mutableStateOf<EmailPreviewData?>(null)
+        private set
+    fun setEmailPreview(data: EmailPreviewData) { emailPreviewData = data }
+    fun clearEmailPreview() { emailPreviewData = null }
 
     //    USERS----------------------------------------------------------
     // We have no method to insert users... this is intentional!! If the app has only one
@@ -71,6 +80,7 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     fun deleteBill(bill: Bill) { viewModelScope.launch { repository.deleteBill(bill) } }
 
     fun getBillById(billId: Long) : Flow<Bill> = repository.getBillById(billId)
+    fun getOverdueBillCount(): Int = repository.getOverdueBillCount()
 
     fun getPropertyBills(propertyId: Long): Flow<List<Bill>> =
         repository.getPropertyBills(propertyId)
@@ -110,6 +120,9 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     fun getTenantsOfProperty(propertyId: Long): Flow<List<Tenant>> =
         repository.getTenantsOfProperty(propertyId)
 
+    fun getTenantById(tenantId: Long): Flow<Tenant> =
+        repository.getTenantById(tenantId)
+
     fun insertTenant(tenant: Tenant) {
         viewModelScope.launch { repository.insertTenant(tenant) }
     }
@@ -120,10 +133,6 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
 
     fun deleteTenant(tenant: Tenant) {
         viewModelScope.launch { repository.deleteTenant(tenant) }
-    }
-
-    fun getTenantById(id: Long): Flow<Tenant> {
-        return repository.getTenantById(id)
     }
 
     fun getTenantsWhichHavePayed(hasPayed: Boolean) = repository.getTenantsWhichHavePayed(hasPayed)
@@ -189,22 +198,7 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
 //                tenantDao.updateOrInsertTenantBill(TenantBillCrossRef(bill.propertyBillId, tenant.tenantId, 0.0))
 //            }
 //        }
-
-
-    var emailPreviewData by mutableStateOf<EmailPreviewData?>(null)
-        private set
-    fun setEmailPreview(data: EmailPreviewData) { emailPreviewData = data }
-    fun clearEmailPreview() { emailPreviewData = null }
 }
-
-data class EmailPreviewData(
-    val subjectLine: String,
-    val amountDue: Double,
-    val dueDate: Long,
-    val paymentText: String,
-    val contactText: String,
-    val extraNotes: String
-)
 
 class LandlordViewModelFactory(private val repository: Repository) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
