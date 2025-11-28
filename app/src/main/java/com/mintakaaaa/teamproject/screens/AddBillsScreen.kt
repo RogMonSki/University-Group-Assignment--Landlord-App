@@ -3,6 +3,7 @@ package com.mintakaaaa.teamproject.screens
 import android.content.Intent
 import android.icu.text.SimpleDateFormat
 import android.net.Uri
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -30,6 +31,8 @@ import androidx.compose.material.icons.filled.ArrowDropUp
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -72,11 +75,12 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
     val addressName = rememberSaveable { mutableStateOf("") }
     val providerId = rememberSaveable { mutableLongStateOf(-1) }
     val rate = rememberSaveable { mutableStateOf(0.0) }
+    val amountPaid = rememberSaveable { mutableStateOf(0.0) }
     val billingDate = rememberSaveable { mutableStateOf("") }
     var billImageUri by rememberSaveable { mutableStateOf<String?>(null) }
     val notes = rememberSaveable { mutableStateOf("") }
     val context = LocalContext.current
-    var unavailable = mutableListOf<Long>()
+
     LaunchedEffect(property) {
         property?.let {
             if (address.value == null) {
@@ -103,334 +107,330 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
     }
 
 
-    Column(Modifier
-        .fillMaxSize()
-
-    ){
-        Row(Modifier
+    Column {
+        MenuHeader("Add Bill")
+        Column(Modifier
             .fillMaxWidth()
-            ) {
-//            Text(
-//                text = "Add Bill",
-////                color = Color.White,
-//                fontSize = 20.sp,
-//                fontWeight = FontWeight.Bold,
-//                modifier = Modifier.padding(top = 30.dp, bottom = 10.dp, start = 10.dp)
-//            )
-            MenuHeader("Add Bill")
-        }
-
-        Spacer(Modifier.padding(vertical = 10.dp))
-
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .padding(horizontal = 10.dp)
-                .verticalScroll(rememberScrollState())
+            .verticalScroll(rememberScrollState())
         ) {
-            Row {
-                Text(
-                    text = "Bill provider",
-//                    color = Color.Black,
-                    fontSize = 15.sp
-                )
-            }
-            Row {
-                val expanded = rememberSaveable { mutableStateOf(false) }
-                val bills by viewModel.allBillCompanies.collectAsState(initial = emptyList())
-                val propertyId = address.value
-                if (propertyId != null){
-                    val billCompanyiesUsed by viewModel.getBillCompaniesOfProperty(propertyId).collectAsState(initial = emptyList())
-                    unavailable = mutableListOf<Long>()
-                    billCompanyiesUsed.forEach{ company ->
-                        unavailable.add(company.billCompanyId)
-                    }
-                }
-                Box(Modifier
-                    .fillMaxWidth()
-                ) {
-                    OutlinedTextField(
-                        value = provider.value,
-                        onValueChange = { provider.value = it },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { expanded.value = true },
-                        placeholder = @Composable { Text("Select provider", color = Color.LightGray) },
-                        readOnly = true,
-                        enabled = false,
-                        trailingIcon = {
-                            Icon(
-                                imageVector = if (expanded.value) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
-                                contentDescription = null
-                            )
-                        }
-                    )
-
-                    DropdownMenu(
-                        expanded = expanded.value,
-                        onDismissRequest = { expanded.value = false },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        bills.forEach { billProvider ->
-                            
-                            DropdownMenuItem(
-                                text = { Text(billProvider.companyName + ", " + billProvider.billType) },
-                                onClick = {
-                                    provider.value = billProvider.companyName + ", " + billProvider.billType
-                                    providerId.longValue = billProvider.billCompanyId
-                                    expanded.value = false
-                                }
-                            )
-                        }
-                    }
-                }
-            }
-
-            Spacer(Modifier.padding(vertical = 10.dp))
-
-            Row {
-                Text(
-                    text = "Property address",
-//                    color = Color.Black,
-                    fontSize = 15.sp
-                )
-            }
-            Row {
-
-                val addresses by viewModel.allProperties.collectAsState(initial = emptyList())
-                val expanded = rememberSaveable { mutableStateOf(false) }
-
-                Box(Modifier
-                    .fillMaxWidth()
-                ) {
-                    OutlinedTextField(
-                        value =  addressName.value,
-                        onValueChange = { addressName.value = it},
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { expanded.value = true },
-                        placeholder = @Composable { Text("Select address", color = Color.LightGray) },
-                        readOnly = true,
-                        enabled = false,
-                        trailingIcon = {
-                            Icon(
-                                imageVector = if (expanded.value) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
-                                contentDescription = null
-                            )
-                        }
-                    )
-                    DropdownMenu(
-                        expanded = expanded.value,
-                        onDismissRequest = { expanded.value = false },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        addresses.forEach { property ->
-                            DropdownMenuItem(
-                                text = { Text(property.address) },
-                                onClick = {
-                                    address.value = property.propertyId
-                                    addressName.value = property.address
-                                    expanded.value = false
-                                }
-                            )
-
-                        }
-                    }
-                }
-            }
-
-            Spacer(Modifier.padding(vertical = 10.dp))
-
-            Row {
-                Text(
-                    text = "Monthly Rate",
-//                    color = Color.Black,
-                    fontSize = 15.sp
-                )
-            }
-            Row {
-
-                OutlinedTextField(
-                    placeholder = @Composable { Text("100.00", color = Color.LightGray) },
-                    value =String.format("%.2f",rate.value),
-                    prefix = {Text("£")},
-                    onValueChange = { try { rate.value = it.toDouble() }catch(e : Exception){ rate.value = 0.0 }  },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
-                )
-            }
-
-            Spacer(Modifier.padding(vertical = 10.dp))
-
-            Row {
-                Text(
-                    text = "Billing Date",
-//                    color = Color.Black,
-                    fontSize = 15.sp
-                )
-            }
-
-            val datePickerState = rememberDatePickerState(initialSelectedDateMillis = System.currentTimeMillis())
-            val expanded = rememberSaveable { mutableStateOf(false) }
-            Row {
-
-                billingDate.value = getDate(datePickerState.selectedDateMillis, "dd/MM/yyyy")
-                OutlinedTextField(
-
-                    placeholder = @Composable { Text("", color = Color.LightGray) },
-                    //state = getDate(datePickerState.selectedDateMillis, "dd/MM/yyyy hh:mm:ss.SSS"),
-                    supportingText = {Text("Future months will be due on the same date (or last day of the month depending on month length)")},
-                    value = billingDate.value,
-                    onValueChange = { billingDate.value = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { expanded.value = !expanded.value },
-                    readOnly = true,
-                    trailingIcon = {
-                        Icon(imageVector = Icons.Filled.CalendarMonth,contentDescription = null)
-                    },
-                    enabled = false
-                )
-            }
-            if(expanded.value) {
-                Row {
-                    Box(
-                        modifier = Modifier
-                            .padding(horizontal = 24.dp)
-                            .fillMaxWidth()
-                    )
-                    {
-                        DatePicker(
-                            state = datePickerState,
-                            showModeToggle = false
-                        )
-                    }
-                }
-            }
-
-            Spacer(Modifier.padding(vertical = 10.dp))
-
-            Row{
-                Text("Notes", fontSize = 15.sp)
-            }
-            Row{
-                OutlinedTextField(
-                    value = notes.value,
-                    onValueChange = {notes.value = it},
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-            Spacer(Modifier.padding(vertical = 10.dp))
-            Row {
-                Text("Property Image (optional)")
-                Spacer(modifier = Modifier.height(8.dp))
-            }
-            Row {
-
-                Button(
-                    onClick = {
-                        imagePickerLauncher.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                        )
-                    },
-                    shape = RoundedCornerShape(5.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF193371),
-                        contentColor = Color.White
-                    ),
-                    elevation = ButtonDefaults.buttonElevation(
-                        defaultElevation = 6.dp,
-                        pressedElevation = 10.dp
-                    ),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.AddPhotoAlternate,
-                        contentDescription = "Add Image",
-                        tint = Color.White
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Add Image")
-                }
-            }
-
-                // Show selected image if available
-                billImageUri?.let { uri ->
-                    Spacer(modifier = Modifier.height(8.dp))
-                    AsyncImage(
-                        model = uri,
-                        contentDescription = "Selected property image",
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(200.dp)
-                    )
-                }
-
-
-            Spacer(Modifier.padding(vertical = 10.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            Card(colors = CardDefaults.cardColors(containerColor = Color.White), modifier = Modifier
+                .fillMaxWidth()
+                .padding(10.dp),
+                elevation = CardDefaults.elevatedCardElevation(
+                    defaultElevation = 3.dp
+                ),
             ) {
-                // Cancel Button
-                Button(
-                    onClick = { navController.popBackStack() },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF122B68)),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .padding(horizontal = 4.dp)
-                        .height(64.dp)
-                        .width(180.dp),
-                    contentPadding = PaddingValues(0.dp)
-                ) {
+                Column(Modifier.padding(10.dp)) {
                     Text(
-                        text = "Cancel",
-                        color = Color.White,
+                        text = "Bill provider",
                         fontSize = 15.sp
                     )
-                }
+                    Row {
+                        val expanded = rememberSaveable { mutableStateOf(false) }
+                        val bills by viewModel.allBillCompanies.collectAsState(initial = emptyList())
 
-                // Add Button
-                Button(
-                    onClick = {
-                        val propertyId = address.value
-                        val billCompanyId =providerId.value
-                        val amountDue = rate.value
-                        val dueDate = datePickerState.selectedDateMillis
-                        val photoUri = billImageUri
-                        val notes = notes.value
-
-                        if (propertyId != null && billCompanyId != -1L && amountDue != null && dueDate != null && !unavailable.contains(billCompanyId)) {
-                            val newBill = Bill(
-                                propertyId = propertyId,
-                                billCompanyId = billCompanyId,
-                                amountDue = amountDue,
-                                dueDate = dueDate,
-                                reminderDate = dueDate,
-                                amountPaid = 0.0,
-                                notes = notes,
-                                photoUri =photoUri
+                        Box(Modifier
+                            .fillMaxWidth()
+                        ) {
+                            OutlinedTextField(
+                                value = provider.value,
+                                onValueChange = { provider.value = it },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { expanded.value = true },
+                                placeholder = @Composable { Text("Select provider", color = Color.LightGray) },
+                                readOnly = true,
+                                enabled = false,
+                                trailingIcon = {
+                                    Icon(
+                                        imageVector = if (expanded.value) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
+                                        contentDescription = null
+                                    )
+                                }
                             )
-                            viewModel.insertBill(newBill)
-                            navController.popBackStack()
+
+                            DropdownMenu(
+                                expanded = expanded.value,
+                                onDismissRequest = { expanded.value = false },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                bills.forEach { billProvider ->
+
+                                    DropdownMenuItem(
+                                        text = { Text(billProvider.companyName + ", " + billProvider.billType) },
+                                        onClick = {
+                                            provider.value = billProvider.companyName + ", " + billProvider.billType
+                                            providerId.longValue = billProvider.billCompanyId
+                                            expanded.value = false
+                                        }
+                                    )
+                                }
+                            }
                         }
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF122B68)),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .padding(horizontal = 4.dp)
-                        .height(64.dp)
-                        .width(180.dp),
-                    contentPadding = PaddingValues(0.dp)
-                ) {
-                    Text(
-                        text = "Add",
-                        color = Color.White,
-                        fontSize = 15.sp
-                    )
+                    }
+
+                    Spacer(Modifier.padding(vertical = 10.dp))
+
+                    Row {
+                        Text(
+                            text = "Property address",
+//                    color = Color.Black,
+                            fontSize = 15.sp
+                        )
+                    }
+                    Row {
+
+                        val addresses by viewModel.allProperties.collectAsState(initial = emptyList())
+                        val expanded = rememberSaveable { mutableStateOf(false) }
+
+                        Box(Modifier
+                            .fillMaxWidth()
+                        ) {
+                            OutlinedTextField(
+                                value =  addressName.value,
+                                onValueChange = { addressName.value = it},
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { expanded.value = true },
+                                placeholder = @Composable { Text("Select address", color = Color.LightGray) },
+                                readOnly = true,
+                                enabled = false,
+                                trailingIcon = {
+                                    Icon(
+                                        imageVector = if (expanded.value) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
+                                        contentDescription = null
+                                    )
+                                }
+                            )
+                            DropdownMenu(
+                                expanded = expanded.value,
+                                onDismissRequest = { expanded.value = false },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                addresses.forEach { property ->
+                                    DropdownMenuItem(
+                                        text = { Text(property.address) },
+                                        onClick = {
+                                            address.value = property.propertyId
+                                            addressName.value = property.address
+                                            expanded.value = false
+                                        }
+                                    )
+
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.padding(vertical = 10.dp))
+
+                    Row {
+                        Text(
+                            text = "Monthly Rate",
+//                    color = Color.Black,
+                            fontSize = 15.sp
+                        )
+                    }
+                    Row {
+
+                        OutlinedTextField(
+                            placeholder = @Composable { Text("100.00", color = Color.LightGray) },
+                            value =String.format("%.2f",rate.value),
+                            prefix = {Text("£")},
+                            onValueChange = { try { rate.value = it.toDouble() }catch(e : Exception){ rate.value = 0.0 }  },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true
+                        )
+                    }
+
+                    Spacer(Modifier.padding(vertical = 10.dp))
+
+                    Row {
+                        Text("Amount Paid", fontSize = 15.sp)
+                    }
+                    Row {
+                        OutlinedTextField(
+                            placeholder = { Text("0.00", color = Color.LightGray) },
+                            value = String.format("%.2f", amountPaid.value),
+                            prefix = { Text("£") },
+                            onValueChange = { v ->
+                                amountPaid.value = v.toDoubleOrNull() ?: 0.0
+                            },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true
+                        )
+                    }
+
+                    Spacer(Modifier.padding(vertical = 10.dp))
+
+                    Row {
+                        Text(
+                            text = "Billing Date",
+                            fontSize = 15.sp
+                        )
+                    }
+
+                    val datePickerState = rememberDatePickerState(initialSelectedDateMillis = System.currentTimeMillis())
+                    val expanded = rememberSaveable { mutableStateOf(false) }
+                    Row {
+
+                        billingDate.value = getDate(datePickerState.selectedDateMillis, "dd/MM/yyyy")
+                        OutlinedTextField(
+
+                            placeholder = @Composable { Text("", color = Color.LightGray) },
+                            //state = getDate(datePickerState.selectedDateMillis, "dd/MM/yyyy hh:mm:ss.SSS"),
+                            supportingText = {Text("Future months will be due on the same date (or last day of the month depending on month length)")},
+                            value = billingDate.value,
+                            onValueChange = { billingDate.value = it },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { expanded.value = !expanded.value },
+                            readOnly = true,
+                            trailingIcon = {
+                                Icon(imageVector = Icons.Filled.CalendarMonth,contentDescription = null)
+                            },
+                            enabled = false
+                        )
+                    }
+                    if(expanded.value) {
+                        Row {
+                            Box(
+                                modifier = Modifier
+                                    .padding(horizontal = 24.dp)
+                                    .fillMaxWidth()
+                            )
+                            {
+                                DatePicker(
+                                    state = datePickerState,
+                                    showModeToggle = false
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.padding(vertical = 10.dp))
+
+                    Row{
+                        Text("Notes", fontSize = 15.sp)
+                    }
+                    Row{
+                        OutlinedTextField(
+                            value = notes.value,
+                            onValueChange = {notes.value = it},
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    Spacer(Modifier.padding(vertical = 10.dp))
+                    Row {
+                        Text("Property Image (optional)")
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
+                    Row {
+
+                        Button(
+                            onClick = {
+                                imagePickerLauncher.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                )
+                            },
+                            shape = RoundedCornerShape(5.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF193371),
+                                contentColor = Color.White
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(
+                                defaultElevation = 6.dp,
+                                pressedElevation = 10.dp
+                            ),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.AddPhotoAlternate,
+                                contentDescription = "Add Image",
+                                tint = Color.White
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Add Image")
+                        }
+                    }
+
+                    // Show selected image if available
+                    billImageUri?.let { uri ->
+                        Spacer(modifier = Modifier.height(8.dp))
+                        AsyncImage(
+                            model = uri,
+                            contentDescription = "Selected property image",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(200.dp)
+                        )
+                    }
+
+
+                    Spacer(Modifier.padding(vertical = 10.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Cancel Button
+                        Button(
+                            onClick = { navController.popBackStack() },
+                            shape = RoundedCornerShape(5.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF193371),
+                                contentColor = Color.White
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(
+                                defaultElevation = 6.dp,
+                                pressedElevation = 10.dp
+                            ),
+                            modifier = Modifier.fillMaxWidth(0.5f)
+                        ) {
+                            Text("Cancel")
+                        }
+                        // Add Button
+                        Button(
+                            onClick = {
+                                val propertyId = address.value
+                                val billCompanyId =providerId.value
+                                val amountDue = rate.value
+                                val amountPaid = amountPaid.value
+                                val dueDate = datePickerState.selectedDateMillis
+                                val photoUri = billImageUri
+                                val notes = notes.value
+
+                                if (propertyId != null && billCompanyId != -1L && dueDate != null) {
+                                    val newBill = Bill(
+                                        propertyId = propertyId,
+                                        billCompanyId = billCompanyId,
+                                        amountDue = amountDue,
+                                        dueDate = dueDate,
+                                        reminderDate = dueDate,
+                                        amountPaid = amountPaid,
+                                        notes = notes,
+                                        photoUri = photoUri
+                                    )
+                                    viewModel.insertBill(newBill)
+                                    navController.popBackStack()
+                                }
+                            },
+                            shape = RoundedCornerShape(5.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF193371),
+                                contentColor = Color.White
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(
+                                defaultElevation = 6.dp,
+                                pressedElevation = 10.dp
+                            ),
+                            modifier = Modifier.fillMaxWidth(1f)
+                        ) {
+                            Text("Add Bill")
+                        }
+                    }
                 }
             }
         }

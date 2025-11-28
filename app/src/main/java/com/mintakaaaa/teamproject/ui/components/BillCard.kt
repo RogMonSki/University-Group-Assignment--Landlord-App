@@ -49,9 +49,6 @@ import kotlin.Long
 
 @Composable
 fun BillCard (
-    // pass in bill here...
-    // right now putting fake params in...
-//    overdue: Int // days overdue
     billId : Long,
     viewModel: LandlordViewModel,
     navController: NavHostController
@@ -193,7 +190,10 @@ fun BillCard (
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("Amount due")
-                    Text("£"+String.format("%.2f", amountDue.value- amountPaid.value ))
+                    Text(buildString {
+                        append("£")
+                        append(String.format("%.2f / %.2f", amountDue.value - amountPaid.value, amountDue.value))
+                    })
                 }
                 Row(
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -234,7 +234,6 @@ fun BillCard (
                             onCheckedChange = {
                                 checked = it
                                 if(checked){
-
                                     val updatedBill = bill?.copy(amountPaid = amountDue.value)
                                     viewModel.updateBill(updatedBill!!)
                                 }
@@ -250,7 +249,7 @@ fun BillCard (
 //                    Spacer(Modifier.weight(1f))
                     if (overdue > 0 && amountDue.value - amountPaid.value > 0) {
                         Button(
-                            onClick = { /*TODO*/ }, shape = RoundedCornerShape(5.dp),
+                            onClick = { navController.navigate("emailReminder/${bill?.billId}/${property?.propertyId}") }, shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF193371),
                                 contentColor = Color.White
@@ -269,7 +268,7 @@ fun BillCard (
                                 contentDescription = "A",
                                 tint = Color.White
                             )
-                            Text(text = "SEND REMINDER", modifier = Modifier.padding(start = 4.dp))
+                            Text(text = "Send reminder", modifier = Modifier.padding(start = 4.dp))
 
                         }
                     }
