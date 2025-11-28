@@ -33,18 +33,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            // Easy to get location (and will automatically update itself)
-            val location by geolocationManager.location.collectAsState(initial = null)
-            val addressName by geolocationManager.address.collectAsState(initial = null)
             TeamProjectTheme {
-                MainScreen()
+                MainScreen(geolocationManager)
             }
         }
     }
 }
 
 @Composable
-fun MainScreen() {
+fun MainScreen(geolocationManager: GeolocationManager) {
     val context = LocalContext.current
     val db = AppDatabase.getInstance(context)
     val repository = Repository(
@@ -56,7 +53,6 @@ fun MainScreen() {
         db.billCompanyDAO()
     )
     val viewModel: LandlordViewModel = viewModel(factory = LandlordViewModelFactory(repository))
-
     val navController = rememberNavController()
     Scaffold(
         bottomBar = { BottomNavigationBar(navController) }
@@ -93,7 +89,8 @@ fun MainScreen() {
                     EditPropertyScreen(
                         propertyId = propertyId,
                         navController = navController,
-                        viewModel = viewModel
+                        viewModel = viewModel,
+                        geolocationManager = geolocationManager
                     )
                 }
             }
@@ -179,10 +176,10 @@ fun MainScreen() {
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    TeamProjectTheme {
-        MainScreen()
-    }
-}
+//@Preview(showBackground = true)
+//@Composable
+//fun GreetingPreview() {
+//    TeamProjectTheme {
+//        MainScreen()
+//    }
+//}
