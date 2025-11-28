@@ -135,7 +135,9 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                         if (image.value != null) {
                             Spacer(Modifier.height(10.dp))
                             Row {
-                                Text("Bill image")
+                                Text("Bill image:")
+                            }
+                            Row {
                                 image.value?.let { uri ->
                                     Spacer(modifier = Modifier.height(16.dp))
                                     AsyncImage(

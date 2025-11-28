@@ -39,8 +39,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.screens.getDate
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
+import java.time.LocalDate
+import java.time.Month
+import kotlin.Long
+
 
 @Composable
 fun BillCard (
@@ -59,7 +64,7 @@ fun BillCard (
     val propertyName = rememberSaveable { mutableStateOf("") }
     val propertyID = rememberSaveable { mutableStateOf(0L) }
     val amountPaid = rememberSaveable { mutableStateOf(0.0) }
-
+    val replaced = rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(bill) {
         bill?.let{
             amountDue.value = it.amountDue
@@ -69,8 +74,38 @@ fun BillCard (
             billId.value = it.billId
             propertyID.value = it.propertyId
 
+
         }
     }
+    if(dueDate.value <= System.currentTimeMillis() ) {
+        val billsInChain by viewModel.getBill(propertyID.value, billCompanyID.value)
+            .collectAsState(initial = emptyList())
+        LaunchedEffect(billsInChain) {
+            var replacmentNeeded = true
+            billsInChain.forEach { b ->
+                if (b.dueDate > System.currentTimeMillis()) {
+                    replacmentNeeded = false
+                }
+            }
+            if(replacmentNeeded && !replaced.value){
+
+                bill?.let {
+                    val newBill = Bill(
+                        propertyId = it.propertyId,
+                        billCompanyId = it.billCompanyId,
+                        amountDue = it.amountDue,
+                        dueDate = addOneMonth(it.dueDate),
+                        photoUri = it.photoUri,
+                        notes= it.notes
+                    )
+                    viewModel.insertBill(newBill)
+                    replaced.value = true
+                }
+            }
+        }
+    }
+
+
     val billCompany by viewModel.getBillCompanyById(billCompanyID.value).collectAsState(initial = null)
     LaunchedEffect(billCompany) {
         billCompany?.let{
@@ -154,10 +189,10 @@ fun BillCard (
                     horizontalArrangement = Arrangement.SpaceBetween,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Amount due")
+                    Text("Amount paid")
                     Text(buildString {
                         append("£")
-                        append(String.format("%.2f / %.2f", amountDue.value - amountPaid.value, amountDue.value))
+                        append(String.format("%.2f / %.2f", amountPaid.value, amountDue.value))
                     })
                 }
                 Row(
@@ -246,6 +281,9 @@ fun BillCard (
         }
     }
 }
+
+
+
 fun ChooseColor(billType : String) : Color{
     if(billType == "Water"){
         return Color(0xFF097AD6)
@@ -262,6 +300,12 @@ fun ChooseColor(billType : String) : Color{
     else{
         return Color(0xFFFFFFFF)
     }
+}
+
+fun addOneMonth(dateMillis: Long) : Long {
+    var date = LocalDate.parse(getDate(dateMillis, "yyyy-MM-dd"))
+    date = date.plusMonths(1)
+    return date.toEpochDay() * 86400000L
 }
 
 

@@ -228,8 +228,20 @@ fun PropertyDetailsScreen(
             ) {
                 // for every bill in property, generate...
                 val bills by viewModel.getPropertyBills(propertyId).collectAsState(initial = emptyList())
-                bills.forEach { bill ->
-                    BillCard(bill.billId, viewModel,navController)
+                val billsSorted = bills.sortedBy{it.dueDate}
+                billsSorted.forEach { bill ->
+                    if(bill.dueDate > System.currentTimeMillis() || bill.amountDue > bill.amountPaid ) {
+                        BillCard(bill.billId, viewModel, navController)
+                    }
+                }
+                Text("Past Bills",
+                    color = Color(0xFF333333),
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold)
+                billsSorted.forEach { bill ->
+                    if(bill.dueDate <= System.currentTimeMillis() && bill.amountDue <= bill.amountPaid ) {
+                        BillCard(bill.billId, viewModel, navController)
+                    }
                 }
 
             }
