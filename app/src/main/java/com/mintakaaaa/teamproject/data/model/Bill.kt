@@ -20,7 +20,7 @@ import androidx.room.PrimaryKey
     onUpdate = CASCADE,
 )],
     // Slight speed-up from indexing by propertyId and billId, also allows for the UNIQUE constraint
-    indices = [Index(value = ["propertyId", "billCompanyId"], unique = true)])
+    indices = [Index(value = ["propertyId", "billCompanyId"], unique = false)])
 data class Bill(
     var propertyId: Long,
     var billCompanyId: Long,

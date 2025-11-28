@@ -42,6 +42,7 @@ import androidx.navigation.NavHostController
 import com.mintakaaaa.teamproject.screens.getDate
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
+
 @Composable
 fun BillCard (
     // pass in bill here...
@@ -72,8 +73,11 @@ fun BillCard (
             billId.value = it.billId
             propertyID.value = it.propertyId
 
+
         }
     }
+//    val billsInChain  by viewModel.getBillCompanyById(billCompanyID.value).collectAsState(null) &
+
     val billCompany by viewModel.getBillCompanyById(billCompanyID.value).collectAsState(initial = null)
     LaunchedEffect(billCompany) {
         billCompany?.let{
@@ -247,6 +251,9 @@ fun BillCard (
         }
     }
 }
+
+
+
 fun ChooseColor(billType : String) : Color{
     if(billType == "Water"){
         return Color(0xFF097AD6)

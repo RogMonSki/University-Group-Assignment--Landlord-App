@@ -28,7 +28,7 @@ import kotlinx.coroutines.launch
     Bill::class,
     TenantBill::class,
     User::class],
-    version = 1)
+    version = 2)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun tenantDAO(): TenantDAO
     abstract fun billCompanyDAO(): BillCompanyDAO
