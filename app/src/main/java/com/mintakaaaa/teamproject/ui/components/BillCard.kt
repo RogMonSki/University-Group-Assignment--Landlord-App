@@ -189,10 +189,10 @@ fun BillCard (
                     horizontalArrangement = Arrangement.SpaceBetween,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Amount due")
+                    Text("Amount paid")
                     Text(buildString {
                         append("£")
-                        append(String.format("%.2f / %.2f", amountDue.value - amountPaid.value, amountDue.value))
+                        append(String.format("%.2f / %.2f", amountPaid.value, amountDue.value))
                     })
                 }
                 Row(
