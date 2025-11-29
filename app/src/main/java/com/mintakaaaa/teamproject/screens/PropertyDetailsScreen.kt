@@ -51,6 +51,7 @@ fun PropertyDetailsScreen(
 
     val tenants by viewModel.getTenantsOfProperty(propertyId).collectAsState(initial = emptyList())
     val billCompanies by viewModel.getBillCompaniesOfProperty(propertyId).collectAsState(initial = emptyList())
+    val bills by viewModel.getPropertyBills(propertyId).collectAsState(initial = emptyList())
 
     Column(
         modifier = Modifier
@@ -151,8 +152,7 @@ fun PropertyDetailsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    /* TODO: Real number of tenants*/
-                    text = "Tenants (2)",
+                    text = "Tenants (${tenants.size})",
                     color = Color(0xFF333333),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
@@ -200,7 +200,7 @@ fun PropertyDetailsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Bills",
+                    text = "Bills (${bills.size})",
                     color = Color(0xFF333333),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
@@ -234,7 +234,6 @@ fun PropertyDetailsScreen(
                 modifier = Modifier.padding(10.dp)
             ) {
                 // for every bill in property, generate...
-                val bills by viewModel.getPropertyBills(propertyId).collectAsState(initial = emptyList())
                 val billsSorted = bills.sortedBy{it.dueDate}
                 billsSorted.forEach { bill ->
                     if(bill.dueDate > System.currentTimeMillis() || bill.amountDue > bill.amountPaid ) {
