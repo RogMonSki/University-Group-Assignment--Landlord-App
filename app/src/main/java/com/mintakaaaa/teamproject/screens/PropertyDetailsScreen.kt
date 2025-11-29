@@ -50,6 +50,7 @@ fun PropertyDetailsScreen(
     val property = properties.firstOrNull { it.propertyId == propertyId }
 
     val tenants by viewModel.getTenantsOfProperty(propertyId).collectAsState(initial = emptyList())
+    val billCompanies by viewModel.getBillCompaniesOfProperty(propertyId).collectAsState(initial = emptyList())
 
     Column(
         modifier = Modifier
@@ -116,8 +117,11 @@ fun PropertyDetailsScreen(
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 6.dp)
                     )
-                    /*TODO: for utility suppliers we will retrieve based on the bills of the property*/
-                    Text(text = "DUMMY: Octopus, Yorkshire Water, Wifinity")
+                    Text(text = if (billCompanies.isEmpty()) {
+                        "No utility suppliers added"
+                    } else {
+                        billCompanies.distinctBy { it.billCompanyId }.joinToString(", ") { it.companyName }
+                    })
 
                     Button(
                         onClick = { navController.navigate("editProperty/${propertyId}")},
