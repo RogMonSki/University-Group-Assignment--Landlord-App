@@ -65,8 +65,8 @@ fun PortfolioScreen(
     }
 
     var latLngPos = LatLng(
-        location?.latitude ?: 0.0,
-        location?.longitude ?: 0.0
+        location?.latitude ?: 53.3829,
+        location?.longitude ?: -1.4659
     )
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -172,8 +172,9 @@ fun PortfolioScreen(
                     latLngPos,
                     true,
                     propertyLocations,
+                    properties,
                     modifier = Modifier
-                        .height(250.dp)
+                        .height(300.dp)
                         .padding(all = 10.dp)
                 )
 

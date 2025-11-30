@@ -83,7 +83,7 @@ abstract class AppDatabase : RoomDatabase() {
 }
 
 private suspend fun seedPropertyWithTenants(propertyDao: PropertyDAO, tenantDao: TenantDAO): Long {
-    val propertyId = propertyDao.insertProperty(Property(address = "abc road", name = "cool house"))
+    val propertyId = propertyDao.insertProperty(Property(address = "1 Pisgah House Road", name = "cool house"))
 
     tenantDao.insertTenant(
         Tenant(

@@ -43,6 +43,7 @@ import com.mintakaaaa.teamproject.GeolocationManager
 import com.mintakaaaa.teamproject.ui.components.BillCard
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.components.TenantSmall
+import com.mintakaaaa.teamproject.data.model.Property
 import com.mintakaaaa.teamproject.ui.menus.Map
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
@@ -133,7 +134,7 @@ fun PropertyDetailsScreen(
                     )
                     /*TODO: for utility suppliers we will retrieve based on the bills of the property*/
                     Text(text = "DUMMY: Octopus, Yorkshire Water, Wifinity")
-                    println("YOGURT!!!: " + propertyAddress) // DEBUG print
+                    //println("YOGURT!!!: " + propertyAddress) // DEBUG print
                     Map(
                         location = userLocation,
                         propertyAddress,

@@ -32,7 +32,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.pm.ShortcutInfoCompat
-import com.mintakaaaa.teamproject.ui.components.NavBar
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.geometry.Offset
@@ -46,19 +45,16 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.*
 import com.google.maps.android.ktx.model.cameraPosition
 import com.mintakaaaa.teamproject.MainActivity
+import com.mintakaaaa.teamproject.data.model.Property
 import kotlinx.coroutines.coroutineScope
 
-
-/*
-        TODO! : -Loads of other stuff
-                -Add location map markers w/ property info on
-     */
 @Composable
 fun Map(
     location: Location?,
     startLocation: LatLng? = null,
     shouldFocusOnMe: Boolean = true,
     locations: MutableList<LatLng?> = mutableListOf(null),
+    properties: List<Property> = listOf<Property>(),
     modifier: Modifier = Modifier
 ){
     // Should only remember states that change
@@ -185,7 +181,6 @@ fun Map(
                     startLocationGained = true
                 }
             }
-
             locations.forEachIndexed { index, position ->
                 if (position != null) {
                     var position = LatLng(
@@ -193,9 +188,13 @@ fun Map(
                         position?.longitude ?: 0.0
                     )
 
+                    var addressTitle = ""
+                    if (properties != listOf<Property>()) {
+                        addressTitle = properties[index].address
+                    }
                     Marker(
                         state = MarkerState(position = position),
-                        title = "",
+                        title = addressTitle,
                         snippet = "",
 
                         // All marker attributes
@@ -206,7 +205,6 @@ fun Map(
                         rotation = (index * 45f),        // Rotation in degrees
                         visible = true,                  // Visibility
                         zIndex = index.toFloat(),        // Stack order
-
 
                     )
                 }
