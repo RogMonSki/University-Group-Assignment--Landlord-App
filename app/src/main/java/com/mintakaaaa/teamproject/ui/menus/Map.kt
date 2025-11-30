@@ -32,7 +32,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.pm.ShortcutInfoCompat
-import com.mintakaaaa.teamproject.MapStyle
 import com.mintakaaaa.teamproject.ui.components.NavBar
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
