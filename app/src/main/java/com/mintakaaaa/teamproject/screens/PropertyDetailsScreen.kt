@@ -42,8 +42,7 @@ import androidx.navigation.NavHostController
 import com.mintakaaaa.teamproject.GeolocationManager
 import com.mintakaaaa.teamproject.ui.components.BillCard
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
-import com.mintakaaaa.teamproject.ui.components.NavBar
-import com.mintakaaaa.teamproject.ui.components.TenantSmall
+import com.mintakaaaa.teamproject.components.TenantSmall
 import com.mintakaaaa.teamproject.ui.menus.Map
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
@@ -62,6 +61,8 @@ fun PropertyDetailsScreen(
     val propertyAddress = geoManager.getLatLngFromAddress(property?.address ?: "")
 
     val uriHandler = LocalUriHandler.current
+
+    val tenants by viewModel.getTenantsOfProperty(propertyId).collectAsState(initial = emptyList())
 
     Column(
         modifier = Modifier
@@ -210,8 +211,9 @@ fun PropertyDetailsScreen(
             ) {
                 Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     // for each tenant in property generate...
-                    TenantSmall()
-                    TenantSmall()
+                    tenants.forEach { tenant ->
+                        TenantSmall(navController, viewModel, tenant.tenantId)
+                    }
                 }
             }
 
@@ -254,14 +256,25 @@ fun PropertyDetailsScreen(
                 modifier = Modifier.padding(10.dp)
             ) {
                 // for every bill in property, generate...
-                BillCard(3)
-                BillCard(0)
+                val bills by viewModel.getPropertyBills(propertyId).collectAsState(initial = emptyList())
+                val billsSorted = bills.sortedBy{it.dueDate}
+                billsSorted.forEach { bill ->
+                    if(bill.dueDate > System.currentTimeMillis() || bill.amountDue > bill.amountPaid ) {
+                        BillCard(bill.billId, viewModel, navController)
+                    }
+                }
+                Text("Past Bills",
+                    color = Color(0xFF333333),
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold)
+                billsSorted.forEach { bill ->
+                    if(bill.dueDate <= System.currentTimeMillis() && bill.amountDue <= bill.amountPaid ) {
+                        BillCard(bill.billId, viewModel, navController)
+                    }
+                }
+
             }
         }
 
     }
-}
-
-fun convertAddressToLatLng(address : String) {
-
 }

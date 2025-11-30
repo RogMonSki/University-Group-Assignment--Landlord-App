@@ -216,10 +216,12 @@ fun PortfolioScreen(
             Icon(Icons.Default.Add, contentDescription = "Add")
         }
 
-        Button(onClick = { navController.navigate("mapTest") }) {
-            Text("Test Map")
-        }
-
-        Text("${user.userId}, email: ${user.emailText}")
+//        FloatingActionButton(
+//            onClick = { navController.navigate("tenantDetails/${3L}") },
+//            containerColor = Color(0xFF193371),
+//            contentColor = Color.White,,
+//            modifier = Modifier
+//                .align(Alignment)
+//        )
     }
 }

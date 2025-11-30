@@ -36,18 +36,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            // Easy to get location (and will automatically update itself)
-            val location by geolocationManager.location.collectAsState(initial = null)
-            val addressName by geolocationManager.address.collectAsState(initial = null)
             TeamProjectTheme {
-                MainScreen(location, geolocationManager)
+                MainScreen(geolocationManager)
             }
         }
     }
 }
 
 @Composable
-fun MainScreen(location: Location?, geoManager: GeolocationManager) {
+fun MainScreen(geolocationManager: GeolocationManager) {
     val context = LocalContext.current
     val db = AppDatabase.getInstance(context)
     val repository = Repository(
@@ -59,8 +56,8 @@ fun MainScreen(location: Location?, geoManager: GeolocationManager) {
         db.billCompanyDAO()
     )
     val viewModel: LandlordViewModel = viewModel(factory = LandlordViewModelFactory(repository))
-
     val navController = rememberNavController()
+    val location by geolocationManager.location.collectAsState(initial = null)
     Scaffold(
         bottomBar = { BottomNavigationBar(navController) }
     ) { paddingValues ->
@@ -70,9 +67,9 @@ fun MainScreen(location: Location?, geoManager: GeolocationManager) {
             modifier = Modifier.padding(paddingValues)
         ) {
             //Main bottom nav screens
-            composable("portfolio") { PortfolioScreen(navController, viewModel, location, geoManager) }
+            composable("portfolio") { PortfolioScreen(navController, viewModel, location, geolocationManager) }
             composable("bills") { BillsScreen(navController, viewModel) }
-            composable("dashboard") { DashboardScreen() }
+            composable("dashboard") { DashboardScreen(navController, viewModel) }
             composable("settings") { SettingsScreen(navController, viewModel) }
 
             //Property screens
@@ -86,7 +83,7 @@ fun MainScreen(location: Location?, geoManager: GeolocationManager) {
                         propertyId = propertyId,
                         viewModel = viewModel,
                         navController = navController,
-                        geoManager
+                        geolocationManager
                     )
                 }
             }
@@ -98,7 +95,8 @@ fun MainScreen(location: Location?, geoManager: GeolocationManager) {
                     EditPropertyScreen(
                         propertyId = propertyId,
                         navController = navController,
-                        viewModel = viewModel
+                        viewModel = viewModel,
+                        geolocationManager = geolocationManager
                     )
                 }
             }
@@ -122,6 +120,19 @@ fun MainScreen(location: Location?, geoManager: GeolocationManager) {
                     // todo; handle null
                 }
             }
+
+            // Tenant screens
+            composable("tenantDetails/{tenantId}") { backStackEntry ->
+                val tenantId = backStackEntry.arguments?.getString("tenantId")?.toLongOrNull()
+                if (tenantId != null) {
+                    TenantDetailsScreen(
+                        navController = navController,
+                        viewModel = viewModel,
+                        tenantId = tenantId
+                    )
+                }
+            }
+
             composable("addTenant/{propertyId}") { backStackEntry ->
                 val propertyId = backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
                 if (propertyId != null) {
@@ -132,12 +143,46 @@ fun MainScreen(location: Location?, geoManager: GeolocationManager) {
                     )
                 }
             }
+
+            composable("editTenant/{tenantId}") { backStackEntry ->
+                val tenantId = backStackEntry.arguments?.getString("tenantId")?.toLongOrNull()
+                if (tenantId != null) {
+                    EditTenantScreen(
+                        navController = navController,
+                        viewModel = viewModel,
+                        tenantId = tenantId
+                    )
+                }
+            }
+
             composable("addBill/{propertyId}") { backStackEntry ->
                 val propertyId =
                     backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
                 if (propertyId != null) {
-                    AddBillScreen(
+                    AddBill(
                         propertyId = propertyId,
+                        navController = navController,
+                        viewModel = viewModel
+                    )
+                }
+            }
+            composable("editBill/{billId}") { backStackEntry ->
+                val billId =
+                    backStackEntry.arguments?.getString("billId")?.toLongOrNull()
+                if (billId != null) {
+                    EditBill(
+                        billId = billId,
+                        navController = navController,
+                        viewModel = viewModel
+                    )
+                }
+            }
+            composable("viewBill/{billId}") { backStackEntry ->
+                val billId =
+                    backStackEntry.arguments?.getString("billId")?.toLongOrNull()
+                if (billId != null) {
+                    BillDetails(
+                        billID = billId,
                         navController = navController,
                         viewModel = viewModel
                     )
@@ -148,11 +193,10 @@ fun MainScreen(location: Location?, geoManager: GeolocationManager) {
     }
 }
 
-/*
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    TeamProjectTheme {
-        MainScreen()
-    }
-}*/
+//@Preview(showBackground = true)
+//@Composable
+//fun GreetingPreview() {
+//    TeamProjectTheme {
+//        MainScreen()
+//    }
+//}

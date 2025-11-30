@@ -19,15 +19,15 @@ import androidx.room.PrimaryKey
     onDelete = CASCADE,
     onUpdate = CASCADE,
 )],
-    // Slight speed-up from indexing by propertyId and billId, also allows for the UNIQUE constraint
-    indices = [Index(value = ["propertyId", "billCompanyId"], unique = true)])
+    // Slight speed-up from indexing by propertyId and billId
+    indices = [Index(value = ["propertyId", "billCompanyId"])])
 data class Bill(
     var propertyId: Long,
     var billCompanyId: Long,
     // Amount that all the property's tenants need to have payed
     var amountDue: Double,
 
-    val dueDate: Long, // epoch? idk
+    val dueDate: Long, // epoch
     val amountPaid: Double = 0.0,
     val reminderDate: Long? = null,
 

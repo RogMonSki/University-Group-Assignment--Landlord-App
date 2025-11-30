@@ -30,10 +30,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mintakaaaa.teamproject.ui.components.BillCard
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
-import com.mintakaaaa.teamproject.ui.components.NavBar
-import com.mintakaaaa.teamproject.ui.components.TenantSmall
+import com.mintakaaaa.teamproject.components.TenantSmall
 
 @Composable
 fun PropertyDetails(
@@ -135,8 +133,8 @@ fun PropertyDetails(
                 )) {
                 Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     // for each tenant in property generate...
-                    TenantSmall()
-                    TenantSmall()
+                    // TenantSmall()
+                    // TenantSmall()
                 }
             }
 
@@ -165,11 +163,9 @@ fun PropertyDetails(
 
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(10.dp)) {
                 // for every bill in property, generate...
-                BillCard(3)
-                BillCard(0)
+//                BillCard(3)
+//                BillCard(0)
             }
         }
-
-        NavBar()
     }
 }

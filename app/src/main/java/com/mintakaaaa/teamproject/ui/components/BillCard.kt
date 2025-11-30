@@ -1,6 +1,7 @@
 package com.mintakaaaa.teamproject.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
@@ -23,9 +25,12 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,56 +38,173 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
+import com.mintakaaaa.teamproject.data.model.Bill
+import com.mintakaaaa.teamproject.screens.getDate
+import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
+import java.time.LocalDate
+import java.time.Month
+import kotlin.Long
+
 
 @Composable
 fun BillCard (
-    // pass in bill here...
-    // right now putting fake params in...
-    overdue: Int // days overdue
+    billId : Long,
+    viewModel: LandlordViewModel,
+    navController: NavHostController
 ) {
     var checked by remember { mutableStateOf(false) }
+    val bill by viewModel.getBillById(billId).collectAsState(initial = null)
+    val amountDue = rememberSaveable { mutableStateOf(0.0) }
+    val dueDate = rememberSaveable { mutableStateOf(0L) }
+    val billCompanyID = rememberSaveable { mutableStateOf(0L) }
+    val billType = rememberSaveable { mutableStateOf("") }
+    val billCom = rememberSaveable { mutableStateOf("") }
+    val billId = rememberSaveable { mutableStateOf(0L) }
+    val propertyName = rememberSaveable { mutableStateOf("") }
+    val propertyID = rememberSaveable { mutableStateOf(0L) }
+    val amountPaid = rememberSaveable { mutableStateOf(0.0) }
+    val replaced = rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(bill) {
+        bill?.let{
+            amountDue.value = it.amountDue
+            amountPaid.value = it.amountPaid
+            dueDate.value = it.dueDate
+            billCompanyID.value = it.billCompanyId
+            billId.value = it.billId
+            propertyID.value = it.propertyId
 
-    Card(colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
-        modifier = Modifier.fillMaxWidth()) {
-        Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                imageVector = if (overdue > 0) Icons.Rounded.Warning else Icons.Rounded.CheckCircle,
-                contentDescription = if (overdue > 0) "Warning" else "Check",
-                tint = if (overdue > 0) Color(0xFFE42222) else Color(0xFF6BD561),
 
-                modifier = Modifier
-                    .size(30.dp)
-                    .align(Alignment.CenterVertically)
-                    .padding(end = 4.dp)
-            )
-            Text(text= if (overdue > 0) "3 days overdue" else "Paid", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.weight(1f))
-            Text(text = "Octopus",
-                Modifier
-                    .background(
-                        color = Color(0XFFFF71CF),
-                        shape = RoundedCornerShape(8.dp)
-                    )
-                    .padding(horizontal = 8.dp, vertical = 2.dp))
         }
+    }
+    if(dueDate.value <= System.currentTimeMillis() ) {
+        val billsInChain by viewModel.getBill(propertyID.value, billCompanyID.value)
+            .collectAsState(initial = emptyList())
+        LaunchedEffect(billsInChain) {
+            var replacmentNeeded = true
+            billsInChain.forEach { b ->
+                if (b.dueDate > System.currentTimeMillis()) {
+                    replacmentNeeded = false
+                }
+            }
+            if(replacmentNeeded && !replaced.value){
 
-        Column(
+                bill?.let {
+                    val newBill = Bill(
+                        propertyId = it.propertyId,
+                        billCompanyId = it.billCompanyId,
+                        amountDue = it.amountDue,
+                        dueDate = addOneMonth(it.dueDate),
+                        photoUri = it.photoUri,
+                        notes= it.notes
+                    )
+                    viewModel.insertBill(newBill)
+                    replaced.value = true
+                }
+            }
+        }
+    }
+
+
+    val billCompany by viewModel.getBillCompanyById(billCompanyID.value).collectAsState(initial = null)
+    LaunchedEffect(billCompany) {
+        billCompany?.let{
+            billType.value = it.billType
+            billCom.value = it.companyName
+        }
+    }
+    val property by viewModel.getPropertyById(propertyID.value).collectAsState(initial = null)
+    LaunchedEffect(property) {
+        property?.let{
+            propertyName.value = it.address
+        }
+    }
+
+    if(dueDate.value != 0L) {
+        val overdue = (System.currentTimeMillis() - dueDate.value)/ 86400000
+        Card(
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
+                .clickable { navController.navigate("viewBill/${billId.value}") }
         ) {
-            Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                Text("Amount due")
-                Text("£67.00")
+            Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if(amountDue.value - amountPaid.value > 0) {
+                    Icon(
+                        imageVector = if (overdue > 0) Icons.Rounded.Warning else Icons.Rounded.Warning,
+                        contentDescription = if (overdue > 0) "Warning" else "Due",
+                        tint = if (overdue > 0) Color(0xFFE42222) else Color(0xFFDEB50D),
+
+                        modifier = Modifier
+                            .size(30.dp)
+                            .align(Alignment.CenterVertically)
+                            .padding(end = 4.dp)
+                    )
+                }else{
+                    Icon(
+                        imageVector =Icons.Rounded.CheckCircle,
+                        contentDescription = "Check",
+                        tint = Color(0xFF6BD561),
+
+                        modifier = Modifier
+                            .size(30.dp)
+                            .align(Alignment.CenterVertically)
+                            .padding(end = 4.dp)
+                    )
+                }
+                if(amountDue.value - amountPaid.value > 0) {
+                    Text(
+                        text = if (overdue > 0) "${overdue} days overdue" else "Due",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }else{
+                    Text(
+                        text = "Paid",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Spacer(Modifier.weight(0.5f))
+                Text(propertyName.value)
+                Spacer(Modifier.weight(1f))
+                Text(
+                    text = billCom.value,
+                    Modifier
+                        .background(
+                            color = ChooseColor(billType.value),
+                            shape = RoundedCornerShape(8.dp)
+                        )
+                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                )
             }
-            Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                Text("Payment due")
-                Text("26/10/25")
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (overdue > 0) {
-                    Button(onClick = { /*TODO*/ }, shape = RoundedCornerShape(5.dp),
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Amount paid")
+                    Text(buildString {
+                        append("£")
+                        append(String.format("%.2f / %.2f", amountPaid.value, amountDue.value))
+                    })
+                }
+                Row(
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Payment due")
+                    Text(getDate(dueDate.value, "dd/MM/yyyy"))
+                }
+                Row(verticalAlignment = Alignment.CenterVertically){
+                    Button(
+                        onClick = { navController.navigate("editBill/${billId.value}") }, shape = RoundedCornerShape(5.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color(0xFF193371),
                             contentColor = Color.White
@@ -91,29 +213,99 @@ fun BillCard (
                             defaultElevation = 6.dp,
                             pressedElevation = 10.dp
                         ),
-                        modifier = Modifier.padding(top = 4.dp)
+                        modifier = Modifier
+                            .padding(top = 4.dp, start = 2.dp)
+
                     ) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.Send,
+                            imageVector = Icons.Filled.Edit,
                             contentDescription = "A",
                             tint = Color.White
                         )
-                        Text(text = "SEND REMINDER", modifier = Modifier.padding(start = 4.dp))
+                        Text(text = "Edit Bill", modifier = Modifier.padding(start = 4.dp))
+                    }
+                    if(amountDue.value > amountPaid.value) {
+                        Spacer(Modifier.weight(1f))
+                        Text(text = "Paid")
+                        Spacer(modifier = Modifier.width(10.dp))
+
+                        Switch(
+                            checked = checked,
+                            onCheckedChange = {
+                                checked = it
+                                if(checked){
+                                    val updatedBill = bill?.copy(amountPaid = amountDue.value)
+                                    viewModel.updateBill(updatedBill!!)
+                                }
+                                              },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Color(0xFF193371),
+                                checkedTrackColor = Color(0xFFC4C9D0)
+                            )
+                        )
                     }
                 }
-                Spacer(Modifier.weight(1f))
-                Text(text = "Paid")
-                Spacer(modifier = Modifier.width(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+//                    Spacer(Modifier.weight(1f))
+                    if (overdue > 0 && amountDue.value - amountPaid.value > 0) {
+                        Button(
+                            onClick = { navController.navigate("emailReminder/${bill?.billId}/${property?.propertyId}") }, shape = RoundedCornerShape(5.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF193371),
+                                contentColor = Color.White
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(
+                                defaultElevation = 6.dp,
+                                pressedElevation = 10.dp
+                            ),
+                            modifier = Modifier
+                                .padding(top = 4.dp, end = 2.dp)
+                                .fillMaxWidth(0.5f)
 
-                Switch(
-                    checked = checked,
-                    onCheckedChange = { checked = it },
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color(0xFF193371),
-                        checkedTrackColor = Color(0xFFC4C9D0)
-                    )
-                )
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.Send,
+                                contentDescription = "A",
+                                tint = Color.White
+                            )
+                            Text(text = "Send reminder", modifier = Modifier.padding(start = 4.dp))
+
+                        }
+                    }
+
+
+
+                }
+
             }
         }
     }
 }
+
+
+
+fun ChooseColor(billType : String) : Color{
+    if(billType == "Water"){
+        return Color(0xFF097AD6)
+    }
+    else if(billType == "Electric"){
+        return Color(0xFFF0E005)
+    }
+    else if(billType == "Internet"){
+        return Color(0XFFFF71CF)
+    }
+    else if(billType == "Gas"){
+        return Color(0xFFD61A09)
+    }
+    else{
+        return Color(0xFFFFFFFF)
+    }
+}
+
+fun addOneMonth(dateMillis: Long) : Long {
+    var date = LocalDate.parse(getDate(dateMillis, "yyyy-MM-dd"))
+    date = date.plusMonths(1)
+    return date.toEpochDay() * 86400000L
+}
+
+

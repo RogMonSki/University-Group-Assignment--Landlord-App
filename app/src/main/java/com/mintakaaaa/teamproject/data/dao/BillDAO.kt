@@ -5,6 +5,8 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
+import com.mintakaaaa.teamproject.data.dto.OwedProperty
+import com.mintakaaaa.teamproject.data.dto.SupplierSpending
 import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.data.model.BillCompany
 import com.mintakaaaa.teamproject.data.model.Property
@@ -16,13 +18,18 @@ interface BillDAO {
     fun getBills(): Flow<List<Bill>>
 
     @Query("SELECT * FROM bill WHERE billId = :billId")
-    fun getBillById(billId: Long): Flow<Bill>
+    fun getBillById(billId: Long): Flow<Bill?>
 
     @Query("SELECT * FROM bill WHERE propertyId = :propertyId")
     fun getPropertyBills(propertyId: Long): Flow<List<Bill>>
 
+
+
     @Query("SELECT * FROM bill WHERE propertyId = :propertyId AND billCompanyId = :billId")
     fun getBill(propertyId: Long, billId: Long): Flow<List<Bill>>
+
+    @Query("SELECT Count(billId) FROM Bill WHERE dueDate < :now")
+    fun getOverdueBillCount(now: Long = System.currentTimeMillis()): Int
 
     @Query("DELETE FROM bill WHERE propertyId = :propertyId AND billCompanyId = :billCompanyId")
     suspend fun deleteBillCompanyFromProperty(propertyId: Long, billCompanyId: Long)
@@ -36,6 +43,9 @@ interface BillDAO {
     @Update
     suspend fun updateBill(bill: Bill): Int
 
+    @Query("UPDATE bill SET amountPaid = :amountPaid WHERE billId = :billId")
+    suspend fun updateBillAmountPaid(billId: Long, amountPaid: Double)
+
     suspend fun addBillToProperty(property: Property, billCompany: BillCompany, amountOwed: Double, dueDate: Long) {
         val bill =
             Bill(property.propertyId, billCompany.billCompanyId, amountOwed, dueDate)
@@ -43,6 +53,27 @@ interface BillDAO {
             bill.billId = insertBill(bill)
         }
     }
+
+    @Query("""
+        SELECT c.companyName AS supplierName, SUM(b.amountPaid) AS total
+        FROM Bill b
+        JOIN BillCompany c ON b.billCompanyId = c.billCompanyId
+        GROUP BY b.billCompanyId
+        """)
+    fun getSpendingBySupplier(): Flow<List<SupplierSpending>>
+
+    @Query("""
+        SELECT
+            p.propertyId AS propertyId,
+            p.address AS address,
+            SUM(b.amountDue - b.amountPaid) AS totalOwed
+        FROM Bill b
+        JOIN Property p ON b.propertyId = p.propertyId
+        GROUP BY p.propertyId
+        HAVING totalOwed > 0
+        ORDER BY totalOwed DESC
+    """)
+    fun getOwedByProperty(): Flow<List<OwedProperty>>
 
     @Query("SELECT * FROM bill WHERE ABS(amountDue - :amountDue) < :tolerance")
     fun searchBillsByAmountDue(amountDue: Double, tolerance: Double): Flow<List<Bill>>
