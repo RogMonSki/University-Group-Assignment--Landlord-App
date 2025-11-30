@@ -1,5 +1,6 @@
 package com.mintakaaaa.teamproject.screens
 
+import android.location.Location
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -33,18 +35,39 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.google.android.gms.maps.model.LatLng
+import com.mintakaaaa.teamproject.GeolocationManager
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.ui.components.PropertyCard
 import com.mintakaaaa.teamproject.data.model.User
+import com.mintakaaaa.teamproject.ui.menus.Map
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
-fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewModel) {
+fun PortfolioScreen(
+    navController: NavHostController,
+    viewModel: LandlordViewModel,
+    location: Location?,
+    geoManager: GeolocationManager
+) {
     val user by viewModel.user.collectAsState(initial = User(userId = 0, contactText = "", paymentText = "", emailText = ""))
     val properties by viewModel.allProperties.collectAsState(initial = emptyList())
     var expandedPropertyId by remember { mutableStateOf<Long?>(null) }
+
+    var propertyLocations = mutableListOf<LatLng?>()
+
+    for (property in properties) {
+            propertyLocations.add(geoManager.getLatLngFromAddress(property.address))
+    }
+
+    var latLngPos = LatLng(
+        location?.latitude ?: 0.0,
+        location?.longitude ?: 0.0
+    )
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -139,6 +162,21 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
                     .padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                Text(
+                    text = "My Properties",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                )
+                Map(location,
+                    latLngPos,
+                    true,
+                    propertyLocations,
+                    modifier = Modifier
+                        .height(250.dp)
+                        .padding(all = 10.dp)
+                )
+
                 properties.forEach { property ->
                     PropertyCard(
                         property = property,

@@ -70,7 +70,7 @@ fun MainScreen(location: Location?, geoManager: GeolocationManager) {
             modifier = Modifier.padding(paddingValues)
         ) {
             //Main bottom nav screens
-            composable("portfolio") { PortfolioScreen(navController, viewModel) }
+            composable("portfolio") { PortfolioScreen(navController, viewModel, location, geoManager) }
             composable("bills") { BillsScreen(navController, viewModel) }
             composable("dashboard") { DashboardScreen() }
             composable("settings") { SettingsScreen(navController, viewModel) }

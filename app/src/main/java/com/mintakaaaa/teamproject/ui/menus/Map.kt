@@ -69,6 +69,7 @@ fun Map(
         currentLocation?.latitude ?: 0.0,
         currentLocation?.longitude ?: 0.0
     )
+    println("CURRENT LOCATION: " + location)
     var isMyLocationEnabled by remember {
         if (location != null) {
             mutableStateOf(true)
