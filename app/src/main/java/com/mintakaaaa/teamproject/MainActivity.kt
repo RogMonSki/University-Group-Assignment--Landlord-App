@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.navigation.compose.composable
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -19,13 +20,18 @@ import androidx.navigation.NavBackStackEntry
 import com.mintakaaaa.teamproject.ui.theme.TeamProjectTheme
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
+import com.mintakaaaa.teamproject.data.cloud.BackupRepository
+import com.mintakaaaa.teamproject.data.cloud.BackupViewModel
+import com.mintakaaaa.teamproject.data.cloud.BackupViewModelFactory
 import com.mintakaaaa.teamproject.navigation.BottomNavigationBar
 import com.mintakaaaa.teamproject.screens.*
 import com.mintakaaaa.teamproject.screens.SettingsScreen
 import com.mintakaaaa.teamproject.ui.menus.Map
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModelFactory
-
+import android.content.Context
+import java.util.UUID
+import androidx.core.content.edit
 
 class MainActivity : ComponentActivity() {
 
@@ -56,6 +62,10 @@ fun MainScreen(geolocationManager: GeolocationManager) {
         db.billCompanyDAO()
     )
     val viewModel: LandlordViewModel = viewModel(factory = LandlordViewModelFactory(repository))
+
+    val backupRepository = remember { BackupRepository(context) }
+    val backupViewModel: BackupViewModel = viewModel(factory = BackupViewModelFactory(backupRepository, repository))
+
     val navController = rememberNavController()
     val location by geolocationManager.location.collectAsState(initial = null)
     Scaffold(
@@ -70,7 +80,7 @@ fun MainScreen(geolocationManager: GeolocationManager) {
             composable("portfolio") { PortfolioScreen(navController, viewModel, location, geolocationManager) }
             composable("bills") { BillsScreen(navController, viewModel) }
             composable("dashboard") { DashboardScreen(navController, viewModel) }
-            composable("settings") { SettingsScreen(navController, viewModel) }
+            composable("settings") { SettingsScreen(navController, viewModel, backupViewModel) }
 
             //Property screens
             composable("addProperty") { AddPropertyScreen(navController, viewModel) }
@@ -193,10 +203,13 @@ fun MainScreen(geolocationManager: GeolocationManager) {
     }
 }
 
-//@Preview(showBackground = true)
-//@Composable
-//fun GreetingPreview() {
-//    TeamProjectTheme {
-//        MainScreen()
-//    }
-//}
+
+fun getUserId(context: Context): String {
+    val prefs = context.getSharedPreferences("user_prefs", Context.MODE_PRIVATE)
+    var userId = prefs.getString("user_id", null)
+    if (userId == null) {
+        userId = UUID.randomUUID().toString()
+        prefs.edit { putString("user_id", userId) }
+    }
+    return userId
+}
