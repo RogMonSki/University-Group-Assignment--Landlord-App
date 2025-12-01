@@ -11,6 +11,8 @@ import io.github.jan.supabase.storage.upload
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 class BackupRepository(private val context: Context) {
 
@@ -31,7 +33,7 @@ class BackupRepository(private val context: Context) {
 
         storage.from("user_backups").upload(path = path, file = file)
 
-        val now = Instant.now().toString()
+        val now = Instant.now().toString() // iso format, supabase wants datetime
         val new = BackupItem( // backup item represents a row in metadata table
             backup_key = userId,
             file_path = path,
@@ -54,7 +56,7 @@ class BackupRepository(private val context: Context) {
             filePath = inserted.file_path,
             title = inserted.title,
             description = inserted.description,
-            createdAt = inserted.created_at ?: now
+            createdAt = formatTimestamp(inserted.created_at)
         )
     }
 
@@ -76,7 +78,7 @@ class BackupRepository(private val context: Context) {
                 filePath = item.file_path,
                 title = item.title,
                 description = item.description,
-                createdAt = item.created_at ?: ""
+                createdAt = formatTimestamp(item.created_at)
             )
         }
     }
@@ -102,4 +104,11 @@ class BackupRepository(private val context: Context) {
     }
 }
 
+
+fun formatTimestamp(ts: String): String {
+    val instant = Instant.parse(ts)
+    val dt = instant.atZone(ZoneId.systemDefault()).toLocalDateTime()
+    val formatter = DateTimeFormatter.ofPattern("dd/MM/yy")
+    return dt.format(formatter)
+}
 

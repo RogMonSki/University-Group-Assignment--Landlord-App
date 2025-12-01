@@ -10,5 +10,5 @@ data class BackupItem(
     val file_path: String,
     val title: String = "",
     val description: String = "",
-    val created_at: String? = null
+    val created_at: String
 )

@@ -63,8 +63,7 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
     val backups by backupViewModel.backups.collectAsState()
     val userId = "123e4567-e89b-12d3-a456-426614174000"
 
-    // load backups when this composable enters composition
-    LaunchedEffect(userId) { backupViewModel.loadUserBackups(userId) }
+    val triedFetch = remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
         MenuHeader("Settings")
@@ -165,7 +164,10 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
             ) {
                 Column(Modifier.padding(10.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button(onClick = { /*TODO*/ }, shape = RoundedCornerShape(5.dp),
+                        Button(onClick = {
+                            triedFetch.value = true
+                            backupViewModel.loadUserBackups(userId)
+                        }, shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF193371),
                                 contentColor = Color.White
@@ -204,10 +206,13 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
                     }
                     Column() {
                         Text(text = "Backups", fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
-                        if (backups.isEmpty()) {
-                            Text("No backups available")
+                        if (!triedFetch.value) {
+                            Text("Try fetching backups")
+                        }
+                        else if (backups.isEmpty()) {
+                            Text("No backups found.")
                         } else {
-                            Column {
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 backups.forEach { backup ->
                                     BackupItemRow(backup)
                                 }
