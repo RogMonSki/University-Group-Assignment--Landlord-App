@@ -25,6 +25,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,13 +33,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import com.mintakaaaa.teamproject.components.BackupItemRow
+import com.mintakaaaa.teamproject.data.cloud.BackupRepository
+import com.mintakaaaa.teamproject.data.cloud.BackupViewModel
+import com.mintakaaaa.teamproject.data.cloud.BackupViewModelFactory
 import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
@@ -50,12 +57,16 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
     var contactText by remember(user) { mutableStateOf(user.contactText) }
     var paymentText by remember(user) { mutableStateOf(user.paymentText) }
 
-    var email by remember { mutableStateOf(user.emailText) }
-    var password by remember { mutableStateOf("") }
-    var passwordVisible by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val backupRepository = remember { BackupRepository(context) }
+    val backupViewModel: BackupViewModel = viewModel(factory = BackupViewModelFactory(backupRepository))
+    val backups by backupViewModel.backups.collectAsState()
+    val userId = "123e4567-e89b-12d3-a456-426614174000"
+
+    // load backups when this composable enters composition
+    LaunchedEffect(userId) { backupViewModel.loadUserBackups(userId) }
 
     Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
-
         MenuHeader("Settings")
 
         Column(modifier = Modifier
@@ -153,36 +164,6 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
                 ),
             ) {
                 Column(Modifier.padding(10.dp)) {
-                    Text(text = "Email", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-
-                    OutlinedTextField(
-                        value = email,
-                        onValueChange = { email = it },
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(top = 5.dp),
-                        placeholder = { Text("Email") },
-                        textStyle = TextStyle(fontSize = 16.sp),
-                        singleLine = false
-                    )
-
-                    Text(text = "Password", fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
-
-                    OutlinedTextField(
-                        value = password,
-                        onValueChange = { password = it },
-                        label = { Text("Password") },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                        trailingIcon = {
-                            val icon = if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff
-                            IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                                Icon(imageVector = icon, contentDescription = null)
-                            }
-                        }
-                    )
-
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Button(onClick = { /*TODO*/ }, shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
@@ -193,16 +174,16 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
                                 defaultElevation = 6.dp,
                                 pressedElevation = 10.dp
                             ),
-                            modifier = Modifier.padding(top = 4.dp).weight(1f)
+                            modifier = Modifier.weight(1f)
                         ) {
                             Icon(
-                                imageVector = Icons.Filled.Upload,
-                                contentDescription = "Export",
+                                imageVector = Icons.Filled.Download,
+                                contentDescription = "Fetch",
                                 tint = Color.White
                             )
-                            Text(text = "Export", modifier = Modifier.padding(start = 4.dp))
+                            Text(text = "Fetch Backups", modifier = Modifier.padding(start = 4.dp))
                         }
-                        Button(onClick = { /*TODO*/ }, shape = RoundedCornerShape(5.dp),
+                        Button(onClick = { backupViewModel.uploadBackup("landlord-db", userId, "TITL", "DESC") }, shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF193371),
                                 contentColor = Color.White
@@ -211,14 +192,26 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
                                 defaultElevation = 6.dp,
                                 pressedElevation = 10.dp
                             ),
-                            modifier = Modifier.padding(top = 4.dp).weight(1f)
+                            modifier = Modifier.weight(1f)
                         ) {
                             Icon(
-                                imageVector = Icons.Filled.Download,
-                                contentDescription = "Import",
+                                imageVector = Icons.Filled.Upload,
+                                contentDescription = "Export",
                                 tint = Color.White
                             )
-                            Text(text = "Import", modifier = Modifier.padding(start = 4.dp))
+                            Text(text = "Export Database", modifier = Modifier.padding(start = 4.dp))
+                        }
+                    }
+                    Column() {
+                        Text(text = "Backups", fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
+                        if (backups.isEmpty()) {
+                            Text("No backups available")
+                        } else {
+                            Column {
+                                backups.forEach { backup ->
+                                    BackupItemRow(backup)
+                                }
+                            }
                         }
                     }
                 }
