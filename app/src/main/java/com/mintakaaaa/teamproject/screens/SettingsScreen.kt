@@ -251,8 +251,10 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
                             Text("No backups found.")
                         } else {
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                backups.forEach { backup ->
-                                    BackupItemRow(
+                                backups
+                                    .sortedByDescending { it.createdAt } // latest first
+                                    .forEach { backup ->
+                                        BackupItemRow(
                                         backup = backup,
                                         onUse = { selected ->
                                             backupViewModel.restoreBackup(context, selected, viewModel)
@@ -262,7 +264,8 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
                                         },
                                         onDelete = { id ->
                                             backupViewModel.deleteBackup(backup.id)
-                                        })
+                                        }
+                                    )
                                 }
                             }
                         }
