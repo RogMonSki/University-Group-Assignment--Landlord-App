@@ -70,7 +70,7 @@ fun MainScreen(geolocationManager: GeolocationManager) {
             composable("portfolio") { PortfolioScreen(navController, viewModel, location, geolocationManager) }
             composable("bills") { BillsScreen(navController, viewModel) }
             composable("dashboard") { DashboardScreen(navController, viewModel) }
-            composable("settings") { SettingsScreen(navController, viewModel) }
+            composable("settings") { SettingsScreen(navController, viewModel, db) }
 
             //Property screens
             composable("addProperty") { AddPropertyScreen(navController, viewModel) }
@@ -192,11 +192,3 @@ fun MainScreen(geolocationManager: GeolocationManager) {
         }
     }
 }
-
-//@Preview(showBackground = true)
-//@Composable
-//fun GreetingPreview() {
-//    TeamProjectTheme {
-//        MainScreen()
-//    }
-//}

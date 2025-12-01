@@ -14,18 +14,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Upload
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
+
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,12 +33,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
+
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import com.mintakaaaa.teamproject.AppDatabase
 import com.mintakaaaa.teamproject.components.BackupItemRow
 import com.mintakaaaa.teamproject.data.cloud.BackupRepository
 import com.mintakaaaa.teamproject.data.cloud.BackupViewModel
@@ -51,7 +48,7 @@ import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
-fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewModel) {
+fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewModel, db: AppDatabase) {
     val user by viewModel.user.collectAsState(initial = User(userId = 0, contactText = "", paymentText = "", emailText= ""))
 
     var contactText by remember(user) { mutableStateOf(user.contactText) }
@@ -64,6 +61,8 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
     val userId = "123e4567-e89b-12d3-a456-426614174000"
 
     val triedFetch = remember { mutableStateOf(false) }
+
+
 
     Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
         MenuHeader("Settings")
@@ -214,7 +213,17 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
                         } else {
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 backups.forEach { backup ->
-                                    BackupItemRow(backup)
+                                    BackupItemRow(
+                                        backup = backup,
+                                        onUse = { selected ->
+                                            backupViewModel.restoreBackup(context, selected)
+                                        },
+                                        onUpdate = { updated ->
+                                            backupViewModel.updateBackupMetadata(updated)
+                                        },
+                                        onDelete = { id ->
+                                            backupViewModel.deleteBackup(backup.id)
+                                        })
                                 }
                             }
                         }
