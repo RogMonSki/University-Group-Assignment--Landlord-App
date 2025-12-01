@@ -18,8 +18,6 @@ import java.io.File
 import kotlin.collections.maxByOrNull
 import kotlin.collections.plus
 
-import kotlin.jvm.java
-
 class BackupViewModel(
     private val repository: BackupRepository,
     private val mainRepository: Repository
@@ -92,7 +90,6 @@ class BackupViewModel(
         }
     }
 
-
     fun restoreBackup(context: Context, backup: BackupVersion, landlordViewModel: LandlordViewModel) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
@@ -105,15 +102,15 @@ class BackupViewModel(
                     return@launch
                 }
 
-                AppDatabase.getInstance(context).close()
+                AppDatabase.getInstance(context).close() // close db while overwriting it
 
                 val dbFile = context.getDatabasePath("landlord-db")
+                backupFile.copyTo(dbFile, overwrite = true) // write to usual db from downloaded backup
 
-                backupFile.copyTo(dbFile, overwrite = true)
-                AppDatabase.resetInstance()
+                AppDatabase.resetInstance() // open up the db again and refresh all data
                 val db = AppDatabase.getInstance(context)
                 mainRepository.updateDAOSFromDb(db)
-                landlordViewModel.refreshAllData()
+                landlordViewModel.refreshAllData() // basically hot reload
 
                 withContext(Dispatchers.Main) {
                     Toast.makeText(context, "Backup restored successfully", Toast.LENGTH_SHORT).show()

@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Upload
+import androidx.compose.material3.AlertDialog
 
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -22,6 +23,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -36,13 +38,9 @@ import androidx.compose.ui.text.font.FontWeight
 
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import com.mintakaaaa.teamproject.AppDatabase
 import com.mintakaaaa.teamproject.components.BackupItemRow
-import com.mintakaaaa.teamproject.data.cloud.BackupRepository
 import com.mintakaaaa.teamproject.data.cloud.BackupViewModel
-import com.mintakaaaa.teamproject.data.cloud.BackupViewModelFactory
 import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
@@ -59,8 +57,8 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
 
     val triedFetch = remember { mutableStateOf(false) }
 
-
     val context = LocalContext.current
+    var showExportDialog by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
         MenuHeader("Settings")
@@ -182,7 +180,7 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
                             )
                             Text(text = "Fetch Backups", modifier = Modifier.padding(start = 4.dp))
                         }
-                        Button(onClick = { backupViewModel.uploadBackup("landlord-db", userId, "TITL", "DESC") }, shape = RoundedCornerShape(5.dp),
+                        Button(onClick = { showExportDialog = true  }, shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF193371),
                                 contentColor = Color.White
@@ -200,8 +198,47 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
                             )
                             Text(text = "Export Database", modifier = Modifier.padding(start = 4.dp))
                         }
+                        if (showExportDialog) {
+                            var title by remember { mutableStateOf("") }
+                            var description by remember { mutableStateOf("") }
+
+                            AlertDialog(
+                                onDismissRequest = { showExportDialog = false },
+                                title = { Text("Export Database") },
+                                text = {
+                                    Column {
+                                        OutlinedTextField(
+                                            value = title,
+                                            onValueChange = { title = it },
+                                            label = { Text("Version Title") },
+                                            singleLine = true
+                                        )
+                                        OutlinedTextField(
+                                            value = description,
+                                            onValueChange = { description = it },
+                                            label = { Text("Description") },
+                                            singleLine = false
+                                        )
+                                    }
+                                },
+                                confirmButton = {
+                                    Button(onClick = {
+                                        backupViewModel.uploadBackup("landlord-db", userId, title, description)
+                                        showExportDialog = false
+                                    }) {
+                                        Text("Export")
+                                    }
+                                },
+                                dismissButton = {
+                                    TextButton(onClick = { showExportDialog = false }) {
+                                        Text("Cancel")
+                                    }
+                                }
+                            )
+                        }
                     }
-                    Column() {
+
+                    Column {
                         Text(text = "Backups", fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
                         if (!triedFetch.value) {
                             Text("Try fetching backups")

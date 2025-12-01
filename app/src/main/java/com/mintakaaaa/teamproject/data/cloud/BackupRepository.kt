@@ -35,7 +35,7 @@ class BackupRepository(private val context: Context) {
         dbFile.copyTo(backupFile, overwrite = true)
 
         val path = "$userId/backup_${System.currentTimeMillis()}.db"
-        storage.from("user_backups").upload(path, backupFile)
+        storage.from("user_backups").upload(path, backupFile) // upload local temp file to cloud
 
         val now = Instant.now().toString() // iso format, supabase wants datetime
         val new = BackupItem( // backup item represents a row in metadata table
