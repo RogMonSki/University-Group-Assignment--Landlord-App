@@ -1,5 +1,6 @@
 package com.mintakaaaa.teamproject.screens
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -42,6 +43,7 @@ import androidx.navigation.NavHostController
 import com.mintakaaaa.teamproject.components.BackupItemRow
 import com.mintakaaaa.teamproject.data.cloud.BackupViewModel
 import com.mintakaaaa.teamproject.data.model.User
+import com.mintakaaaa.teamproject.getUserId
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
@@ -53,11 +55,13 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
     var paymentText by remember(user) { mutableStateOf(user.paymentText) }
 
     val backups by backupViewModel.backups.collectAsState()
-    val userId = "123e4567-e89b-12d3-a456-426614174000"
 
     val triedFetch = remember { mutableStateOf(false) }
 
     val context = LocalContext.current
+    val userId = getUserId(context)
+    Log.d("BACKUP", userId)
+
     var showExportDialog by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {

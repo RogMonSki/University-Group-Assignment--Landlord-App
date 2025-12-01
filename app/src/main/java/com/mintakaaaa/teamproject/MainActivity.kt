@@ -29,7 +29,9 @@ import com.mintakaaaa.teamproject.screens.SettingsScreen
 import com.mintakaaaa.teamproject.ui.menus.Map
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModelFactory
-
+import android.content.Context
+import java.util.UUID
+import androidx.core.content.edit
 
 class MainActivity : ComponentActivity() {
 
@@ -199,4 +201,15 @@ fun MainScreen(geolocationManager: GeolocationManager) {
 
         }
     }
+}
+
+
+fun getUserId(context: Context): String {
+    val prefs = context.getSharedPreferences("user_prefs", Context.MODE_PRIVATE)
+    var userId = prefs.getString("user_id", null)
+    if (userId == null) {
+        userId = UUID.randomUUID().toString()
+        prefs.edit { putString("user_id", userId) }
+    }
+    return userId
 }
