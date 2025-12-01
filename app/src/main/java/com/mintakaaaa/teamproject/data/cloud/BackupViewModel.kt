@@ -7,6 +7,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.mintakaaaa.teamproject.AppDatabase
+import com.mintakaaaa.teamproject.Repository
+import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,7 +20,10 @@ import kotlin.collections.plus
 
 import kotlin.jvm.java
 
-class BackupViewModel(private val repository: BackupRepository) : ViewModel() {
+class BackupViewModel(
+    private val repository: BackupRepository,
+    private val mainRepository: Repository
+) : ViewModel() {
 
     private val _backups = MutableStateFlow<List<BackupVersion>>(emptyList())
     val backups: StateFlow<List<BackupVersion>> get() = _backups as StateFlow<List<BackupVersion>>
@@ -88,7 +93,7 @@ class BackupViewModel(private val repository: BackupRepository) : ViewModel() {
     }
 
 
-    fun restoreBackup(context: Context, backup: BackupVersion) {
+    fun restoreBackup(context: Context, backup: BackupVersion, landlordViewModel: LandlordViewModel) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val backupFile = File(context.filesDir, "${backup.userId}-selected-backup.db")
@@ -107,6 +112,8 @@ class BackupViewModel(private val repository: BackupRepository) : ViewModel() {
                 backupFile.copyTo(dbFile, overwrite = true)
                 AppDatabase.resetInstance()
                 val db = AppDatabase.getInstance(context)
+                mainRepository.updateDAOSFromDb(db)
+                landlordViewModel.refreshAllData()
 
                 withContext(Dispatchers.Main) {
                     Toast.makeText(context, "Backup restored successfully", Toast.LENGTH_SHORT).show()
@@ -122,12 +129,15 @@ class BackupViewModel(private val repository: BackupRepository) : ViewModel() {
 }
 
 
-class BackupViewModelFactory(private val repository: BackupRepository) : ViewModelProvider.Factory {
+class BackupViewModelFactory(
+    private val backupRepository: BackupRepository,
+    private val mainRepository: Repository
+) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(BackupViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return BackupViewModel(repository) as T
+            return BackupViewModel(backupRepository, mainRepository) as T
         }
-        throw kotlin.IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+        throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }
 }

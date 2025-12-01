@@ -48,21 +48,19 @@ import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
-fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewModel, db: AppDatabase) {
+fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewModel, backupViewModel: BackupViewModel) {
     val user by viewModel.user.collectAsState(initial = User(userId = 0, contactText = "", paymentText = "", emailText= ""))
 
     var contactText by remember(user) { mutableStateOf(user.contactText) }
     var paymentText by remember(user) { mutableStateOf(user.paymentText) }
 
-    val context = LocalContext.current
-    val backupRepository = remember { BackupRepository(context) }
-    val backupViewModel: BackupViewModel = viewModel(factory = BackupViewModelFactory(backupRepository))
     val backups by backupViewModel.backups.collectAsState()
     val userId = "123e4567-e89b-12d3-a456-426614174000"
 
     val triedFetch = remember { mutableStateOf(false) }
 
 
+    val context = LocalContext.current
 
     Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
         MenuHeader("Settings")
@@ -216,7 +214,7 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
                                     BackupItemRow(
                                         backup = backup,
                                         onUse = { selected ->
-                                            backupViewModel.restoreBackup(context, selected)
+                                            backupViewModel.restoreBackup(context, selected, viewModel)
                                         },
                                         onUpdate = { updated ->
                                             backupViewModel.updateBackupMetadata(updated)

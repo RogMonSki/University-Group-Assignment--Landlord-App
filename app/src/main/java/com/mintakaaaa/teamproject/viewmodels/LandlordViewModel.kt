@@ -18,21 +18,33 @@ import com.mintakaaaa.teamproject.data.model.User
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlin.math.absoluteValue
 
 class LandlordViewModel(private val repository: Repository): ViewModel() {
 
-    val user = repository.getUser()
-    val allProperties = repository.getAllProperties()
-    val allBills = repository.getAllBills()
+    var user = repository.getUser()
+    var allProperties = repository.getAllProperties()
+    var allBills = repository.getAllBills()
 
-    val allTenants = repository.getAllTenants()
-    val allTenantBills: Flow<List<TenantBill>> = repository.getAllTenantBills()
+    var allTenants = repository.getAllTenants()
+    var allTenantBills: Flow<List<TenantBill>> = repository.getAllTenantBills()
 
-    val allBillCompanies: Flow<List<BillCompany>> = repository.getAllBillCompanies()
+    var allBillCompanies: Flow<List<BillCompany>> = repository.getAllBillCompanies()
 
-    val spendingBySupplier = repository.getSpendingBySupplier()
-    val owedProperties = repository.getOwedByProperty()
+    var spendingBySupplier = repository.getSpendingBySupplier()
+    var owedProperties = repository.getOwedByProperty()
+
+    fun refreshAllData() { // used for hot reload of db when importing a backup - dont need restart!
+        viewModelScope.launch {
+            user = repository.getUser()
+            allProperties = repository.getAllProperties()
+            allBills = repository.getAllBills()
+            allTenants= repository.getAllTenants()
+            allTenantBills = repository.getAllTenantBills()
+            allBillCompanies = repository.getAllBillCompanies()
+            spendingBySupplier = repository.getSpendingBySupplier()
+            owedProperties = repository.getOwedByProperty()
+        }
+    }
 
     //    EMAIL----------------------------------------------------------
     var emailPreviewData by mutableStateOf<EmailPreviewData?>(null)

@@ -49,9 +49,7 @@ class BackupRepository(private val context: Context) {
         // insert record into backups table for metadata and displaying
         val inserted: BackupItem = supabase
             .from("backups_table")
-            .insert(new) {
-                select() // returns inserted row
-            }
+            .insert(new) { select() }// using select returns inserted row
             .decodeSingle<BackupItem>()
 
         BackupVersion( // this thing is used to display on UI
@@ -67,12 +65,7 @@ class BackupRepository(private val context: Context) {
     suspend fun getUserBackups(userId: String): List<BackupVersion> = withContext(Dispatchers.IO) {
         val rows: List<BackupItem> = supabase
             .from("backups_table")
-            .select {
-                filter {
-                    BackupItem::backup_key eq userId // or
-//                eq("name", "The Shire")
-                }
-            }
+            .select { filter { BackupItem::backup_key eq userId } } // or eq("name", "The Shire")
             .decodeList<BackupItem>()
 
         rows.map { item ->
@@ -105,11 +98,10 @@ class BackupRepository(private val context: Context) {
 
     suspend fun downloadBackup(backup: BackupVersion, targetFile: File): Boolean {
         return try {
-            Log.d("BACKUP_RESTORE", "file path before download = ${backup.filePath}")
-            Log.d("BACKUP_RESTORE", "target file path before download = ${targetFile.path}")
-
+//            Log.d("BACKUP_RESTORE", "file path before download = ${backup.filePath}")
+//            Log.d("BACKUP_RESTORE", "target file path before download = ${targetFile.path}")
             val bytes = storage.from("user_backups").downloadAuthenticated(backup.filePath)
-            Log.d("BACKUP_RESTORE", "Downloaded size = ${bytes.size}")
+//            Log.d("BACKUP_RESTORE", "Downloaded size = ${bytes.size}")
             targetFile.writeBytes(bytes)
             true
         } catch (e: Exception) {
@@ -151,17 +143,12 @@ class BackupRepository(private val context: Context) {
     suspend fun deleteBackupById(id: Long) = withContext(Dispatchers.IO) {
         try {
             val row = supabase.from("backups_table")
-                .select{
-                    filter {
-                        BackupItem::id eq id
-                    }
-                }
+                .select{ filter { BackupItem::id eq id } }
                 .decodeSingleOrNull<BackupItem>()
 
             supabase.from("backups_table")
-                .delete {
-                    filter { BackupItem::id eq id }
-                }
+                .delete { filter { BackupItem::id eq id } }
+
             if (row != null) {
                 storage.from("user_backups").delete(listOf(row.file_path))
             }
