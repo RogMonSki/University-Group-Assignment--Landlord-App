@@ -138,7 +138,7 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     fun getTenantsOfProperty(propertyId: Long): Flow<List<Tenant>> =
         repository.getTenantsOfProperty(propertyId)
 
-    fun getTenantById(tenantId: Long): Flow<Tenant> =
+    fun getTenantById(tenantId: Long): Flow<Tenant?> =
         repository.getTenantById(tenantId)
 
     fun insertTenant(tenant: Tenant) {

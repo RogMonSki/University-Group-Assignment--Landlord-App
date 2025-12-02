@@ -105,7 +105,7 @@ class Repository(
     fun getTenantsByPropertyId(propertyId: Long): Flow<List<Tenant>> =
         tenantDao.getTenantsByPropertyId(propertyId)
 
-    fun getTenantById(tenantId: Long): Flow<Tenant> =
+    fun getTenantById(tenantId: Long): Flow<Tenant?> =
         tenantDao.getTenantById(tenantId)
 
     suspend fun insertTenant(tenant: Tenant) = tenantDao.insertTenant(tenant)

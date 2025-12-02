@@ -33,48 +33,51 @@ fun TenantSmall (
 ) {
     val tenant by viewModel.getTenantById(tenantId).collectAsState(initial = null)
 
-    Row(modifier = Modifier
-        .fillMaxWidth()
-        .background(
-            color = Color(0xFFFFFFFF),
-            shape = RoundedCornerShape(8.dp)
-        ),
-        verticalAlignment = Alignment.CenterVertically) {
-        Column(modifier = Modifier.weight(1f).clickable(
-            onClick = {
-                navController.navigate("tenantDetails/${tenantId}")
+    // Don't render anything if tenant is null (e.g., deleted)
+    tenant?.let { currentTenant ->
+        Row(modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                color = Color(0xFFFFFFFF),
+                shape = RoundedCornerShape(8.dp)
+            ),
+            verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f).clickable(
+                onClick = {
+                    navController.navigate("tenantDetails/${tenantId}")
+                }
+            )) {
+                Text(text = currentTenant.fullName)
+                Text(text = currentTenant.email, fontSize = 14.sp, color = Color(0xFF333333))
             }
-        )) {
-            tenant?.fullName?.let { Text(text = it) }
-            tenant?.email?.let { Text(text = it, fontSize = 14.sp, color = Color(0xFF333333)) }
-        }
 
-        OutlinedIconButton(
-            onClick = {
-                tenant?.let { navController.navigate("editTenant/${tenantId}") }
-            },
-            shape = RoundedCornerShape(5.dp),
-            border = BorderStroke(1.dp, Color.LightGray)
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Edit,
-                contentDescription = "Edit tenant",
-                tint = Color(0xFF363636)
-            )
-        }
+            OutlinedIconButton(
+                onClick = {
+                    navController.navigate("editTenant/${tenantId}")
+                },
+                shape = RoundedCornerShape(5.dp),
+                border = BorderStroke(1.dp, Color.LightGray)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Edit,
+                    contentDescription = "Edit tenant",
+                    tint = Color(0xFF363636)
+                )
+            }
 
-        OutlinedIconButton(
-            onClick = {
-                tenant?.let { viewModel.deleteTenant(it) }
-            },
-            shape = RoundedCornerShape(5.dp),
-            border = BorderStroke(1.dp, Color.LightGray)
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Delete,
-                contentDescription = "Remove tenant",
-                tint = Color(0xFFEB3130)
-            )
+            OutlinedIconButton(
+                onClick = {
+                    viewModel.deleteTenant(currentTenant)
+                },
+                shape = RoundedCornerShape(5.dp),
+                border = BorderStroke(1.dp, Color.LightGray)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Delete,
+                    contentDescription = "Remove tenant",
+                    tint = Color(0xFFEB3130)
+                )
+            }
         }
     }
 }
