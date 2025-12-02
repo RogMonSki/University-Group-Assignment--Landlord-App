@@ -95,7 +95,7 @@ private suspend fun seedPropertyWithTenants(propertyDao: PropertyDAO, tenantDao:
         Tenant(
             fullName = "aa bb",
             email = "abc@gmail.com",
-            phone = 249093534545L,
+            phone = "249093534545",
             notes = "lajdksjfo note",
             propertyId = propertyId
         )
@@ -105,7 +105,7 @@ private suspend fun seedPropertyWithTenants(propertyDao: PropertyDAO, tenantDao:
         Tenant(
             fullName = "cc dd",
             email = "fosfc@gmail.com",
-            phone = 2490909035L,
+            phone = "2490909035",
             notes = "alaklaklka notes",
             propertyId = propertyId
         )

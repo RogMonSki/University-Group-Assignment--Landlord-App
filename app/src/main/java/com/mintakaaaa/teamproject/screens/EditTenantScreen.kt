@@ -50,7 +50,7 @@ fun EditTenantScreen(navController: NavHostController, viewModel: LandlordViewMo
 
     val fullName = rememberSaveable { mutableStateOf("") }
     val email = rememberSaveable { mutableStateOf("") }
-    val phone = rememberSaveable { mutableLongStateOf(0L) }
+    val phone = rememberSaveable { mutableStateOf("") }
     val notes = rememberSaveable { mutableStateOf("") }
     val selectedPropertyId = rememberSaveable { mutableStateOf<Long?>(null) }
 
@@ -63,7 +63,7 @@ fun EditTenantScreen(navController: NavHostController, viewModel: LandlordViewMo
             if (fullName.value.isEmpty()) {
                 fullName.value = t.fullName
                 email.value = t.email
-                phone.longValue = t.phone
+                phone.value = t.phone
                 notes.value = t.notes ?: ""
                 selectedPropertyId.value = t.propertyId
             }
@@ -194,8 +194,8 @@ fun EditTenantScreen(navController: NavHostController, viewModel: LandlordViewMo
             }
             Row {
                 OutlinedTextField(
-                    value = if (phone.longValue != 0L) phone.longValue.toString() else "",
-                    onValueChange = { phone.longValue = it.toLongOrNull() ?: 0L },
+                    value = if (phone.value != "") phone.value else "",
+                    onValueChange = { phone.value = it },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -247,16 +247,16 @@ fun EditTenantScreen(navController: NavHostController, viewModel: LandlordViewMo
                     onClick = {
                         val fullName = fullName.value
                         val email = email.value
-                        val phone = phone.longValue
+                        val phone = phone.value
                         val notes = notes.value.ifBlank { null }
                         val propertyId = selectedPropertyId.value
 
-                        if (tenant != null && fullName.isNotBlank() && email.isNotBlank() && phone != 0.toLong() && propertyId != null) {
+                        if (tenant != null && fullName.isNotBlank() && email.isNotBlank() && phone != "" && propertyId != null) {
                             val updatedTenant = tenant?.copy(
                                 fullName = fullName,
                                 email = email,
                                 phone = phone,
-                                notes = notes,
+                                notes = notes ?: "",
                                 propertyId = propertyId
                             )
                             viewModel.updateTenant(updatedTenant!!)

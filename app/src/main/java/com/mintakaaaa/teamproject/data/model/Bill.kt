@@ -32,7 +32,7 @@ data class Bill(
     val reminderDate: Long? = null,
 
     val photoUri: String? = null,
-    val notes: String? = null,
+    val notes: String = "",
     @PrimaryKey(autoGenerate = true)
     // Needed so that the tenants can reference it
     var billId: Long = 0
