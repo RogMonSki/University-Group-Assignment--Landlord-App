@@ -64,6 +64,8 @@ fun PropertyDetailsScreen(
     val uriHandler = LocalUriHandler.current
 
     val tenants by viewModel.getTenantsOfProperty(propertyId).collectAsState(initial = emptyList())
+    val billCompanies by viewModel.getBillCompaniesOfProperty(propertyId).collectAsState(initial = emptyList())
+    val bills by viewModel.getPropertyBills(propertyId).collectAsState(initial = emptyList())
 
     Column(
         modifier = Modifier
@@ -132,8 +134,12 @@ fun PropertyDetailsScreen(
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 6.dp)
                     )
-                    /*TODO: for utility suppliers we will retrieve based on the bills of the property*/
-                    Text(text = "DUMMY: Octopus, Yorkshire Water, Wifinity")
+
+                    Text(text = if (billCompanies.isEmpty()) {
+                        "No utility suppliers added"
+                    } else {
+                        billCompanies.distinctBy { it.billCompanyId }.joinToString(", ") { it.companyName }
+                    })
                     //println("YOGURT!!!: " + propertyAddress) // DEBUG print
                     Map(
                         location = userLocation,
@@ -222,7 +228,7 @@ fun PropertyDetailsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Bills",
+                    text = "Bills (${bills.size})",
                     color = Color(0xFF333333),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold

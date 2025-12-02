@@ -46,6 +46,7 @@ import com.mintakaaaa.teamproject.ui.components.PropertyCard
 import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.ui.menus.Map
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
+import androidx.compose.runtime.LaunchedEffect
 
 @Composable
 fun PortfolioScreen(
@@ -179,10 +180,51 @@ fun PortfolioScreen(
                 )
 
                 properties.forEach { property ->
+                    val tenants by viewModel.getTenantsOfProperty(property.propertyId)
+                        .collectAsState(initial = emptyList())
+                    val bills by viewModel.getPropertyBills(property.propertyId)
+                        .collectAsState(initial = emptyList())
+                    val uniqueSuppliers = bills.map { it.billCompanyId }.distinct().size
+                    val outstandingBalance = bills.sumOf { it.amountDue - it.amountPaid }
+                    val currentTime = System.currentTimeMillis()
+                    val overdueBillsCount = bills.count {
+                        it.dueDate < currentTime && it.amountPaid < it.amountDue
+                    }
+
+                    // Calculate distance to property
+                    var distanceText by remember { mutableStateOf<String?>(null) }
+                    LaunchedEffect(location, property.address) {
+                        if (location != null) {
+                            try {
+                                val propertyAddress = geoManager.getAddressFromName(property.address)
+                                if (propertyAddress != null) {
+                                    val propertyLocation = Location("").apply {
+                                        latitude = propertyAddress.latitude
+                                        longitude = propertyAddress.longitude
+                                    }
+                                    val distanceMeters = location.distanceTo(propertyLocation)
+                                    val distanceKm = distanceMeters / 1000
+                                    distanceText = if (distanceKm < 1) {
+                                        "${distanceMeters.toInt()}m"
+                                    } else {
+                                        "${"%.1f".format(distanceKm)}km"
+                                    }
+                                }
+                            } catch (e: Exception) {
+                                distanceText = null
+                            }
+                        }
+                    }
+
                     PropertyCard(
                         property = property,
-                        actionNeeded = false,
+                        actionNeeded = overdueBillsCount > 0,
                         expanded = expandedPropertyId == property.propertyId,
+                        tenantCount = tenants.size,
+                        supplierCount = uniqueSuppliers,
+                        outstandingBalance = outstandingBalance,
+                        overdueBillsCount = overdueBillsCount,
+                        distanceToUser = distanceText,
                         onToggleExpand = {
                             expandedPropertyId = if (expandedPropertyId == property.propertyId) {
                                 null  // collapse if already expanded
