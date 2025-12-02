@@ -106,7 +106,8 @@ fun MainScreen(geolocationManager: GeolocationManager) {
                         propertyId = propertyId,
                         navController = navController,
                         viewModel = viewModel,
-                        geolocationManager = geolocationManager
+                        geolocationManager = geolocationManager,
+                        location = location
                     )
                 }
             }

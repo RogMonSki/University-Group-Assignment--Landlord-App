@@ -33,11 +33,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.*
 import androidx.compose.ui.geometry.Offset
 import androidx.core.content.ContextCompat
 import com.google.android.gms.maps.CameraUpdate
 import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.model.BitmapDescriptor
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.CameraPosition
@@ -55,6 +57,7 @@ fun Map(
     shouldFocusOnMe: Boolean = true,
     locations: MutableList<LatLng?> = mutableListOf(null),
     properties: List<Property> = listOf<Property>(),
+    markerOnCamera: Boolean = false,
     modifier: Modifier = Modifier
 ){
     // Should only remember states that change
@@ -110,7 +113,7 @@ fun Map(
                     startLocation.latitude,
                     startLocation.longitude
                 ), // Given start location
-                18f,
+                15f,
             )
             startLocationGained = true
         } else {
@@ -167,6 +170,7 @@ fun Map(
                 }
                 true
             },
+
         ) {
             // Moves camera to start position once finally obtained, since
             //  it can sometimes be obtained after the composable has loaded initially
@@ -181,6 +185,11 @@ fun Map(
                     startLocationGained = true
                 }
             }
+
+            if (markerOnCamera) {
+                Marker(state = MarkerState(position = cameraPositionState.position.target))
+            }
+
             locations.forEachIndexed { index, position ->
                 if (position != null) {
                     var position = LatLng(
@@ -212,6 +221,13 @@ fun Map(
 
 
         }
+//            Column (
+//                modifier = modifier.fillMaxSize(),
+//                horizontalAlignment = Alignment.CenterHorizontally,
+//                verticalArrangement = Arrangement.Center
+//            ) {
+//                Marker (state = MarkerState(position = cameraPositionState.position.target))
+//            }
 
     }
 }

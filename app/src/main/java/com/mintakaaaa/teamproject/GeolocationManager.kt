@@ -95,6 +95,8 @@ class GeolocationManager(mainActivity: Activity, private val registry: ActivityR
         }
     }
 
+    //Public access to the address from whatever latlang
+
 
     var hasPermission: Boolean? = null
         private set
@@ -227,4 +229,16 @@ class GeolocationManager(mainActivity: Activity, private val registry: ActivityR
         }
 
     }
+
+    fun getAddressFromLatLng(location: LatLng): Address? {
+
+        var address: MutableList<Address>? = geocoder.getFromLocation(location.latitude, location.longitude, 1)
+
+        if (address == null) {
+            return null
+        } else {
+            return address[0]
+        }
+    }
+
 }
