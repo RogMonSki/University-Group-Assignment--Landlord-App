@@ -1,5 +1,6 @@
 package com.mintakaaaa.teamproject.screens
 
+import android.location.Location
 import androidx.compose.material3.Text
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -7,9 +8,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -28,26 +32,36 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusModifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.mintakaaaa.teamproject.GeolocationManager
 import com.mintakaaaa.teamproject.ui.components.BillCard
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.components.TenantSmall
+import com.mintakaaaa.teamproject.data.model.Property
+import com.mintakaaaa.teamproject.ui.menus.Map
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
 fun PropertyDetailsScreen(
+    userLocation: Location?,
     propertyId: Long,
     viewModel: LandlordViewModel,
-    navController: NavHostController
+    navController: NavHostController,
+    geoManager: GeolocationManager
 ) {
     val properties by viewModel.allProperties
         .collectAsState(initial = emptyList())
 
     val property = properties.firstOrNull { it.propertyId == propertyId }
+    val propertyAddress = geoManager.getLatLngFromAddress(property?.address ?: "")
+
+    val uriHandler = LocalUriHandler.current
 
     val tenants by viewModel.getTenantsOfProperty(propertyId).collectAsState(initial = emptyList())
     val billCompanies by viewModel.getBillCompaniesOfProperty(propertyId).collectAsState(initial = emptyList())
@@ -91,7 +105,9 @@ fun PropertyDetailsScreen(
                         }
                         Spacer(Modifier.weight(1f))
                         OutlinedIconButton(
-                            onClick = { /*TODO*/ },
+                            onClick = {
+                                uriHandler.openUri("http://maps.google.com/?q=${propertyAddress?.latitude}, ${propertyAddress?.longitude}")
+                            },
                             shape = RoundedCornerShape(5.dp),
                             border = BorderStroke(1.dp, Color.LightGray)
                         ) {
@@ -118,11 +134,23 @@ fun PropertyDetailsScreen(
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 6.dp)
                     )
+
                     Text(text = if (billCompanies.isEmpty()) {
                         "No utility suppliers added"
                     } else {
                         billCompanies.distinctBy { it.billCompanyId }.joinToString(", ") { it.companyName }
                     })
+                    //println("YOGURT!!!: " + propertyAddress) // DEBUG print
+                    Map(
+                        location = userLocation,
+                        propertyAddress,
+                        false,
+                        mutableListOf(propertyAddress),
+                        modifier = Modifier
+                            .height(250.dp)
+                            .padding(all = 10.dp)
+
+                    )
 
                     Button(
                         onClick = { navController.navigate("editProperty/${propertyId}")},
@@ -234,6 +262,7 @@ fun PropertyDetailsScreen(
                 modifier = Modifier.padding(10.dp)
             ) {
                 // for every bill in property, generate...
+                val bills by viewModel.getPropertyBills(propertyId).collectAsState(initial = emptyList())
                 val billsSorted = bills.sortedBy{it.dueDate}
                 billsSorted.forEach { bill ->
                     if(bill.dueDate > System.currentTimeMillis() || bill.amountDue > bill.amountPaid ) {

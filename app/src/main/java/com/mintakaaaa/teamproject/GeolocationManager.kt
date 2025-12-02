@@ -13,6 +13,7 @@ import com.google.android.gms.location.CurrentLocationRequest
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.tasks.Task
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -93,6 +94,8 @@ class GeolocationManager(mainActivity: Activity, private val registry: ActivityR
             getAddressFromLocation(it)
         }
     }
+
+    //Public access to the address from whatever latlang
 
 
     var hasPermission: Boolean? = null
@@ -205,4 +208,37 @@ class GeolocationManager(mainActivity: Activity, private val registry: ActivityR
         }
         return address
     }
+
+    fun getLatLngFromAddress(addressName: String): LatLng? {
+
+        try {
+            var address: MutableList<Address>? = geocoder.getFromLocationName(addressName, 1)
+
+            if (address == null) {
+                return null
+            }
+
+            var desiredAddress = address[(0)]
+
+            return LatLng(
+                desiredAddress.latitude,
+                desiredAddress.longitude
+            )
+        } catch (e:Exception) {
+            return null
+        }
+
+    }
+
+    fun getAddressFromLatLng(location: LatLng): Address? {
+
+        var address: MutableList<Address>? = geocoder.getFromLocation(location.latitude, location.longitude, 1)
+
+        if (address == null) {
+            return null
+        } else {
+            return address[0]
+        }
+    }
+
 }

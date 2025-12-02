@@ -17,12 +17,12 @@ import kotlinx.coroutines.flow.Flow
 // would make separate repositories for different things like payment, users, etc.
 // for now just chucking everything in one
 class Repository(
-    private val userDao: UserDAO,
-    private val tenantDao: TenantDAO,
-    private val tenantBillDao: TenantBillDAO,
-    private val propertyDao: PropertyDAO,
-    private val billDao: BillDAO,
-    private val billCompanyDao: BillCompanyDAO
+    private var userDao: UserDAO,
+    private var tenantDao: TenantDAO,
+    private var tenantBillDao: TenantBillDAO,
+    private var propertyDao: PropertyDAO,
+    private var billDao: BillDAO,
+    private var billCompanyDao: BillCompanyDAO
 ) {
 
     fun getUser(): Flow<User> = userDao.getUser()
@@ -33,10 +33,18 @@ class Repository(
     fun getAllTenantBills(): Flow<List<TenantBill>> = tenantBillDao.getAllTenantBills()
     fun getAllBillCompanies(): Flow<List<BillCompany>> = billCompanyDao.getAllBillCompanies()
 
+    fun updateDAOSFromDb(db: AppDatabase) { // needed for hotreload of DB after importing a backup
+        userDao = db.userDAO()
+        tenantDao = db.tenantDAO()
+        tenantBillDao = db.tenantBillDAO()
+        propertyDao = db.propertyDAO()
+        billDao = db.billDAO()
+        billCompanyDao = db.billCompanyDAO()
+    }
+
     //    USERS----------------------------------------------------------
     suspend fun addUser(user: User) {
         userDao.addUser(user)
-        // supabaseClient.insertUser(user) example of where API calls go... TODO much later
     }
 
     suspend fun updateUser(user: User) {

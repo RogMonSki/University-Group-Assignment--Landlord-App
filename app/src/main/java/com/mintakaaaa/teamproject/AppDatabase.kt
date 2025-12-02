@@ -28,7 +28,7 @@ import kotlinx.coroutines.launch
     Bill::class,
     TenantBill::class,
     User::class],
-    version = 3)
+    version = 4)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun tenantDAO(): TenantDAO
     abstract fun billCompanyDAO(): BillCompanyDAO
@@ -41,6 +41,11 @@ abstract class AppDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
+        fun resetInstance() {
+            INSTANCE?.close()
+            INSTANCE = null
+        }
+
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -48,6 +53,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "landlord-db"
                 )
+                    .setJournalMode(JournalMode.TRUNCATE)
                     .fallbackToDestructiveMigration(true)
                     .addCallback(object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) {
@@ -83,13 +89,13 @@ abstract class AppDatabase : RoomDatabase() {
 }
 
 private suspend fun seedPropertyWithTenants(propertyDao: PropertyDAO, tenantDao: TenantDAO): Long {
-    val propertyId = propertyDao.insertProperty(Property(address = "abc road", name = "cool house"))
+    val propertyId = propertyDao.insertProperty(Property(address = "1 Pisgah House Road", name = "cool house"))
 
     tenantDao.insertTenant(
         Tenant(
             fullName = "aa bb",
             email = "abc@gmail.com",
-            phone = 249093534545L,
+            phone = "249093534545",
             notes = "lajdksjfo note",
             propertyId = propertyId
         )
@@ -99,7 +105,7 @@ private suspend fun seedPropertyWithTenants(propertyDao: PropertyDAO, tenantDao:
         Tenant(
             fullName = "cc dd",
             email = "fosfc@gmail.com",
-            phone = 2490909035L,
+            phone = "2490909035",
             notes = "alaklaklka notes",
             propertyId = propertyId
         )

@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     id("com.google.devtools.ksp")
+    kotlin("plugin.serialization") version "2.0.21"
 }
 
 android {
@@ -68,4 +69,29 @@ dependencies {
     implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
     implementation("androidx.navigation:navigation-compose:2.9.6")
     implementation("io.coil-kt:coil-compose:2.5.0")
+
+    // Jetpack Compose BOM for version alignment
+    implementation(platform("androidx.compose:compose-bom:2025.07.00"))
+    // Google Maps Compose - The star of our show
+    implementation("com.google.maps.android:maps-compose:4.3.3")
+    // Google Play Services Maps
+    implementation("com.google.android.gms:play-services-maps:19.2.0")
+    // Location Services for GPS functionality
+    implementation("com.google.android.gms:play-services-location:21.3.0")
+    // Permissions handling made easy
+    implementation("com.google.accompanist:accompanist-permissions:0.32.0")
+    implementation("io.coil-kt:coil-compose:2.5.0")
+
+
+    /////////////////////////////////// CLOUD DB RELATED
+    implementation(platform("io.github.jan-tennert.supabase:bom:2.5.4"))
+
+    implementation("io.github.jan-tennert.supabase:gotrue-kt")
+    implementation("io.github.jan-tennert.supabase:postgrest-kt")
+    implementation("io.github.jan-tennert.supabase:realtime-kt")
+    implementation("io.github.jan-tennert.supabase:storage-kt")
+
+    implementation("io.ktor:ktor-client-okhttp:2.3.4")
+
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.0")
 }

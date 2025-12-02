@@ -161,14 +161,12 @@ fun TenantDetailsScreen(navController: NavHostController, viewModel: LandlordVie
                         fontWeight = FontWeight.Medium
                     )
                     Spacer(Modifier.height(8.dp))
-                    tenant?.phone?.let {
-                        Text(
-                            text = it.toString(),
-                            color = Color.Black,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
+                    Text(
+                        text = tenant?.phone ?: "",
+                        color = Color.Black,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
 

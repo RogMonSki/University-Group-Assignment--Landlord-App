@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.platform.LocalContext
 import android.content.Intent
+import android.location.Location
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -52,7 +53,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.AlertDialog
+import androidx.compose.ui.geometry.Offset
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.MapProperties
+import com.google.maps.android.compose.MapType
+import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.MarkerState
+import com.google.maps.android.compose.rememberCameraPositionState
 import com.mintakaaaa.teamproject.GeolocationManager
+import com.mintakaaaa.teamproject.ui.menus.Map
 import kotlinx.coroutines.runBlocking
 
 @Composable
@@ -60,7 +72,8 @@ fun EditPropertyScreen(
     propertyId: Long,
     navController: NavHostController,
     viewModel: LandlordViewModel,
-    geolocationManager: GeolocationManager
+    geolocationManager: GeolocationManager,
+    location: Location?
 ) {
     val property by viewModel.getPropertyById(propertyId).collectAsState(initial = null)
     var address by rememberSaveable { mutableStateOf("") }
@@ -70,6 +83,14 @@ fun EditPropertyScreen(
     var propertyImageUri by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     val userAddress by geolocationManager.address.collectAsState(null)
+    //val location by geolocationManager.location.collectAsState(null)
+    var hiddenMap by remember {mutableStateOf(true)}
+    var markerLocation by remember {mutableStateOf(null)}
+
+    var latLngPos = LatLng(
+        location?.latitude ?: 0.0,
+        location?.longitude ?: 0.0
+    )
 
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -89,6 +110,62 @@ fun EditPropertyScreen(
     }
 
     var showDeleteDialog by remember { mutableStateOf(false) }
+
+    // ---MAP---
+    var isMyLocationEnabled by remember {
+        if (location != null) {
+            mutableStateOf(true)
+        } else {
+            mutableStateOf(false)
+        }
+    }
+
+    // Const settings
+    val mapType = MapType.NORMAL
+    val isTrafficEnabled = false
+    val isIndoorEnabled = true
+    val isBuildingsEnabled = true
+    val minZoomPreference = 2f
+    val maxZoomPreference = 20f
+
+    // UI Settings constants
+    val zoomControlsEnabled = false
+    val zoomGesturesEnabled = true
+    val scrollGesturesEnabled = true
+    val tiltGesturesEnabled = true
+    val rotationGesturesEnabled = true
+    val scrollGesturesEnabledDuringRotateOrZoom = true
+    val mapToolbarEnabled = true
+    val compassEnabled = true
+    val myLocationButtonEnabled = true
+    val indoorLevelPickerEnabled = false
+
+    // Set as remember as otherwise it would be reset to false every
+    //  update, making it useless
+    var startLocationGained by remember { mutableStateOf(false) }
+
+    // Setting camera position and giving it an initial value of Sheffield
+    // Will be set to this position on load unless otherwise changed
+
+    // IMPORTANT - this composable often loads before startinglocation
+    //  so there is a check later for if this changes and will update camera accordingly
+    val cameraPositionState = rememberCameraPositionState {
+        if (latLngPos != null) {
+            position = CameraPosition.fromLatLngZoom(
+                LatLng(
+                    latLngPos.latitude,
+                    latLngPos.longitude
+                ), // Given start location
+                15f,
+            )
+            startLocationGained = true
+        } else {
+            position = CameraPosition.fromLatLngZoom(
+                LatLng(53.3829, -1.4659), // Sheffield
+                12f,
+            )
+        }
+    }
 
     LaunchedEffect(property) {
         property?.let {
@@ -158,7 +235,9 @@ fun EditPropertyScreen(
                 }
 
                 OutlinedButton(
-                    onClick = { /* TODO*/ },
+                    onClick = {
+                        hiddenMap = !hiddenMap
+                    },
                     shape = RoundedCornerShape(5.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFF193371),
@@ -170,10 +249,104 @@ fun EditPropertyScreen(
                     ),
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text("From Map")
+                    if (hiddenMap) {
+                        Text("From Map")
+                    } else {
+                        Text("Close Map")
+                    }
                 }
             }
             Spacer(modifier = Modifier.height(16.dp))
+
+            if (!hiddenMap) {
+                GoogleMap (
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .height(300.dp),
+                    cameraPositionState = cameraPositionState,
+
+                    properties = MapProperties(
+                        // Map display type: NORMAL, SATELLITE, TERRAIN, HYBRID
+                        mapType = mapType,
+
+                        // Show user's current location dot
+                        isMyLocationEnabled = isMyLocationEnabled,
+
+                        // Show real-time traffic information
+                        isTrafficEnabled = isTrafficEnabled,
+
+                        // Enable indoor maps for malls, airports, etc.
+                        isIndoorEnabled = isIndoorEnabled,
+
+                        // Zoom level constraints
+                        minZoomPreference = minZoomPreference,
+                        maxZoomPreference = maxZoomPreference,
+
+                        // Restrict camera movement to specific bounds
+                        latLngBoundsForCameraTarget = null, // LatLngBounds for area restriction
+                    ),
+
+                    onMyLocationButtonClick = {
+                        cameraPositionState.move(
+                            CameraUpdateFactory.newLatLngZoom(latLngPos, 17f)
+                        )
+                        true
+                    },
+
+                    ) {
+                    // Moves camera to start position once finally obtained, since
+                    //  it can sometimes be obtained after the composable has loaded initially
+                    if (startLocationGained == false) {
+                        if (latLngPos != null) {
+                            cameraPositionState.move(
+                                CameraUpdateFactory.newLatLngZoom(
+                                    LatLng(
+                                        latLngPos.latitude,
+                                        latLngPos.longitude
+                                    ),
+                                    17f
+                                )
+                            )
+                            startLocationGained = true
+                        }
+                    }
+
+                    Marker(state = MarkerState(position = cameraPositionState.position.target))
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            if (geolocationManager.getAddressFromLatLng(cameraPositionState.position.target) != null && property != null) {
+                                val newProperty = Property(
+                                    address = geolocationManager.getAddressFromLatLng(cameraPositionState.position.target)
+                                        ?.getAddressLine(0) ?: property!!.address,
+                                    name = property!!.name,
+                                    directions = property!!.directions,
+                                    propertyImageUri = property!!.propertyImageUri,
+                                    propertyId = property!!.propertyId
+                                )
+                                viewModel.updateProperty(newProperty)
+                            }
+                        },
+                        shape = RoundedCornerShape(5.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF193371),
+                            contentColor = Color.White
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(
+                            defaultElevation = 6.dp,
+                            pressedElevation = 10.dp
+                        ),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text("Save Address")
+                    }
+                }
+            }
 
             OutlinedTextField(
                 value = directions,
