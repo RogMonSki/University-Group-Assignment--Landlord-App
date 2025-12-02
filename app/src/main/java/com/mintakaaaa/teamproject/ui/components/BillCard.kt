@@ -96,9 +96,10 @@ fun BillCard (
                         amountDue = it.amountDue,
                         dueDate = addOneMonth(it.dueDate),
                         photoUri = it.photoUri,
-                        notes= it.notes
+                        notes= it.notes,
+                        billId = bill?.billId ?: 0
                     )
-                    viewModel.insertBill(newBill)
+                    viewModel.updateBill(newBill)
                     replaced.value = true
                 }
             }
