@@ -276,7 +276,7 @@ fun PortfolioScreen(
                         .padding(all = 10.dp)
                 )
 
-                properties.forEach { property ->
+                searchedProperties.forEach { property ->
                     val tenants by viewModel.getTenantsOfProperty(property.propertyId)
                         .collectAsState(initial = emptyList())
                     val bills by viewModel.getPropertyBills(property.propertyId)
@@ -314,29 +314,27 @@ fun PortfolioScreen(
                         }
                     }
 
-                    searchedProperties.forEach { property ->
-                        PropertyCard(
-                            property = property,
-                            actionNeeded = overdueBillsCount > 0,
-                            expanded = expandedPropertyId == property.propertyId,
-                            tenantCount = tenants.size,
-                            supplierCount = uniqueSuppliers,
-                            outstandingBalance = outstandingBalance,
-                            overdueBillsCount = overdueBillsCount,
-                            distanceToUser = distanceText,
-                            onToggleExpand = {
-                                expandedPropertyId =
-                                    if (expandedPropertyId == property.propertyId) {
-                                        null  // collapse if already expanded
-                                    } else {
-                                        property.propertyId  // expand the property
-                                    }
-                            },
-                            onClick = {
-                                navController.navigate("propertyDetails/${property.propertyId}")
-                            }
-                        )
-                    }
+                    PropertyCard(
+                        property = property,
+                        actionNeeded = overdueBillsCount > 0,
+                        expanded = expandedPropertyId == property.propertyId,
+                        tenantCount = tenants.size,
+                        supplierCount = uniqueSuppliers,
+                        outstandingBalance = outstandingBalance,
+                        overdueBillsCount = overdueBillsCount,
+                        distanceToUser = distanceText,
+                        onToggleExpand = {
+                            expandedPropertyId =
+                                if (expandedPropertyId == property.propertyId) {
+                                    null  // collapse if already expanded
+                                } else {
+                                    property.propertyId  // expand the property
+                                }
+                        },
+                        onClick = {
+                            navController.navigate("propertyDetails/${property.propertyId}")
+                        }
+                    )
                 }
             }
         }
