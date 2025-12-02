@@ -174,8 +174,7 @@ fun PropertyDetailsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    /* TODO: Real number of tenants*/
-                    text = "Tenants (2)",
+                    text = "Tenants (${tenants.size})",
                     color = Color(0xFF333333),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
