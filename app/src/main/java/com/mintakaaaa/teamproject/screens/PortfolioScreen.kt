@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -47,19 +48,37 @@ import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ModifierLocalBeyondBoundsLayout
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.mintakaaaa.teamproject.GeolocationManager
+import com.google.android.gms.maps.model.LatLng
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.ui.components.PropertyCard
 import com.mintakaaaa.teamproject.data.model.User
+import com.mintakaaaa.teamproject.ui.menus.Map
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
+import androidx.compose.runtime.LaunchedEffect
 
 @Composable
-fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewModel, geolocationManager: GeolocationManager) {
-    val user by viewModel.user.collectAsState(initial = User(userId = 0, contactText = "", paymentText = "", emailText = ""))
+fun PortfolioScreen(
+    navController: NavHostController,
+    viewModel: LandlordViewModel,
+    location: Location?,
+    geoManager: GeolocationManager
+) {
+    val user by viewModel.user.collectAsState(
+        initial = User(
+            userId = 0,
+            contactText = "",
+            paymentText = "",
+            emailText = ""
+        )
+    )
+    val allProperties by viewModel.allProperties.collectAsState(initial = emptyList())
     var expandedPropertyId by remember { mutableStateOf<Long?>(null) }
     val featuresToSortBy = listOf("Distance", "Bills Due", "# Of tenants")
     var selectedFeature by remember { mutableIntStateOf(0) }
@@ -67,17 +86,19 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
     var featuresDropdownExtended by remember { mutableStateOf(false) }
     var searchTextFieldEnabled by remember { mutableStateOf(false) }
     var searchText by remember { mutableStateOf("") }
-    val currentLocation by geolocationManager.location.collectAsState(null)
+    val currentLocation by geoManager.location.collectAsState(null)
 
-    val focusRequester = remember {FocusRequester() }
+    val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
 
     val properties by
     when (selectedFeature) {
-        0 -> viewModel.sortPropertiesByDistance(currentLocation, geolocationManager, sortingAscended)
+        0 -> viewModel.sortPropertiesByDistance(currentLocation, geoManager, sortingAscended)
         1 -> viewModel.sortPropertiesByAmountDue(sortingAscended)
         2 -> viewModel.sortPropertiesByTenants(sortingAscended)
-        else -> {viewModel.allProperties}
+        else -> {
+            viewModel.allProperties
+        }
     }.collectAsState(initial = listOf())
 
     val searchedProperties = properties.filter {
@@ -85,6 +106,17 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
         it.address.uppercase().trim().startsWith(searchText.uppercase().trim()) ||
                 it.name.uppercase().trim().startsWith(searchText.uppercase().trim())
     }
+
+    var propertyLocations = mutableListOf<LatLng?>()
+
+    for (property in properties) {
+        propertyLocations.add(geoManager.getLatLngFromAddress(property.address))
+    }
+
+    var latLngPos = LatLng(
+        location?.latitude ?: 53.3829,
+        location?.longitude ?: -1.4659
+    )
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -121,9 +153,11 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
                     )
                     Text(text = "Sort by", modifier = Modifier.padding(start = 4.dp))
                 }
-                DropdownMenu(expanded = featuresDropdownExtended,
-                    onDismissRequest = {featuresDropdownExtended = false},
-                    shape = RoundedCornerShape(5.dp)) {
+                DropdownMenu(
+                    expanded = featuresDropdownExtended,
+                    onDismissRequest = { featuresDropdownExtended = false },
+                    shape = RoundedCornerShape(5.dp)
+                ) {
                     for ((featureIndex, feature) in featuresToSortBy.withIndex()) {
                         Button(onClick = {
                             selectedFeature = featureIndex
@@ -190,13 +224,15 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.Start,
+            Row(
+                horizontalArrangement = Arrangement.Start,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(10.dp)
             ) {
                 if (searchTextFieldEnabled) {
-                    TextField(value = searchText,
+                    TextField(
+                        value = searchText,
                         onValueChange = {
                             searchText = it
                         },
@@ -223,44 +259,107 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
                     .padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                searchedProperties.forEach { property ->
-                    PropertyCard(
-                        property = property,
-                        actionNeeded = false,
-                        expanded = expandedPropertyId == property.propertyId,
-                        onToggleExpand = {
-                            expandedPropertyId = if (expandedPropertyId == property.propertyId) {
-                                null  // collapse if already expanded
-                            } else {
-                                property.propertyId  // expand the property
+                Text(
+                    text = "My Properties",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                )
+                Map(
+                    location,
+                    latLngPos,
+                    true,
+                    propertyLocations,
+                    properties,
+                    modifier = Modifier
+                        .height(300.dp)
+                        .padding(all = 10.dp)
+                )
+
+                properties.forEach { property ->
+                    val tenants by viewModel.getTenantsOfProperty(property.propertyId)
+                        .collectAsState(initial = emptyList())
+                    val bills by viewModel.getPropertyBills(property.propertyId)
+                        .collectAsState(initial = emptyList())
+                    val uniqueSuppliers = bills.map { it.billCompanyId }.distinct().size
+                    val outstandingBalance = bills.sumOf { it.amountDue - it.amountPaid }
+                    val currentTime = System.currentTimeMillis()
+                    val overdueBillsCount = bills.count {
+                        it.dueDate < currentTime && it.amountPaid < it.amountDue
+                    }
+
+                    // Calculate distance to property
+                    var distanceText by remember { mutableStateOf<String?>(null) }
+                    LaunchedEffect(location, property.address) {
+                        if (location != null) {
+                            try {
+                                val propertyAddress =
+                                    geoManager.getAddressFromName(property.address)
+                                if (propertyAddress != null) {
+                                    val propertyLocation = Location("").apply {
+                                        latitude = propertyAddress.latitude
+                                        longitude = propertyAddress.longitude
+                                    }
+                                    val distanceMeters = location.distanceTo(propertyLocation)
+                                    val distanceKm = distanceMeters / 1000
+                                    distanceText = if (distanceKm < 1) {
+                                        "${distanceMeters.toInt()}m"
+                                    } else {
+                                        "${"%.1f".format(distanceKm)}km"
+                                    }
+                                }
+                            } catch (e: Exception) {
+                                distanceText = null
                             }
-                        },
-                        onClick = {
-                            navController.navigate("propertyDetails/${property.propertyId}")
                         }
-                    )
+                    }
+
+                    searchedProperties.forEach { property ->
+                        PropertyCard(
+                            property = property,
+                            actionNeeded = overdueBillsCount > 0,
+                            expanded = expandedPropertyId == property.propertyId,
+                            tenantCount = tenants.size,
+                            supplierCount = uniqueSuppliers,
+                            outstandingBalance = outstandingBalance,
+                            overdueBillsCount = overdueBillsCount,
+                            distanceToUser = distanceText,
+                            onToggleExpand = {
+                                expandedPropertyId =
+                                    if (expandedPropertyId == property.propertyId) {
+                                        null  // collapse if already expanded
+                                    } else {
+                                        property.propertyId  // expand the property
+                                    }
+                            },
+                            onClick = {
+                                navController.navigate("propertyDetails/${property.propertyId}")
+                            }
+                        )
+                    }
                 }
             }
-
-            //Text("${user.userId}, email: ${user.emailText}")
         }
-        /* PropertyCard(false)
+
+                //Text("${user.userId}, email: ${user.emailText}")
+
+                /* PropertyCard(false)
         PropertyCard(actionNeeded = true, expanded = true)
         PropertyCard(false)
         PropertyCard(false)
         PropertyCard(false)
         PropertyCard(false)*/
 
-        FloatingActionButton(
-            onClick = { navController.navigate("addProperty") },
-            containerColor = Color(0xFF193371),
-            contentColor = Color.White,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(16.dp)
-        ) {
-            Icon(Icons.Default.Add, contentDescription = "Add")
-        }
+            FloatingActionButton(
+                onClick = { navController.navigate("addProperty") },
+                containerColor = Color(0xFF193371),
+                contentColor = Color.White,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(16.dp)
+            ) {
+                Icon(Icons.Default.Add, contentDescription = "Add")
+            }
 
 //        FloatingActionButton(
 //            onClick = { navController.navigate("tenantDetails/${3L}") },
@@ -271,3 +370,4 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
 //        )
     }
 }
+

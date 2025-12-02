@@ -37,6 +37,11 @@ fun PropertyCard(
     property: Property,
     actionNeeded: Boolean,
     expanded: Boolean = false,
+    tenantCount: Int = 0,
+    supplierCount: Int = 0,
+    outstandingBalance: Double = 0.0,
+    overdueBillsCount: Int = 0,
+    distanceToUser: String? = null,
     onToggleExpand: () -> Unit = {},
     onClick: () -> Unit = {}
     // would pass in the property object with all its data into this function and access data from inside
@@ -99,7 +104,10 @@ fun PropertyCard(
                                 .align(Alignment.CenterVertically)
                                 .padding(end = 4.dp)
                         )
-                        Text(text = "1 BILL OVERDUE", fontSize = 14.sp)
+                        Text(
+                            text = if (overdueBillsCount == 1) "1 BILL OVERDUE" else "$overdueBillsCount BILLS OVERDUE",
+                            fontSize = 14.sp
+                        )
                     }
                 }
                 else {
@@ -134,21 +142,30 @@ fun PropertyCard(
                     .fillMaxWidth()
                     .background(Color(0xFFF6F6F6))
                     .padding(8.dp)) {
-
+                Row{
+                    Text(text = "Distance to you", fontSize = 14.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text(text = distanceToUser ?: "Unknown", fontSize = 14.sp)
+                }
                 Row{
                     Text(text = "Tenants", fontSize = 14.sp)
                     Spacer(Modifier.weight(1f))
-                    Text(text = "2", fontSize = 14.sp)
+                    Text(text = "$tenantCount", fontSize = 14.sp)
                 }
                 Row{
                     Text(text = "Utility Suppliers", fontSize = 14.sp)
                     Spacer(Modifier.weight(1f))
-                    Text(text = "3", fontSize = 14.sp)
+                    Text(text = "$supplierCount", fontSize = 14.sp)
                 }
                 Row{
-                    Text(text = "Distance to you", fontSize = 14.sp)
+                    Text(text = "Outstanding Balance", fontSize = 14.sp)
                     Spacer(Modifier.weight(1f))
-                    Text(text = "0.6km", fontSize = 14.sp)
+                    Text(text = "£${"%.2f".format(outstandingBalance)}", fontSize = 14.sp)
+                }
+                Row{
+                    Text(text = "Overdue Bills", fontSize = 14.sp)
+                    Spacer(Modifier.weight(1f))
+                    Text(text = "$overdueBillsCount", fontSize = 14.sp)
                 }
 
             }

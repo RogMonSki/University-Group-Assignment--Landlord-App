@@ -18,10 +18,12 @@ interface BillDAO {
     fun getBills(): Flow<List<Bill>>
 
     @Query("SELECT * FROM bill WHERE billId = :billId")
-    fun getBillById(billId: Long): Flow<Bill>
+    fun getBillById(billId: Long): Flow<Bill?>
 
     @Query("SELECT * FROM bill WHERE propertyId = :propertyId")
     fun getPropertyBills(propertyId: Long): Flow<List<Bill>>
+
+
 
     @Query("SELECT * FROM bill WHERE propertyId = :propertyId AND billCompanyId = :billId")
     fun getBill(propertyId: Long, billId: Long): Flow<List<Bill>>
@@ -40,6 +42,9 @@ interface BillDAO {
 
     @Update
     suspend fun updateBill(bill: Bill): Int
+
+    @Query("UPDATE bill SET amountPaid = :amountPaid WHERE billId = :billId")
+    suspend fun updateBillAmountPaid(billId: Long, amountPaid: Double)
 
     suspend fun addBillToProperty(property: Property, billCompany: BillCompany, amountOwed: Double, dueDate: Long) {
         val bill =

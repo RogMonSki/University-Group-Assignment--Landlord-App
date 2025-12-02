@@ -21,21 +21,33 @@ import com.mintakaaaa.teamproject.data.model.User
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlin.math.absoluteValue
 
 class LandlordViewModel(private val repository: Repository): ViewModel() {
 
-    val user = repository.getUser()
-    val allProperties = repository.getAllProperties()
-    val allBills = repository.getAllBills()
+    var user = repository.getUser()
+    var allProperties = repository.getAllProperties()
+    var allBills = repository.getAllBills()
 
-    val allTenants = repository.getAllTenants()
-    val allTenantBills: Flow<List<TenantBill>> = repository.getAllTenantBills()
+    var allTenants = repository.getAllTenants()
+    var allTenantBills: Flow<List<TenantBill>> = repository.getAllTenantBills()
 
-    val allBillCompanies: Flow<List<BillCompany>> = repository.getAllBillCompanies()
+    var allBillCompanies: Flow<List<BillCompany>> = repository.getAllBillCompanies()
 
-    val spendingBySupplier = repository.getSpendingBySupplier()
-    val owedProperties = repository.getOwedByProperty()
+    var spendingBySupplier = repository.getSpendingBySupplier()
+    var owedProperties = repository.getOwedByProperty()
+
+    fun refreshAllData() { // used for hot reload of db when importing a backup - dont need restart!
+        viewModelScope.launch {
+            user = repository.getUser()
+            allProperties = repository.getAllProperties()
+            allBills = repository.getAllBills()
+            allTenants= repository.getAllTenants()
+            allTenantBills = repository.getAllTenantBills()
+            allBillCompanies = repository.getAllBillCompanies()
+            spendingBySupplier = repository.getSpendingBySupplier()
+            owedProperties = repository.getOwedByProperty()
+        }
+    }
 
     //    EMAIL----------------------------------------------------------
     var emailPreviewData by mutableStateOf<EmailPreviewData?>(null)
@@ -107,11 +119,19 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     fun updateBill(bill: Bill) { viewModelScope.launch { repository.updateBill(bill) } }
     fun deleteBill(bill: Bill) { viewModelScope.launch { repository.deleteBill(bill) } }
 
-    fun getBillById(billId: Long) : Flow<Bill> = repository.getBillById(billId)
+    fun getBillById(billId: Long) : Flow<Bill?> = repository.getBillById(billId)
+
     fun getOverdueBillCount(): Int = repository.getOverdueBillCount()
+    fun getBill(propertyId: Long, billCompanyId: Long) = repository.getBill(propertyId, billCompanyId)
 
     fun getPropertyBills(propertyId: Long): Flow<List<Bill>> =
         repository.getPropertyBills(propertyId)
+
+    fun updateBillAmountPaid(billId: Long, amountPaid: Double) {
+        viewModelScope.launch {
+            repository.updateBillAmountPaid(billId, amountPaid)
+        }
+    }
 
 //    fun addBillToProperty(property: Property, billCompany: BillCompany, amountOwed: Double) {
 //        viewModelScope.launch {
@@ -148,7 +168,7 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     fun getTenantsOfProperty(propertyId: Long): Flow<List<Tenant>> =
         repository.getTenantsOfProperty(propertyId)
 
-    fun getTenantById(tenantId: Long): Flow<Tenant> =
+    fun getTenantById(tenantId: Long): Flow<Tenant?> =
         repository.getTenantById(tenantId)
 
     fun insertTenant(tenant: Tenant) {

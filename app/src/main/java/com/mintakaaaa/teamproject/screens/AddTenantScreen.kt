@@ -48,7 +48,7 @@ import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 fun AddTenantScreen(navController: NavHostController, viewModel: LandlordViewModel, propertyId: Long) {
     val fullName = rememberSaveable { mutableStateOf("") }
     val email = rememberSaveable { mutableStateOf("") }
-    val phone = rememberSaveable { mutableLongStateOf(0) }
+    val phone = rememberSaveable { mutableStateOf("") }
     val notes = rememberSaveable { mutableStateOf("") }
     val property by viewModel.getPropertyById(propertyId).collectAsState(initial = null)
     val selectedPropertyId = rememberSaveable { mutableStateOf<Long?>(null) }
@@ -190,8 +190,8 @@ fun AddTenantScreen(navController: NavHostController, viewModel: LandlordViewMod
             }
             Row {
                 OutlinedTextField(
-                    value = if (phone.longValue != 0L) phone.longValue.toString() else "",
-                    onValueChange = { phone.longValue = it.toLongOrNull() ?: 0L },
+                    value = if (phone.value != "") phone.value else "",
+                    onValueChange = { phone.value = it },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -243,16 +243,16 @@ fun AddTenantScreen(navController: NavHostController, viewModel: LandlordViewMod
                     onClick = {
                         val fullName = fullName.value
                         val email = email.value
-                        val phone = phone.longValue
+                        val phone = phone.value
                         val notes = notes.value.ifBlank { null }
                         val propertyId = selectedPropertyId.value
 
-                        if (fullName.isNotBlank() && email.isNotBlank() && phone != 0.toLong() && propertyId != null) {
+                        if (fullName.isNotBlank() && email.isNotBlank() && phone != "" && propertyId != null) {
                             val newTenant = Tenant(
                                 fullName,
                                 email,
                                 phone,
-                                notes,
+                                notes ?: "",
                                 propertyId
                             )
                             viewModel.insertTenant(newTenant)
