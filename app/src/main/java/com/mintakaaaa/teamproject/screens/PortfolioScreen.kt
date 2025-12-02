@@ -39,12 +39,16 @@ import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.ui.components.PropertyCard
 import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
+import com.mintakaaaa.teamproject.GeolocationManager
+import androidx.compose.runtime.LaunchedEffect
+import android.location.Location
 
 @Composable
-fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewModel) {
+fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewModel, geolocationManager: GeolocationManager) {
     val user by viewModel.user.collectAsState(initial = User(userId = 0, contactText = "", paymentText = "", emailText = ""))
     val properties by viewModel.allProperties.collectAsState(initial = emptyList())
     var expandedPropertyId by remember { mutableStateOf<Long?>(null) }
+    val userLocation by geolocationManager.location.collectAsState(initial = null)
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -151,6 +155,31 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
                         it.dueDate < currentTime && it.amountPaid < it.amountDue
                     }
 
+                    // Calculate distance to property
+                    var distanceText by remember { mutableStateOf<String?>(null) }
+                    LaunchedEffect(userLocation, property.address) {
+                        if (userLocation != null) {
+                            try {
+                                val propertyAddress = geolocationManager.getAddressFromName(property.address)
+                                if (propertyAddress != null) {
+                                    val propertyLocation = Location("").apply {
+                                        latitude = propertyAddress.latitude
+                                        longitude = propertyAddress.longitude
+                                    }
+                                    val distanceMeters = userLocation!!.distanceTo(propertyLocation)
+                                    val distanceKm = distanceMeters / 1000
+                                    distanceText = if (distanceKm < 1) {
+                                        "${distanceMeters.toInt()}m"
+                                    } else {
+                                        "${"%.1f".format(distanceKm)}km"
+                                    }
+                                }
+                            } catch (e: Exception) {
+                                distanceText = null
+                            }
+                        }
+                    }
+
                     PropertyCard(
                         property = property,
                         actionNeeded = overdueBillsCount > 0,
@@ -159,6 +188,7 @@ fun PortfolioScreen(navController: NavHostController, viewModel: LandlordViewMod
                         supplierCount = uniqueSuppliers,
                         outstandingBalance = outstandingBalance,
                         overdueBillsCount = overdueBillsCount,
+                        distanceToUser = distanceText,
                         onToggleExpand = {
                             expandedPropertyId = if (expandedPropertyId == property.propertyId) {
                                 null  // collapse if already expanded
