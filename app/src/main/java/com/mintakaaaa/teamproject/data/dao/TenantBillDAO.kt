@@ -1,9 +1,13 @@
 package com.mintakaaaa.teamproject.data.dao
 
 import androidx.room.Dao
+import androidx.room.Insert
 import androidx.room.Query
 import com.mintakaaaa.teamproject.data.TenantBill
+import com.mintakaaaa.teamproject.data.model.Bill
+import com.mintakaaaa.teamproject.data.model.Tenant
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.forEach
 
 @Dao
 interface TenantBillDAO {
@@ -17,4 +21,22 @@ interface TenantBillDAO {
 
     @Query("SELECT * FROM tenantbill WHERE tenantId = :tenantId")
     fun tenantsPayedBill(tenantId: Long): Flow<List<TenantBill>>
+
+    @Query("SELECT * FROM tenantbill WHERE tenantId = :tenantId AND billId = :billId")
+    fun getTenantBill(tenantId: Long,billId: Long): Flow<TenantBill?>
+
+    @Insert
+    suspend fun insertTenantBill(bill: TenantBill) : Long
+
+    suspend fun addTenantBills(bill: Bill, tenants: List<Tenant>){
+        tenants.forEach { tenant->
+            val newTenantBill = TenantBill(
+                tenantId = tenant.tenantId,
+                billId = bill.billId
+            )
+            insertTenantBill(newTenantBill)
+        }
+    }
+
+
 }

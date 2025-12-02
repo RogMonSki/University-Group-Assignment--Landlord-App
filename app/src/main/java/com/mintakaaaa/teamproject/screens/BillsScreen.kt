@@ -77,6 +77,13 @@ fun BillsScreen(navController: NavHostController, viewModel: LandlordViewModel) 
                     }
                 }
             }
+            Column{
+                val tennatBills by viewModel.allTenantBills.collectAsState(emptyList())
+                tennatBills.forEach { tb ->
+                    Text(tb.billId.toString()+ ", " + tb.tenantId.toString())
+
+                }
+            }
 
         }
     }

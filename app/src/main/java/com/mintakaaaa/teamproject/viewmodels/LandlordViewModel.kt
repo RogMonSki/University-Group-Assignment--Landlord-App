@@ -1,11 +1,13 @@
 package com.mintakaaaa.teamproject.viewmodels
 
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mintakaaaa.teamproject.Repository
 import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.data.model.BillCompany
@@ -15,6 +17,7 @@ import com.mintakaaaa.teamproject.data.model.Property
 import com.mintakaaaa.teamproject.data.model.Tenant
 
 import com.mintakaaaa.teamproject.data.model.User
+import com.mintakaaaa.teamproject.screens.TenantDetailsScreen
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -116,12 +119,17 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
             }
         }
     }
+    fun getTenantBill(tenantId: Long,billId: Long) = repository.getTenantBill(tenantId,billId)
+
+    suspend fun addTenantBill(bill: Bill,tenants: List<Tenant>) = repository.addTenantBill(bill,tenants)
+
+    suspend fun insertTenantBill(tenantBill: TenantBill) =repository.insertTenantBill(tenantBill)
 
     fun setTenantsPayedBill(bill: Bill, hasPayed: Boolean) {
         viewModelScope.launch {
             repository.tenantsPayedBill(bill.billId).collect {
                 it.forEach {
-                    val newTenantBill = TenantBill(it.propertyBillId, it.tenantId, hasPayed)
+                    val newTenantBill = TenantBill(it.tenantId, bill.billId, hasPayed)
                     repository.updateTenantBill(newTenantBill)
                 }
             }

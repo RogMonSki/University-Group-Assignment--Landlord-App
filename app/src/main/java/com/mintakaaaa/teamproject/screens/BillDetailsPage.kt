@@ -28,6 +28,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -52,6 +54,7 @@ import com.mintakaaaa.teamproject.data.model.Bill
 import androidx.navigation.NavHostController
 import androidx.room.util.TableInfo
 import coil.compose.AsyncImage
+import com.mintakaaaa.teamproject.data.TenantBill
 import com.mintakaaaa.teamproject.ui.components.ChooseColor
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
@@ -206,6 +209,34 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                             modifier = Modifier.fillMaxWidth(1f)
                         ) {
                             Text(text = "Update amount", modifier = Modifier.padding(start = 4.dp))
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        val tenants by viewModel.getTenantsOfProperty(propertyID.value).collectAsState(emptyList())
+                        tenants.forEach { tenant ->
+                            val tenantBill  by viewModel.getTenantBill(tenant.tenantId,billID).collectAsState(null)
+
+                            val checked = rememberSaveable{ mutableStateOf(false)}
+                            LaunchedEffect(tenantBill) {
+                                tenantBill?.let{
+                                    checked.value = it.hasPayed
+                                }
+                                if(tenantBill == null){
+                                    viewModel.insertTenantBill(TenantBill(tenantId = tenant.tenantId,billID))
+                                }
+                            }
+                            Row {
+                                Text(tenant.fullName + "Has paid: ")
+                                Switch(
+                                    checked = checked.value,
+                                    onCheckedChange = {
+                                        checked.value = it
+                                    },
+                                    colors = SwitchDefaults.colors(
+                                        checkedThumbColor = Color(0xFF193371),
+                                        checkedTrackColor = Color(0xFFC4C9D0)
+                                    )
+                                )
+                            }
                         }
 
                         if (notes.value != null && notes.value != "") {

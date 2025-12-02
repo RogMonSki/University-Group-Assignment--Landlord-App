@@ -39,6 +39,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.mintakaaaa.teamproject.data.TenantBill
+import com.mintakaaaa.teamproject.data.dao.TenantBillDAO
 import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.screens.getDate
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
@@ -78,8 +80,8 @@ fun BillCard (
         }
     }
     if(dueDate.value <= System.currentTimeMillis() ) {
-        val billsInChain by viewModel.getBill(propertyID.value, billCompanyID.value)
-            .collectAsState(initial = emptyList())
+        val billsInChain by viewModel.getBill(propertyID.value, billCompanyID.value).collectAsState(initial = emptyList())
+        val tenants by viewModel.getTenantsOfProperty(propertyID.value).collectAsState(emptyList())
         LaunchedEffect(billsInChain) {
             var replacmentNeeded = true
             billsInChain.forEach { b ->
@@ -100,6 +102,7 @@ fun BillCard (
                     )
                     viewModel.insertBill(newBill)
                     replaced.value = true
+                    viewModel.addTenantBill(newBill,tenants)
                 }
             }
         }

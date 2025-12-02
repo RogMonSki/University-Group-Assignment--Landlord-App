@@ -1,6 +1,7 @@
 package com.mintakaaaa.teamproject
 
 import android.content.Context
+import androidx.compose.runtime.collectAsState
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -19,6 +20,7 @@ import com.mintakaaaa.teamproject.data.dao.UserDAO
 import com.mintakaaaa.teamproject.data.model.BillCompany
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
 @Database(entities = [
@@ -28,7 +30,7 @@ import kotlinx.coroutines.launch
     Bill::class,
     TenantBill::class,
     User::class],
-    version = 4)
+    version = 5)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun tenantDAO(): TenantDAO
     abstract fun billCompanyDAO(): BillCompanyDAO
@@ -71,11 +73,12 @@ abstract class AppDatabase : RoomDatabase() {
                                     val tenantDAO = INSTANCE!!.tenantDAO()
                                     val billCompanyDAO = INSTANCE!!.billCompanyDAO()
                                     val billDAO = INSTANCE!!.billDAO()
+                                    val tenantBillDAO = INSTANCE!!.tenantBillDAO()
 
                                     // CREATE PROPERTY WITH TENANTS
                                     val propertyId = seedPropertyWithTenants(propertyDAO, tenantDAO)
                                     // ADD BILLS TO PROPERTY
-                                    seedBillsForProperty(propertyId, billCompanyDAO, billDAO)
+                                    seedBillsForProperty(propertyId, billCompanyDAO, billDAO, tenantBillDAO,tenantDAO)
                                 }
                             }
                         }
@@ -113,7 +116,7 @@ private suspend fun seedPropertyWithTenants(propertyDao: PropertyDAO, tenantDao:
     return propertyId
 }
 
-private suspend fun seedBillsForProperty(propertyId: Long, billCompanyDao: BillCompanyDAO, billDao: BillDAO) {
+private suspend fun seedBillsForProperty(propertyId: Long, billCompanyDao: BillCompanyDAO, billDao: BillDAO, tenantBillDAO: TenantBillDAO,tenantDao: TenantDAO) {
     // note: prepaid bills
     suspend fun createBillDueThisMonth(companyId: Long, amountPaid: Double) {
         billDao.insertBill(
@@ -128,15 +131,20 @@ private suspend fun seedBillsForProperty(propertyId: Long, billCompanyDao: BillC
     }
 
     suspend fun createOverdueBill(companyId: Long, amountPaid: Double) {
-        billDao.insertBill(
-            Bill(
-                propertyId = propertyId,
-                amountDue = 100.0,
-                dueDate =  1764028800000L,
-                billCompanyId = companyId,
-                amountPaid = amountPaid
-            )
+        val bill = Bill(
+            propertyId = propertyId,
+            amountDue = 100.0,
+            dueDate =  1764028800000L,
+            billCompanyId = companyId,
+            amountPaid = amountPaid
         )
+        billDao.insertBill(bill)
+        var tenants : List<Tenant> = emptyList()
+        tenantDao.getTenantsOfProperty(propertyId).collect { tenant ->
+            tenants =tenant
+        }
+        tenantBillDAO.addTenantBills(bill,tenants)
+
     }
 
 

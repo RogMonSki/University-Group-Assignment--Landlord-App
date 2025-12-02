@@ -1,5 +1,6 @@
 package com.mintakaaaa.teamproject.data.dao
 
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
