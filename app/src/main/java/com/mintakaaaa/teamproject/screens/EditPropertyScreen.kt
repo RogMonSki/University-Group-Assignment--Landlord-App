@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.platform.LocalContext
 import android.content.Intent
+import android.location.Address
 import android.location.Location
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -111,6 +112,11 @@ fun EditPropertyScreen(
 
     var showDeleteDialog by remember { mutableStateOf(false) }
 
+    var newProperty: Property
+
+    var displayedAddress by remember {mutableStateOf(address)}
+    //println(displayedAddress)
+
     // ---MAP---
     var isMyLocationEnabled by remember {
         if (location != null) {
@@ -175,6 +181,8 @@ fun EditPropertyScreen(
             propertyImageUri = it.propertyImageUri
             // todo: other properties
         }
+
+        displayedAddress = address
     }
     Column(
         modifier = Modifier
@@ -195,8 +203,8 @@ fun EditPropertyScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             OutlinedTextField(
-                value = address,
-                onValueChange = { address = it },
+                value = displayedAddress,
+                onValueChange = { displayedAddress = it },
                 label = { Text("Address") },
                 modifier = Modifier.fillMaxWidth()
             )
@@ -210,14 +218,15 @@ fun EditPropertyScreen(
                 Button(
                     onClick = {
                         if (userAddress != null && property != null) {
-                            val newProperty = Property(
+                            /*val newProperty = Property(
                                 address = userAddress?.getAddressLine(0) ?: property!!.address,
                                 name = property!!.name,
                                 directions = property!!.directions,
                                 propertyImageUri = property!!.propertyImageUri,
                                 propertyId = property!!.propertyId
                             )
-                            viewModel.updateProperty(newProperty)
+                            viewModel.updateProperty(newProperty)*/
+                            displayedAddress = userAddress?.getAddressLine(0) ?: property!!.address
                         }
                     },
                     shape = RoundedCornerShape(5.dp),
@@ -320,17 +329,23 @@ fun EditPropertyScreen(
                 ) {
                     OutlinedButton(
                         onClick = {
-                            if (geolocationManager.getAddressFromLatLng(cameraPositionState.position.target) != null && property != null) {
-                                val newProperty = Property(
-                                    address = geolocationManager.getAddressFromLatLng(cameraPositionState.position.target)
+                            if (geolocationManager.getAddressFromLatLng(
+                                    cameraPositionState.position.target) != null && property != null) {
+                                /*newProperty = Property(
+                                    address = geolocationManager.getAddressFromLatLng(
+                                        cameraPositionState.position.target)
                                         ?.getAddressLine(0) ?: property!!.address,
                                     name = property!!.name,
                                     directions = property!!.directions,
                                     propertyImageUri = property!!.propertyImageUri,
                                     propertyId = property!!.propertyId
                                 )
-                                viewModel.updateProperty(newProperty)
+                                //viewModel.updateProperty(newProperty)*/
+                                displayedAddress = geolocationManager.getAddressFromLatLng(
+                                    cameraPositionState.position.target)?.
+                                    getAddressLine(0) ?: property!!.address
                             }
+
                         },
                         shape = RoundedCornerShape(5.dp),
                         colors = ButtonDefaults.buttonColors(
@@ -443,7 +458,7 @@ fun EditPropertyScreen(
                         if (address.isNotEmpty()) {
                             property?.let {
                                 val updatedProperty = it.copy(
-                                    address = address,
+                                    address = displayedAddress,
                                     name = name,
                                     directions = directions,
                                     propertyImageUri = propertyImageUri
