@@ -124,6 +124,12 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     suspend fun addTenantBill(bill: Bill,tenants: List<Tenant>) = repository.addTenantBill(bill,tenants)
 
     suspend fun insertTenantBill(tenantBill: TenantBill) =repository.insertTenantBill(tenantBill)
+    suspend fun updateTenantBill(tenantBill: TenantBill) = repository.updateTenantBill(tenantBill)
+    fun setTenantBillPaid(tenantBill: TenantBill, hasPayed: Boolean){
+        viewModelScope.launch {
+            repository.updateTenantBill(tenantBill.copy(hasPayed = hasPayed))
+        }
+    }
 
     fun setTenantsPayedBill(bill: Bill, hasPayed: Boolean) {
         viewModelScope.launch {

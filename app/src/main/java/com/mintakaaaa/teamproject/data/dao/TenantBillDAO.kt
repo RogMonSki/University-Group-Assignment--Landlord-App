@@ -3,8 +3,10 @@ package com.mintakaaaa.teamproject.data.dao
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 import com.mintakaaaa.teamproject.data.TenantBill
 import com.mintakaaaa.teamproject.data.model.Bill
+import com.mintakaaaa.teamproject.data.model.Property
 import com.mintakaaaa.teamproject.data.model.Tenant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.forEach
@@ -27,6 +29,9 @@ interface TenantBillDAO {
 
     @Insert
     suspend fun insertTenantBill(bill: TenantBill) : Long
+
+    @Update
+    suspend fun updateTenantBill(bill: TenantBill): Int
 
     suspend fun addTenantBills(bill: Bill, tenants: List<Tenant>){
         tenants.forEach { tenant->

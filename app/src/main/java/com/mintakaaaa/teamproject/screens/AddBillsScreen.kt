@@ -414,7 +414,7 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                                         photoUri = photoUri
                                     )
                                     viewModel.insertBill(newBill)
-                                    navController.popBackStack()
+                                    navController.navigate("viewBill/${newBill.billId}")
                                 }
                             },
                             shape = RoundedCornerShape(5.dp),

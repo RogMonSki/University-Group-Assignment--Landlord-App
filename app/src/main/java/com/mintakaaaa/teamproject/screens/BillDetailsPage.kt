@@ -1,5 +1,6 @@
 package com.mintakaaaa.teamproject.screens
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -79,7 +80,7 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
     LaunchedEffect(bill) {
         bill?.let{
             propertyID.value = it.propertyId
-            billCompanyID.value = it.propertyId
+            billCompanyID.value = it.billCompanyId
             dueDate.value = it.dueDate
             due.value = it.amountDue
             paid.value = it.amountPaid
@@ -101,6 +102,7 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
         billCompany?.let{
             billType.value = it.billType
             companyName.value = it.companyName
+
         }
 
     }
@@ -129,10 +131,12 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                             Column {
                                 Text(
                                     text = companyName.value,
-                                    modifier = Modifier.background(
-                                        color = ChooseColor(billType.value),
-                                        shape = RoundedCornerShape(8.dp)
-                                    ).padding(horizontal = 8.dp, vertical = 2.dp))
+                                    modifier = Modifier
+                                        .background(
+                                            color = ChooseColor(billType.value),
+                                            shape = RoundedCornerShape(8.dp)
+                                        )
+                                        .padding(horizontal = 8.dp, vertical = 2.dp))
                             }
                         }
                         if (image.value != null) {
@@ -214,22 +218,35 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                         val tenants by viewModel.getTenantsOfProperty(propertyID.value).collectAsState(emptyList())
                         tenants.forEach { tenant ->
                             val tenantBill  by viewModel.getTenantBill(tenant.tenantId,billID).collectAsState(null)
-
                             val checked = rememberSaveable{ mutableStateOf(false)}
                             LaunchedEffect(tenantBill) {
+                                var present = false
                                 tenantBill?.let{
                                     checked.value = it.hasPayed
+                                    present = true
                                 }
-                                if(tenantBill == null){
-                                    viewModel.insertTenantBill(TenantBill(tenantId = tenant.tenantId,billID))
+                                if(!present){
+                                    try {
+
+                                        val newTB=TenantBill(
+                                            tenantId = tenant.tenantId,
+                                            billID
+                                        )
+                                        viewModel.insertTenantBill(newTB)
+                                    }
+                                    catch(e: Exception){
+
+                                    }
                                 }
                             }
+                            val tenantBillR by viewModel.getTenantBill(tenant.tenantId,billID).collectAsState(null)
                             Row {
-                                Text(tenant.fullName + "Has paid: ")
+                                Text(tenant.fullName + "   Has paid: ")
                                 Switch(
                                     checked = checked.value,
                                     onCheckedChange = {
                                         checked.value = it
+                                        viewModel.setTenantBillPaid(tenantBillR!!,checked.value)
                                     },
                                     colors = SwitchDefaults.colors(
                                         checkedThumbColor = Color(0xFF193371),

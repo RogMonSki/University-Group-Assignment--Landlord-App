@@ -128,7 +128,7 @@ class Repository(
         tenantBillDao.insertTenantBill(tenantBill)
 
     suspend fun updateTenantBill(tenantBill: TenantBill) =
-        tenantDao.updateTenantBill(tenantBill)
+        tenantBillDao.updateTenantBill(tenantBill)
 
     fun tenantsPayedBill(billId: Long): Flow<List<TenantBill>> =
         tenantBillDao.tenantsPayedBill(billId)
