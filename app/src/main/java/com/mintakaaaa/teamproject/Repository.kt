@@ -97,7 +97,7 @@ class Repository(
 
     suspend fun addBillToProperty(property: Property, billCompany: BillCompany, amountOwed: Double, dueDate: Long) = billDao.addBillToProperty(property, billCompany, amountOwed, dueDate)
 
-    suspend fun addTenantBills(bill: Bill,tenants: List<Tenant>) = tenantBillDao.addTenantBills(bill,tenants)
+    suspend fun addTenantBills(billId: Long,tenants: List<Tenant>) = tenantBillDao.addTenantBills(billId,tenants)
     fun searchBillsByAmountDue(amountDue: Double, tolerance: Double) = billDao.searchBillsByAmountDue(amountDue, tolerance)
     fun sortBillsByAmountDue() = billDao.sortBillsByAmountDue()
     fun sortBillsByDueDate() = billDao.sortBillsByDueDate()

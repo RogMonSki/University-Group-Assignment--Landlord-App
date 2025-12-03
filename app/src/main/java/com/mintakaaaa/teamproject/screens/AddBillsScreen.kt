@@ -62,7 +62,9 @@ import coil.compose.AsyncImage
 import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
+import kotlinx.coroutines.Job
 import java.util.Calendar
+import kotlin.coroutines.coroutineContext
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -367,7 +369,10 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                                 .height(200.dp)
                         )
                     }
-
+                    var id : Long? = 0L
+                    if(address.value != null){ id = address.value}
+                    val tenants by viewModel.getTenantsOfProperty(id!!)
+                            .collectAsState(emptyList())
 
                     Spacer(Modifier.padding(vertical = 10.dp))
                     Row(
@@ -413,8 +418,10 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                                         notes = notes,
                                         photoUri = photoUri
                                     )
-                                    viewModel.insertBill(newBill)
-                                    navController.navigate("viewBill/${newBill.billId}")
+
+                                    viewModel.insertBillTenant(newBill,tenants)
+
+                                    navController.popBackStack()
                                 }
                             },
                             shape = RoundedCornerShape(5.dp),

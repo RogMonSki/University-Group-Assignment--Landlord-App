@@ -33,13 +33,18 @@ interface TenantBillDAO {
     @Update
     suspend fun updateTenantBill(bill: TenantBill): Int
 
-    suspend fun addTenantBills(bill: Bill, tenants: List<Tenant>){
+    suspend fun addTenantBills(billId: Long, tenants: List<Tenant>){
         tenants.forEach { tenant->
-            val newTenantBill = TenantBill(
-                tenantId = tenant.tenantId,
-                billId = bill.billId
-            )
-            insertTenantBill(newTenantBill)
+            try {
+                val newTenantBill = TenantBill(
+                    tenantId = tenant.tenantId,
+                    billId = billId
+                )
+                insertTenantBill(newTenantBill)
+            }
+            catch(e : Exception){
+
+            }
         }
     }
 

@@ -1,5 +1,6 @@
 package com.mintakaaaa.teamproject.ui.components
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -103,9 +104,11 @@ fun BillCard (
                             notes = it.notes
                         )
                         viewModel.archiveBill(it)
-                        viewModel.insertBill(newBill)
+                        viewModel.insertBillTenant(newBill,tenants)
+//                        val billConfirmed by viewModel.getBillById(billId).collectAsState(null)
                         replaced.value = true
-                        viewModel.addTenantBills(newBill, tenants)
+                        Log.d("Tenants", tenants.toString())
+//                        viewModel.addTenantBills(billId,tenants)
                     }
                 }
             }

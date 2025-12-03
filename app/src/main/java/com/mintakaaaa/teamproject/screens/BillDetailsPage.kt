@@ -86,6 +86,7 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
             paid.value = it.amountPaid
             if(it.photoUri != null) image.value = it.photoUri
             if(it.notes != null) notes.value = it.notes
+            Log.d("A", "Loaded bill: "+it.toString())
         }
     }
     val property by viewModel.getPropertyById(propertyID.value).collectAsState(null)
@@ -114,6 +115,7 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
             ) {
+                Log.d("A",bill.toString())
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), modifier = Modifier
                     .fillMaxWidth()
                     .padding(10.dp),

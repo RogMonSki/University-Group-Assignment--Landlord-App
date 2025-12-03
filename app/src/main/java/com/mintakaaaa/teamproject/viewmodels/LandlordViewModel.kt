@@ -18,6 +18,7 @@ import com.mintakaaaa.teamproject.data.model.Tenant
 
 import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.screens.TenantDetailsScreen
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -73,8 +74,9 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     fun getPropertiesByAddress(address: String): Flow<List<Property>> =
         repository.getPropertiesByAddress(address)
 
-    fun insertProperty(property: Property) =
+    fun insertProperty(property: Property) {
         viewModelScope.launch { repository.insertProperty(property) }
+    }
 
     fun updateProperty(property: Property) =
         viewModelScope.launch { repository.updateProperty(property) }
@@ -88,7 +90,19 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     //    ----------------------------------------------------------
 
     // PROPERTY BILLS----------------------------------------------------------
-    fun insertBill(bill: Bill) { viewModelScope.launch { repository.insertBill(bill) } }
+    fun insertBill(bill: Bill) = viewModelScope.launch{ repository.insertBill(bill) }
+
+    suspend fun insertBillId(bill: Bill):Long{
+        val id = viewModelScope.async{ return@async repository.insertBill(bill) }
+        return id.await()
+    }
+    fun insertBillTenant(bill: Bill, tenants: List<Tenant>){
+        viewModelScope.launch {
+            val billId = repository.insertBill(bill)
+            repository.addTenantBills(billId,tenants)
+        }
+    }
+
     fun updateBill(bill: Bill) { viewModelScope.launch { repository.updateBill(bill) } }
     fun deleteBill(bill: Bill) { viewModelScope.launch { repository.deleteBill(bill) } }
 
@@ -130,7 +144,7 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     }
     fun getTenantBill(tenantId: Long,billId: Long) = repository.getTenantBill(tenantId,billId)
 
-    suspend fun addTenantBills(bill: Bill,tenants: List<Tenant>) = repository.addTenantBills(bill,tenants)
+    suspend fun addTenantBills(billId: Long,tenants: List<Tenant>) = repository.addTenantBills(billId,tenants)
 
     suspend fun insertTenantBill(tenantBill: TenantBill) =repository.insertTenantBill(tenantBill)
     suspend fun updateTenantBill(tenantBill: TenantBill) = repository.updateTenantBill(tenantBill)

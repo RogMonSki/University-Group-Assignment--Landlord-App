@@ -1,6 +1,7 @@
 package com.mintakaaaa.teamproject
 
 import android.content.Context
+import android.util.Log
 import androidx.compose.runtime.collectAsState
 import androidx.room.Database
 import androidx.room.Room
@@ -119,15 +120,15 @@ private suspend fun seedPropertyWithTenants(propertyDao: PropertyDAO, tenantDao:
 private suspend fun seedBillsForProperty(propertyId: Long, billCompanyDao: BillCompanyDAO, billDao: BillDAO, tenantBillDAO: TenantBillDAO,tenantDao: TenantDAO) {
     // note: prepaid bills
     suspend fun createBillDueThisMonth(companyId: Long, amountPaid: Double) {
-        billDao.insertBill(
-            Bill(
-                propertyId = propertyId,
-                amountDue = 100.0,
-                dueDate = 1764512161000L, // 30 nov 2025
-                billCompanyId = companyId,
-                amountPaid = amountPaid
-            )
+        val bill =  Bill(
+            propertyId = propertyId,
+            amountDue = 100.0,
+            dueDate = 1764512161000L, // 30 nov 2025
+            billCompanyId = companyId,
+            amountPaid = amountPaid
         )
+
+
     }
 
     suspend fun createOverdueBill(companyId: Long, amountPaid: Double) {
@@ -138,12 +139,12 @@ private suspend fun seedBillsForProperty(propertyId: Long, billCompanyDao: BillC
             billCompanyId = companyId,
             amountPaid = amountPaid
         )
-        billDao.insertBill(bill)
+        val billId= billDao.insertBill(bill)
         var tenants : List<Tenant> = emptyList()
         tenantDao.getTenantsOfProperty(propertyId).collect { tenant ->
             tenants =tenant
         }
-        tenantBillDAO.addTenantBills(bill,tenants)
+        tenantBillDAO.addTenantBills(billId, tenants)
 
     }
 
@@ -154,10 +155,10 @@ private suspend fun seedBillsForProperty(propertyId: Long, billCompanyDao: BillC
     val eonId = billCompanyDao.insertBill(BillCompany("Electric", "E.ON"))
     val internetId = billCompanyDao.insertBill(BillCompany("Internet", "BT"))
 
-    createBillDueThisMonth(waterId, 30.0)
-    createBillDueThisMonth(electricId, 50.0)
-    createBillDueThisMonth(internetId, 0.0)
-    createOverdueBill(gasId, 70.0)
-    createOverdueBill(eonId, 100.0) // paid
+//    createBillDueThisMonth(waterId, 30.0)
+//    createBillDueThisMonth(electricId, 50.0)
+//    createBillDueThisMonth(internetId, 0.0)
+//    createOverdueBill(gasId, 70.0)
+//    createOverdueBill(eonId, 100.0) // paid
 
 }
