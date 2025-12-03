@@ -96,7 +96,16 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
 
     fun getOverdueBillCount(): Int = repository.getOverdueBillCount()
     fun getBill(propertyId: Long, billCompanyId: Long) = repository.getBill(propertyId, billCompanyId)
-
+    fun archiveBill(bill: Bill){
+        viewModelScope.launch {
+            repository.updateBill(bill.copy(continued = true))
+        }
+    }
+    fun landlordPaid(bill: Bill, paid: Boolean){
+        viewModelScope.launch {
+            repository.updateBill(bill.copy(landlordPaid = paid))
+        }
+    }
     fun getPropertyBills(propertyId: Long): Flow<List<Bill>> =
         repository.getPropertyBills(propertyId)
 
@@ -121,7 +130,7 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     }
     fun getTenantBill(tenantId: Long,billId: Long) = repository.getTenantBill(tenantId,billId)
 
-    suspend fun addTenantBill(bill: Bill,tenants: List<Tenant>) = repository.addTenantBill(bill,tenants)
+    suspend fun addTenantBills(bill: Bill,tenants: List<Tenant>) = repository.addTenantBills(bill,tenants)
 
     suspend fun insertTenantBill(tenantBill: TenantBill) =repository.insertTenantBill(tenantBill)
     suspend fun updateTenantBill(tenantBill: TenantBill) = repository.updateTenantBill(tenantBill)

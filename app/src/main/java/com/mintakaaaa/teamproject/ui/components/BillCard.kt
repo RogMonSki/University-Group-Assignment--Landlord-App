@@ -75,6 +75,7 @@ fun BillCard (
             billCompanyID.value = it.billCompanyId
             billId.value = it.billId
             propertyID.value = it.propertyId
+            replaced.value = it.continued
 
 
         }
@@ -92,17 +93,20 @@ fun BillCard (
             if(replacmentNeeded && !replaced.value){
 
                 bill?.let {
-                    val newBill = Bill(
-                        propertyId = it.propertyId,
-                        billCompanyId = it.billCompanyId,
-                        amountDue = it.amountDue,
-                        dueDate = addOneMonth(it.dueDate),
-                        photoUri = it.photoUri,
-                        notes= it.notes
-                    )
-                    viewModel.insertBill(newBill)
-                    replaced.value = true
-                    viewModel.addTenantBill(newBill,tenants)
+                    if(!it.continued) {
+                        val newBill = Bill(
+                            propertyId = it.propertyId,
+                            billCompanyId = it.billCompanyId,
+                            amountDue = it.amountDue,
+                            dueDate = addOneMonth(it.dueDate),
+                            photoUri = it.photoUri,
+                            notes = it.notes
+                        )
+                        viewModel.archiveBill(it)
+                        viewModel.insertBill(newBill)
+                        replaced.value = true
+                        viewModel.addTenantBills(newBill, tenants)
+                    }
                 }
             }
         }
@@ -248,10 +252,24 @@ fun BillCard (
                             )
                         )
                     }
+                    else{
+                        Spacer(Modifier.weight(1f))
+                        Text(text = "Paid")
+                        Spacer(modifier = Modifier.width(10.dp))
+
+                        Switch(
+                            checked = true,
+                            onCheckedChange = {},
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Color(0xFF193371),
+                                checkedTrackColor = Color(0xFFC4C9D0)
+                            )
+                        )
+                    }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
 //                    Spacer(Modifier.weight(1f))
-                    if (overdue > 0 && amountDue.value - amountPaid.value > 0) {
+                    if (overdue > -3 && amountDue.value - amountPaid.value > 0) {
                         Button(
                             onClick = { navController.navigate("emailReminder/${bill?.billId}/${property?.propertyId}") }, shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
