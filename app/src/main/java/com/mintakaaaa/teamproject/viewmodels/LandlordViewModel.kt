@@ -161,7 +161,7 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     // Low tolerance as floating-point comparison should always allow a small amount of tolerance
     fun searchBillsByAmountDue(amountDue: Double, tolerance: Double = 0.0001) = repository.searchBillsByAmountDue(amountDue, tolerance)
     fun sortBillsByAmountDue(ascending: Boolean = false) = repository.sortBillsByAmountDue(ascending)
-    fun sortBillsByDueDate() = repository.sortBillsByDueDate()
+    fun sortBillsByDueDate(ascending: Boolean) = repository.sortBillsByDueDate(ascending)
     //    ----------------------------------------------------------
 
     //    TENANTS----------------------------------------------------------
