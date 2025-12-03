@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalContext
 import android.content.Intent
 import android.location.Address
 import android.location.Location
+import android.view.MotionEvent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -55,6 +56,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInteropFilter
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
@@ -118,6 +120,8 @@ fun EditPropertyScreen(
     //println(displayedAddress)
 
     // ---MAP---
+    var columnScrollingEnabled by remember { mutableStateOf(true)}
+
     var isMyLocationEnabled by remember {
         if (location != null) {
             mutableStateOf(true)
@@ -173,6 +177,12 @@ fun EditPropertyScreen(
         }
     }
 
+    LaunchedEffect(cameraPositionState.isMoving) {
+        if (!cameraPositionState.isMoving) {
+            columnScrollingEnabled = true
+        }
+    }
+
     LaunchedEffect(property) {
         property?.let {
             address = it.address
@@ -188,7 +198,7 @@ fun EditPropertyScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFFE8EBF4))
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(rememberScrollState(), columnScrollingEnabled)
     ) {
         MenuHeader("Edit Property")
 
@@ -271,7 +281,19 @@ fun EditPropertyScreen(
                 GoogleMap (
                     modifier = Modifier
                         .fillMaxSize()
-                        .height(300.dp),
+                        .height(300.dp)
+                        .pointerInteropFilter(
+                            onTouchEvent = {
+                                when (it.action) {
+                                    MotionEvent.ACTION_DOWN -> {
+                                        columnScrollingEnabled = false
+                                        false
+                                    } else -> {
+                                    true
+                                }
+                                }
+                            }
+                        ),
                     cameraPositionState = cameraPositionState,
 
                     properties = MapProperties(
