@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.*
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.core.content.ContextCompat
 import com.google.android.gms.maps.CameraUpdate
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -49,6 +50,7 @@ import com.google.maps.android.ktx.model.cameraPosition
 import com.mintakaaaa.teamproject.MainActivity
 import com.mintakaaaa.teamproject.data.model.Property
 import kotlinx.coroutines.coroutineScope
+import android.view.MotionEvent
 
 @Composable
 fun Map(
@@ -58,7 +60,11 @@ fun Map(
     locations: MutableList<LatLng?> = mutableListOf(null),
     properties: List<Property> = listOf<Property>(),
     markerOnCamera: Boolean = false,
-    modifier: Modifier = Modifier
+    camPosState: CameraPositionState,
+    columnScrollingEnabled: Boolean,
+    modifier: Modifier = Modifier,
+    onMapTouched: () -> Unit,
+    onMapLoaded: () -> Unit
 ){
     // Should only remember states that change
     var userLocation by remember { mutableStateOf<LatLng?>(null) }
@@ -105,7 +111,8 @@ fun Map(
 
     // IMPORTANT - this composable often loads before startinglocation
     //  so there is a check later for if this changes and will update camera accordingly
-    val cameraPositionState = rememberCameraPositionState {
+    var cameraPositionState = camPosState
+    cameraPositionState = rememberCameraPositionState {
         println("STARTING LOCATION: " + startLocation)
         if (startLocation != null) {
             position = CameraPosition.fromLatLngZoom(
@@ -128,7 +135,20 @@ fun Map(
         modifier = modifier
     ) {
         GoogleMap (
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .pointerInteropFilter(
+                    onTouchEvent = {
+                        when (it.action) {
+                            MotionEvent.ACTION_DOWN -> {
+                                onMapTouched()
+                                false
+                            } else -> {
+                                true
+                            }
+                        }
+                    }
+                ),
             cameraPositionState = cameraPositionState,
 
             properties = MapProperties(

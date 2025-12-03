@@ -28,8 +28,12 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusModifier
@@ -39,6 +43,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.compose.rememberCameraPositionState
 import com.mintakaaaa.teamproject.GeolocationManager
 import com.mintakaaaa.teamproject.ui.components.BillCard
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
@@ -67,6 +74,23 @@ fun PropertyDetailsScreen(
     val billCompanies by viewModel.getBillCompaniesOfProperty(propertyId).collectAsState(initial = emptyList())
     val bills by viewModel.getPropertyBills(propertyId).collectAsState(initial = emptyList())
 
+
+    val defaultCameraPos = CameraPosition.fromLatLngZoom(
+        LatLng(53.3829, -1.4659), // Sheffield
+        12f,
+    )
+    var cameraPositionState = rememberCameraPositionState {
+        position = defaultCameraPos
+    }
+
+    var columnScrollingEnabled by remember { mutableStateOf(true)}
+
+    LaunchedEffect(cameraPositionState.isMoving) {
+        if (!cameraPositionState.isMoving) {
+            columnScrollingEnabled = true
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -79,7 +103,7 @@ fun PropertyDetailsScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(rememberScrollState(), columnScrollingEnabled)
         ) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -146,10 +170,15 @@ fun PropertyDetailsScreen(
                         propertyAddress,
                         false,
                         mutableListOf(propertyAddress),
+                        camPosState = cameraPositionState,
+                        columnScrollingEnabled = columnScrollingEnabled,
                         modifier = Modifier
                             .height(250.dp)
-                            .padding(all = 10.dp)
-
+                            .padding(all = 10.dp),
+                        onMapTouched =  {
+                            columnScrollingEnabled = false
+                        },
+                        onMapLoaded = { }
                     )
 
                     Button(

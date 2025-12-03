@@ -62,6 +62,8 @@ import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import androidx.compose.runtime.LaunchedEffect
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.maps.android.compose.rememberCameraPositionState
 
 @Composable
 fun PortfolioScreen(
@@ -117,6 +119,22 @@ fun PortfolioScreen(
         location?.latitude ?: 53.3829,
         location?.longitude ?: -1.4659
     )
+
+    val defaultCameraPos = CameraPosition.fromLatLngZoom(
+        LatLng(53.3829, -1.4659), // Sheffield
+        12f,
+    )
+    var cameraPositionState = rememberCameraPositionState {
+        position = defaultCameraPos
+    }
+
+    var columnScrollingEnabled by remember { mutableStateOf(true)}
+
+    LaunchedEffect(cameraPositionState.isMoving) {
+        if (!cameraPositionState.isMoving) {
+            columnScrollingEnabled = true
+        }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -255,7 +273,7 @@ fun PortfolioScreen(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(rememberScrollState(), columnScrollingEnabled)
                     .padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -271,9 +289,15 @@ fun PortfolioScreen(
                     true,
                     propertyLocations,
                     properties,
+                    camPosState = cameraPositionState,
+                    columnScrollingEnabled = columnScrollingEnabled,
                     modifier = Modifier
                         .height(300.dp)
-                        .padding(all = 10.dp)
+                        .padding(all = 10.dp),
+                    onMapTouched =  {
+                        columnScrollingEnabled = false
+                    },
+                    onMapLoaded = {}
                 )
 
                 searchedProperties.forEach { property ->
