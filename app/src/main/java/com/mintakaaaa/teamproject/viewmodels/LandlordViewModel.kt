@@ -135,8 +135,7 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
         viewModelScope.launch {
             repository.tenantsPayedBill(bill.billId).collect {
                 it.forEach {
-                    val newTenantBill = TenantBill(it.tenantId, bill.billId, hasPayed)
-                    repository.updateTenantBill(newTenantBill)
+                    setTenantBillPaid(it,hasPayed)
                 }
             }
         }

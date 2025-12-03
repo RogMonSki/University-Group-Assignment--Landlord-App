@@ -21,8 +21,8 @@ interface TenantBillDAO {
             "tenantbill.tenantId = tenant.tenantId")
     fun getAllBillsOfProperty(propertyId: Long): Flow<List<TenantBill>>
 
-    @Query("SELECT * FROM tenantbill WHERE tenantId = :tenantId")
-    fun tenantsPayedBill(tenantId: Long): Flow<List<TenantBill>>
+    @Query("SELECT * FROM tenantbill WHERE billId = :billId")
+    fun tenantsPayedBill(billId: Long): Flow<List<TenantBill>>
 
     @Query("SELECT * FROM tenantbill WHERE tenantId = :tenantId AND billId = :billId")
     fun getTenantBill(tenantId: Long,billId: Long): Flow<TenantBill?>
