@@ -42,6 +42,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.navigation.NavHostController
 import com.mintakaaaa.teamproject.data.model.Tenant
+import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
@@ -69,15 +70,7 @@ fun AddTenantScreen(navController: NavHostController, viewModel: LandlordViewMod
     val selectedProperty = properties.find { it.propertyId == selectedPropertyId.value }
 
     Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
-        Row(Modifier.fillMaxWidth().background(Color(0xFF122B68))) {
-            Text(
-                text = "Add Tenant",
-                color = Color.White,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 30.dp, bottom = 10.dp, start = 10.dp)
-            )
-        }
+        MenuHeader("Add Tenant")
 
         Spacer(Modifier.padding(vertical = 10.dp))
 

@@ -78,7 +78,7 @@ fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewMod
                     Color(0xFFAEFF85),
                     Color(0xFF1F4F14),
                     "Tenants", allTenants.size.toString(),
-                    onKPIClick = { navController.navigate("portfolio") } // TODO change nav
+                    onKPIClick = { navController.navigate("tenantList") }
                 )
             }
             Row {
