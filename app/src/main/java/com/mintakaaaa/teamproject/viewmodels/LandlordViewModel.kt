@@ -1,5 +1,7 @@
 package com.mintakaaaa.teamproject.viewmodels
 
+import android.location.Location
+import android.util.Log
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -7,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.mintakaaaa.teamproject.GeolocationManager
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mintakaaaa.teamproject.Repository
 import com.mintakaaaa.teamproject.data.model.Bill
@@ -74,9 +77,8 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     fun getPropertiesByAddress(address: String): Flow<List<Property>> =
         repository.getPropertiesByAddress(address)
 
-    fun insertProperty(property: Property) {
+    fun insertProperty(property: Property) =
         viewModelScope.launch { repository.insertProperty(property) }
-    }
 
     fun updateProperty(property: Property) =
         viewModelScope.launch { repository.updateProperty(property) }
@@ -84,7 +86,34 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     fun deleteProperty(property: Property) =
         viewModelScope.launch { repository.deleteProperty(property) }
 
-    fun sortPropertiesByAmountDue() = repository.sortPropertiesByAmountDue()
+    fun sortPropertiesByAmountDue(ascending: Boolean = false) = repository.sortPropertiesByAmountDue(ascending)
+
+    fun sortPropertiesByTenants(ascending: Boolean = false) = repository.sortPropertiesByTenants(ascending)
+
+    fun sortPropertiesByDistance(currentLocation: Location?, geolocationManager: GeolocationManager, sortingAscended: Boolean = false): Flow<List<Property>> {
+        return allProperties.map {
+            // Use map first so that the suspend fun can be used rather than forcing a runBlocking
+            var sorted = it.map {
+                it to geolocationManager.getAddressFromName(it.address)
+            }.sortedBy {
+                val address = it.second
+                if (address == null || currentLocation == null) {
+                    Float.POSITIVE_INFINITY
+                }
+                else {
+                    val results: FloatArray = floatArrayOf(0.0f)
+                    Location.distanceBetween(currentLocation!!.latitude, currentLocation!!.longitude, address!!.latitude, address!!.longitude, results)
+                    results[0]
+                }
+            }.map {
+                it.first
+            }
+            if (!sortingAscended) {
+                sorted = sorted.reversed()
+            }
+            sorted
+        }
+    }
 
     fun searchPropertiesByAddressOrName(term: String) = repository.searchPropertiesByNameOrAddress(term)
     //    ----------------------------------------------------------
@@ -166,7 +195,7 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
 
     // Low tolerance as floating-point comparison should always allow a small amount of tolerance
     fun searchBillsByAmountDue(amountDue: Double, tolerance: Double = 0.0001) = repository.searchBillsByAmountDue(amountDue, tolerance)
-    fun sortBillsByAmountDue() = repository.sortBillsByAmountDue()
+    fun sortBillsByAmountDue(ascending: Boolean = false) = repository.sortBillsByAmountDue(ascending)
     fun sortBillsByDueDate() = repository.sortBillsByDueDate()
     //    ----------------------------------------------------------
 
@@ -234,7 +263,7 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
         viewModelScope.launch { repository.updateOrInsertBill(billCompany) }
     }
 
-    fun sortBillCompaniesByAmountDue() = repository.sortBillCompaniesByAmountDue()
+    fun sortBillCompaniesByAmountDue(ascending: Boolean = false) = repository.sortBillCompaniesByAmountDue(ascending)
     //    ----------------------------------------------------------
 
     // these DAO calls would be in a repository in a method labeled with a @Transaction tag

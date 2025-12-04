@@ -80,7 +80,10 @@ interface BillDAO {
     fun searchBillsByAmountDue(amountDue: Double, tolerance: Double): Flow<List<Bill>>
 
     @Query("SELECT * FROM bill ORDER BY amountDue DESC")
-    fun sortBillsByAmountDue(): Flow<List<Bill>>
+    fun sortBillsByAmountDueDescending(): Flow<List<Bill>>
+
+    @Query("SELECT * FROM bill ORDER BY amountDue DESC")
+    fun sortBillsByAmountDueAscending(): Flow<List<Bill>>
 
     // If due date is an epoch, then the lower it is, the sooner it has to be payed
     @Query("SELECT * FROM bill " +

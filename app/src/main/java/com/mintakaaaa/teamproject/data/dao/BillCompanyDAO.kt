@@ -49,5 +49,11 @@ interface BillCompanyDAO {
             "FROM billcompany LEFT JOIN bill ON bill.billCompanyId = billcompany.billCompanyId " +
             "GROUP BY bill.billCompanyId, billCompany.billCompanyId " +
             "ORDER BY amountDue DESC")
-    fun sortBillCompaniesByAmountDue(): Flow<List<BillCompany>>
+    fun sortBillCompaniesByAmountDueDescending(): Flow<List<BillCompany>>
+
+    @Query("SELECT *, SUM(IFNULL(bill.amountDue, 0.0)) AS [total_amount]" +
+            "FROM billcompany LEFT JOIN bill ON bill.billCompanyId = billcompany.billCompanyId " +
+            "GROUP BY bill.billCompanyId, billCompany.billCompanyId " +
+            "ORDER BY amountDue ASC")
+    fun sortBillCompaniesByAmountDueAscending(): Flow<List<BillCompany>>
 }

@@ -10,7 +10,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.platform.LocalContext
 import android.content.Intent
+import android.location.Address
 import android.location.Location
+import android.view.MotionEvent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -54,6 +56,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInteropFilter
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
@@ -111,7 +114,14 @@ fun EditPropertyScreen(
 
     var showDeleteDialog by remember { mutableStateOf(false) }
 
+    var newProperty: Property
+
+    var displayedAddress by remember {mutableStateOf(address)}
+    //println(displayedAddress)
+
     // ---MAP---
+    var columnScrollingEnabled by remember { mutableStateOf(true)}
+
     var isMyLocationEnabled by remember {
         if (location != null) {
             mutableStateOf(true)
@@ -167,6 +177,12 @@ fun EditPropertyScreen(
         }
     }
 
+    LaunchedEffect(cameraPositionState.isMoving) {
+        if (!cameraPositionState.isMoving) {
+            columnScrollingEnabled = true
+        }
+    }
+
     LaunchedEffect(property) {
         property?.let {
             address = it.address
@@ -175,12 +191,14 @@ fun EditPropertyScreen(
             propertyImageUri = it.propertyImageUri
             // todo: other properties
         }
+
+        displayedAddress = address
     }
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFFE8EBF4))
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(rememberScrollState(), columnScrollingEnabled)
     ) {
         MenuHeader("Edit Property")
 
@@ -195,8 +213,8 @@ fun EditPropertyScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             OutlinedTextField(
-                value = address,
-                onValueChange = { address = it },
+                value = displayedAddress,
+                onValueChange = { displayedAddress = it },
                 label = { Text("Address") },
                 modifier = Modifier.fillMaxWidth()
             )
@@ -210,14 +228,15 @@ fun EditPropertyScreen(
                 Button(
                     onClick = {
                         if (userAddress != null && property != null) {
-                            val newProperty = Property(
+                            /*val newProperty = Property(
                                 address = userAddress?.getAddressLine(0) ?: property!!.address,
                                 name = property!!.name,
                                 directions = property!!.directions,
                                 propertyImageUri = property!!.propertyImageUri,
                                 propertyId = property!!.propertyId
                             )
-                            viewModel.updateProperty(newProperty)
+                            viewModel.updateProperty(newProperty)*/
+                            displayedAddress = userAddress?.getAddressLine(0) ?: property!!.address
                         }
                     },
                     shape = RoundedCornerShape(5.dp),
@@ -262,7 +281,19 @@ fun EditPropertyScreen(
                 GoogleMap (
                     modifier = Modifier
                         .fillMaxSize()
-                        .height(300.dp),
+                        .height(300.dp)
+                        .pointerInteropFilter(
+                            onTouchEvent = {
+                                when (it.action) {
+                                    MotionEvent.ACTION_DOWN -> {
+                                        columnScrollingEnabled = false
+                                        false
+                                    } else -> {
+                                    true
+                                }
+                                }
+                            }
+                        ),
                     cameraPositionState = cameraPositionState,
 
                     properties = MapProperties(
@@ -320,17 +351,23 @@ fun EditPropertyScreen(
                 ) {
                     OutlinedButton(
                         onClick = {
-                            if (geolocationManager.getAddressFromLatLng(cameraPositionState.position.target) != null && property != null) {
-                                val newProperty = Property(
-                                    address = geolocationManager.getAddressFromLatLng(cameraPositionState.position.target)
+                            if (geolocationManager.getAddressFromLatLng(
+                                    cameraPositionState.position.target) != null && property != null) {
+                                /*newProperty = Property(
+                                    address = geolocationManager.getAddressFromLatLng(
+                                        cameraPositionState.position.target)
                                         ?.getAddressLine(0) ?: property!!.address,
                                     name = property!!.name,
                                     directions = property!!.directions,
                                     propertyImageUri = property!!.propertyImageUri,
                                     propertyId = property!!.propertyId
                                 )
-                                viewModel.updateProperty(newProperty)
+                                //viewModel.updateProperty(newProperty)*/
+                                displayedAddress = geolocationManager.getAddressFromLatLng(
+                                    cameraPositionState.position.target)?.
+                                    getAddressLine(0) ?: property!!.address
                             }
+
                         },
                         shape = RoundedCornerShape(5.dp),
                         colors = ButtonDefaults.buttonColors(
@@ -443,7 +480,7 @@ fun EditPropertyScreen(
                         if (address.isNotEmpty()) {
                             property?.let {
                                 val updatedProperty = it.copy(
-                                    address = address,
+                                    address = displayedAddress,
                                     name = name,
                                     directions = directions,
                                     propertyImageUri = propertyImageUri

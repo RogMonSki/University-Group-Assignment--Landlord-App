@@ -1,7 +1,9 @@
 package com.mintakaaaa.teamproject.screens
 
 import android.location.Location
+import android.util.Log
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,34 +21,49 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ModifierLocalBeyondBoundsLayout
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
-import com.google.android.gms.maps.model.LatLng
 import com.mintakaaaa.teamproject.GeolocationManager
+import com.google.android.gms.maps.model.LatLng
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.ui.components.PropertyCard
 import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.ui.menus.Map
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.runBlocking
 import androidx.compose.runtime.LaunchedEffect
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.maps.android.compose.rememberCameraPositionState
 
 @Composable
 fun PortfolioScreen(
@@ -55,20 +72,69 @@ fun PortfolioScreen(
     location: Location?,
     geoManager: GeolocationManager
 ) {
-    val user by viewModel.user.collectAsState(initial = User(userId = 0, contactText = "", paymentText = "", emailText = ""))
-    val properties by viewModel.allProperties.collectAsState(initial = emptyList())
+    val user by viewModel.user.collectAsState(
+        initial = User(
+            userId = 0,
+            contactText = "",
+            paymentText = "",
+            emailText = ""
+        )
+    )
+    val allProperties by viewModel.allProperties.collectAsState(initial = emptyList())
     var expandedPropertyId by remember { mutableStateOf<Long?>(null) }
+    val featuresToSortBy = listOf("Distance", "Bills Due", "# Of tenants")
+    var selectedFeature by remember { mutableIntStateOf(0) }
+    var sortingAscended by remember { mutableStateOf(false) }
+    var featuresDropdownExtended by remember { mutableStateOf(false) }
+    var searchTextFieldEnabled by remember { mutableStateOf(false) }
+    var searchText by remember { mutableStateOf("") }
+    val currentLocation by geoManager.location.collectAsState(null)
+
+    val focusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    val properties by
+    when (selectedFeature) {
+        0 -> viewModel.sortPropertiesByDistance(currentLocation, geoManager, sortingAscended)
+        1 -> viewModel.sortPropertiesByAmountDue(sortingAscended)
+        2 -> viewModel.sortPropertiesByTenants(sortingAscended)
+        else -> {
+            viewModel.allProperties
+        }
+    }.collectAsState(initial = listOf())
+
+    val searchedProperties = properties.filter {
+        // Filters by name OR address
+        it.address.uppercase().trim().startsWith(searchText.uppercase().trim()) ||
+                it.name.uppercase().trim().startsWith(searchText.uppercase().trim())
+    }
 
     var propertyLocations = mutableListOf<LatLng?>()
 
     for (property in properties) {
-            propertyLocations.add(geoManager.getLatLngFromAddress(property.address))
+        propertyLocations.add(geoManager.getLatLngFromAddress(property.address))
     }
 
     var latLngPos = LatLng(
         location?.latitude ?: 53.3829,
         location?.longitude ?: -1.4659
     )
+
+    val defaultCameraPos = CameraPosition.fromLatLngZoom(
+        LatLng(53.3829, -1.4659), // Sheffield
+        12f,
+    )
+    var cameraPositionState = rememberCameraPositionState {
+        position = defaultCameraPos
+    }
+
+    var columnScrollingEnabled by remember { mutableStateOf(true)}
+
+    LaunchedEffect(cameraPositionState.isMoving) {
+        if (!cameraPositionState.isMoving) {
+            columnScrollingEnabled = true
+        }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -83,7 +149,9 @@ fun PortfolioScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Button(
-                    onClick = { /*TODO: SORT BY*/ },
+                    onClick = {
+                        featuresDropdownExtended = true
+                    },
                     shape = RoundedCornerShape(5.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFF193371),
@@ -103,11 +171,27 @@ fun PortfolioScreen(
                     )
                     Text(text = "Sort by", modifier = Modifier.padding(start = 4.dp))
                 }
+                DropdownMenu(
+                    expanded = featuresDropdownExtended,
+                    onDismissRequest = { featuresDropdownExtended = false },
+                    shape = RoundedCornerShape(5.dp)
+                ) {
+                    for ((featureIndex, feature) in featuresToSortBy.withIndex()) {
+                        Button(onClick = {
+                            selectedFeature = featureIndex
+                            featuresDropdownExtended = false
+                        }) {
+                            Text(text = feature)
+                        }
+                    }
+                }
 
                 Spacer(Modifier.width(8.dp))
 
                 Button(
-                    onClick = { /*TODO: ASCENDING/DESCENDING? */ },
+                    onClick = {
+                        sortingAscended = !sortingAscended
+                    },
                     shape = RoundedCornerShape(5.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFF193371),
@@ -123,8 +207,8 @@ fun PortfolioScreen(
                         .padding(top = 5.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.ArrowUpward,
-                        contentDescription = "Ascending",
+                        imageVector = if (sortingAscended) Icons.Default.ArrowUpward else Icons.Default.ArrowDownward,
+                        contentDescription = if (sortingAscended) "Ascending" else "Descending",
                         tint = Color.White
                     )
                 }
@@ -132,7 +216,10 @@ fun PortfolioScreen(
                 Spacer(Modifier.weight(1f))
 
                 Button(
-                    onClick = { /*TODO: SEARCH*/ },
+                    onClick = {
+                        focusRequester.requestFocus()
+                        searchTextFieldEnabled = !searchTextFieldEnabled
+                    },
                     shape = RoundedCornerShape(5.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFF193371),
@@ -155,11 +242,38 @@ fun PortfolioScreen(
                 }
             }
 
+            Row(
+                horizontalArrangement = Arrangement.Start,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(10.dp)
+            ) {
+                if (searchTextFieldEnabled) {
+                    TextField(
+                        value = searchText,
+                        onValueChange = {
+                            searchText = it
+                        },
+                        shape = RoundedCornerShape(5.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                        /* TODO: Fix this so that the keyboard pops up when the search bar is loaded */
+//                            .focusRequester(focusRequester)
+//                            .onFocusChanged {
+//                                if (it.hasFocus) {
+//                                    keyboardController?.show()
+//                                }
+//                            }
+//                            .focusable()
+                    )
+                }
+            }
+
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(rememberScrollState(), columnScrollingEnabled)
                     .padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -169,17 +283,24 @@ fun PortfolioScreen(
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier
                 )
-                Map(location,
+                Map(
+                    location,
                     latLngPos,
                     true,
                     propertyLocations,
                     properties,
+                    camPosState = cameraPositionState,
+                    columnScrollingEnabled = columnScrollingEnabled,
                     modifier = Modifier
                         .height(300.dp)
-                        .padding(all = 10.dp)
+                        .padding(all = 10.dp),
+                    onMapTouched =  {
+                        columnScrollingEnabled = false
+                    },
+                    onMapLoaded = {}
                 )
 
-                properties.forEach { property ->
+                searchedProperties.forEach { property ->
                     val tenants by viewModel.getTenantsOfProperty(property.propertyId)
                         .collectAsState(initial = emptyList())
                     val bills by viewModel.getPropertyBills(property.propertyId)
@@ -196,7 +317,8 @@ fun PortfolioScreen(
                     LaunchedEffect(location, property.address) {
                         if (location != null) {
                             try {
-                                val propertyAddress = geoManager.getAddressFromName(property.address)
+                                val propertyAddress =
+                                    geoManager.getAddressFromName(property.address)
                                 if (propertyAddress != null) {
                                     val propertyLocation = Location("").apply {
                                         latitude = propertyAddress.latitude
@@ -226,11 +348,12 @@ fun PortfolioScreen(
                         overdueBillsCount = overdueBillsCount,
                         distanceToUser = distanceText,
                         onToggleExpand = {
-                            expandedPropertyId = if (expandedPropertyId == property.propertyId) {
-                                null  // collapse if already expanded
-                            } else {
-                                property.propertyId  // expand the property
-                            }
+                            expandedPropertyId =
+                                if (expandedPropertyId == property.propertyId) {
+                                    null  // collapse if already expanded
+                                } else {
+                                    property.propertyId  // expand the property
+                                }
                         },
                         onClick = {
                             navController.navigate("propertyDetails/${property.propertyId}")
@@ -238,26 +361,27 @@ fun PortfolioScreen(
                     )
                 }
             }
-
-            //Text("${user.userId}, email: ${user.emailText}")
         }
-        /* PropertyCard(false)
+
+                //Text("${user.userId}, email: ${user.emailText}")
+
+                /* PropertyCard(false)
         PropertyCard(actionNeeded = true, expanded = true)
         PropertyCard(false)
         PropertyCard(false)
         PropertyCard(false)
         PropertyCard(false)*/
 
-        FloatingActionButton(
-            onClick = { navController.navigate("addProperty") },
-            containerColor = Color(0xFF193371),
-            contentColor = Color.White,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(16.dp)
-        ) {
-            Icon(Icons.Default.Add, contentDescription = "Add")
-        }
+            FloatingActionButton(
+                onClick = { navController.navigate("addProperty") },
+                containerColor = Color(0xFF193371),
+                contentColor = Color.White,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(16.dp)
+            ) {
+                Icon(Icons.Default.Add, contentDescription = "Add")
+            }
 
 //        FloatingActionButton(
 //            onClick = { navController.navigate("tenantDetails/${3L}") },
@@ -268,3 +392,4 @@ fun PortfolioScreen(
 //        )
     }
 }
+
