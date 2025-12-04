@@ -68,6 +68,7 @@ fun BillCard (
     val propertyID = rememberSaveable { mutableStateOf(0L) }
     val amountPaid = rememberSaveable { mutableStateOf(0.0) }
     val replaced = rememberSaveable { mutableStateOf(false) }
+    val landlordPaid = rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(bill) {
         bill?.let{
             amountDue.value = it.amountDue
@@ -77,6 +78,7 @@ fun BillCard (
             billId.value = it.billId
             propertyID.value = it.propertyId
             replaced.value = it.continued
+            landlordPaid.value = it.landlordPaid
 
 
         }
@@ -139,6 +141,9 @@ fun BillCard (
                 .fillMaxWidth()
                 .clickable { navController.navigate("viewBill/${billId.value}") }
         ) {
+            Row(modifier = Modifier.padding(8.dp),verticalAlignment = Alignment.CenterVertically){
+                Text(propertyName.value)
+            }
             Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if(amountDue.value - amountPaid.value > 0) {
                     Icon(
@@ -177,7 +182,7 @@ fun BillCard (
                     )
                 }
                 Spacer(Modifier.weight(0.5f))
-                Text(propertyName.value)
+
                 Spacer(Modifier.weight(1f))
                 Text(
                     text = billCom.value,
@@ -269,6 +274,48 @@ fun BillCard (
                             )
                         )
                     }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Button(
+                        onClick = { /*todo*/ },
+                        shape = RoundedCornerShape(5.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF193371),
+                            contentColor = Color.White
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(
+                            defaultElevation = 6.dp,
+                            pressedElevation = 10.dp
+                        ),
+                        modifier = Modifier
+                            .padding(top = 4.dp, start = 2.dp)
+
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.Send,
+                            contentDescription = "A",
+                            tint = Color.White
+                        )
+                        Text(text = "Invoice Bill", modifier = Modifier.padding(start = 4.dp))
+                    }
+
+                    Spacer(Modifier.weight(1f))
+                    Text(text = "Landlord Paid")
+                    Spacer(modifier = Modifier.width(10.dp))
+
+                    Switch(
+                        checked = landlordPaid.value,
+                        onCheckedChange = {
+                            landlordPaid.value = it
+                            val updatedBill = bill?.copy(landlordPaid = landlordPaid.value)
+                            viewModel.updateBill(updatedBill!!)
+
+                        },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color(0xFF193371),
+                            checkedTrackColor = Color(0xFFC4C9D0)
+                        )
+                    )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
 //                    Spacer(Modifier.weight(1f))

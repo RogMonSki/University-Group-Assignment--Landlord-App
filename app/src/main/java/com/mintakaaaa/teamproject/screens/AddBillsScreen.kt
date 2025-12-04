@@ -33,6 +33,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -82,6 +83,7 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
     var billImageUri by rememberSaveable { mutableStateOf<String?>(null) }
     val notes = rememberSaveable { mutableStateOf("") }
     val context = LocalContext.current
+    val repeatBill = rememberSaveable { mutableStateOf(true) }
 
     LaunchedEffect(property) {
         property?.let {
@@ -313,9 +315,21 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                     }
 
                     Spacer(Modifier.padding(vertical = 10.dp))
+                    Row{
+                        Text("Repeat Bill?")
+                        Spacer(Modifier.weight(1f))
+
+                        Checkbox(
+                            checked = repeatBill.value,
+                            onCheckedChange={
+                                repeatBill.value = it
+                            }
+
+                        )
+                    }
 
                     Row{
-                        Text("Notes", fontSize = 15.sp)
+                        Text("Notes (optional)", fontSize = 15.sp)
                     }
                     Row{
                         OutlinedTextField(
@@ -406,6 +420,7 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                                 val dueDate = datePickerState.selectedDateMillis
                                 val photoUri = billImageUri
                                 val notes = notes.value
+                                val continued = !repeatBill.value
 
                                 if (propertyId != null && billCompanyId != -1L && dueDate != null) {
                                     val newBill = Bill(
@@ -416,7 +431,8 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                                         reminderDate = dueDate,
                                         amountPaid = amountPaid,
                                         notes = notes,
-                                        photoUri = photoUri
+                                        photoUri = photoUri,
+                                        continued = continued
                                     )
 
                                     viewModel.insertBillTenant(newBill,tenants)

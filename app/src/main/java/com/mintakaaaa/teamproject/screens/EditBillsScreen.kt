@@ -39,6 +39,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -105,7 +106,7 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
     val unavailable = mutableListOf<Long>()
     val context = LocalContext.current
     val amountPaid = rememberSaveable { mutableStateOf(0.0) }
-
+    val repeatBill = rememberSaveable { mutableStateOf(true) }
     var bleh = ""
     LaunchedEffect(bill) {
 
@@ -116,6 +117,7 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
             currentCompany.value = it.billCompanyId
             currentAddress.value = it.propertyId
             amountPaid.value = it.amountPaid
+            repeatBill.value = !it.continued
 
             billingDate.value = bleh
             dateMillis.value = it.dueDate
@@ -379,6 +381,22 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
                             }
                         }
                     }
+                    Spacer(Modifier.padding(vertical = 10.dp))
+                    Row{
+                        Text("Repeat Bill?")
+                        Spacer(Modifier.weight(1f))
+
+                        Checkbox(
+                            checked = repeatBill.value,
+                            onCheckedChange={
+                                repeatBill.value = it
+                            }
+
+                        )
+                    }
+                    Row{
+                        Text("(Leave unchecked if already repeated)")
+                    }
 
                     Spacer(Modifier.padding(vertical = 10.dp))
 
@@ -474,6 +492,7 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
                                 val dueDate = dateMillis.value
                                 val photoUri = billImageUri
                                 val notes = notes.value
+                                val continued = !repeatBill.value
                                 var unString = ""
                                 unavailable.forEach { long ->
                                     unString += long.toString()
@@ -489,7 +508,8 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
                                             reminderDate = dueDate,
                                             amountPaid = amountPaid.value,
                                             notes = notes,
-                                            photoUri = photoUri
+                                            photoUri = photoUri,
+                                            continued = continued
                                         )
                                         viewModel.updateBill(newBill)
                                         navController.popBackStack()
