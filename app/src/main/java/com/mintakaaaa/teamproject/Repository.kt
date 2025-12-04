@@ -111,6 +111,7 @@ class Repository(
 
     suspend fun addBillToProperty(property: Property, billCompany: BillCompany, amountOwed: Double, dueDate: Long) = billDao.addBillToProperty(property, billCompany, amountOwed, dueDate)
 
+    suspend fun addTenantBills(billId: Long,tenants: List<Tenant>) = tenantBillDao.addTenantBills(billId,tenants)
     fun searchBillsByAmountDue(amountDue: Double, tolerance: Double) = billDao.searchBillsByAmountDue(amountDue, tolerance)
     fun sortBillsByAmountDue(ascending: Boolean): Flow<List<Bill>> {
         return if (ascending) {
@@ -145,10 +146,10 @@ class Repository(
         tenantDao.getTenantBills(tenantId)
 
     suspend fun insertTenantBill(tenantBill: TenantBill) =
-        tenantDao.insertTenantBill(tenantBill)
+        tenantBillDao.insertTenantBill(tenantBill)
 
     suspend fun updateTenantBill(tenantBill: TenantBill) =
-        tenantDao.updateTenantBill(tenantBill)
+        tenantBillDao.updateTenantBill(tenantBill)
 
     fun tenantsPayedBill(billId: Long): Flow<List<TenantBill>> =
         tenantBillDao.tenantsPayedBill(billId)
@@ -160,8 +161,11 @@ class Repository(
     //    ----------------------------------------------------------
 
     //    TENANT BILLS----------------------------------------------------------
+//    suspend fun insertTenantBill(bill: TenantBill) : Long = tenantBillDao.insertTenantBill(bill)
     fun getAllBillsOfProperty(propertyId: Long): Flow<List<TenantBill>> =
         tenantBillDao.getAllBillsOfProperty(propertyId)
+    fun getTenantBill(tenantId: Long, billId: Long): Flow<TenantBill?> =
+        tenantBillDao.getTenantBill(tenantId,billId)
     //----------------------------------------------------------
 
     //    BILL COMPANY----------------------------------------------------------

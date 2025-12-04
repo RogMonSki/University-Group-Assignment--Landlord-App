@@ -30,6 +30,8 @@ data class Bill(
     val dueDate: Long, // epoch
     val amountPaid: Double = 0.0,
     val reminderDate: Long? = null,
+    val continued: Boolean = false,
+    val landlordPaid : Boolean = false,
 
     val photoUri: String? = null,
     val notes: String = "",

@@ -1,5 +1,6 @@
 package com.mintakaaaa.teamproject.ui.components
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +40,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.mintakaaaa.teamproject.data.TenantBill
+import com.mintakaaaa.teamproject.data.dao.TenantBillDAO
 import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.screens.getDate
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
@@ -65,6 +68,7 @@ fun BillCard (
     val propertyID = rememberSaveable { mutableStateOf(0L) }
     val amountPaid = rememberSaveable { mutableStateOf(0.0) }
     val replaced = rememberSaveable { mutableStateOf(false) }
+    val landlordPaid = rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(bill) {
         bill?.let{
             amountDue.value = it.amountDue
@@ -73,13 +77,15 @@ fun BillCard (
             billCompanyID.value = it.billCompanyId
             billId.value = it.billId
             propertyID.value = it.propertyId
+            replaced.value = it.continued
+            landlordPaid.value = it.landlordPaid
 
 
         }
     }
     if(dueDate.value <= System.currentTimeMillis() ) {
-        val billsInChain by viewModel.getBill(propertyID.value, billCompanyID.value)
-            .collectAsState(initial = emptyList())
+        val billsInChain by viewModel.getBill(propertyID.value, billCompanyID.value).collectAsState(initial = emptyList())
+        val tenants by viewModel.getTenantsOfProperty(propertyID.value).collectAsState(emptyList())
         LaunchedEffect(billsInChain) {
             var replacmentNeeded = true
             billsInChain.forEach { b ->
@@ -90,16 +96,22 @@ fun BillCard (
             if(replacmentNeeded && !replaced.value){
 
                 bill?.let {
-                    val newBill = Bill(
-                        propertyId = it.propertyId,
-                        billCompanyId = it.billCompanyId,
-                        amountDue = it.amountDue,
-                        dueDate = addOneMonth(it.dueDate),
-                        photoUri = it.photoUri,
-                        notes= it.notes
-                    )
-                    viewModel.insertBill(newBill)
-                    replaced.value = true
+                    if(!it.continued) {
+                        val newBill = Bill(
+                            propertyId = it.propertyId,
+                            billCompanyId = it.billCompanyId,
+                            amountDue = it.amountDue,
+                            dueDate = addOneMonth(it.dueDate),
+                            photoUri = it.photoUri,
+                            notes = it.notes
+                        )
+                        viewModel.archiveBill(it)
+                        viewModel.insertBillTenant(newBill,tenants)
+//                        val billConfirmed by viewModel.getBillById(billId).collectAsState(null)
+                        replaced.value = true
+                        Log.d("Tenants", tenants.toString())
+//                        viewModel.addTenantBills(billId,tenants)
+                    }
                 }
             }
         }
@@ -129,6 +141,9 @@ fun BillCard (
                 .fillMaxWidth()
                 .clickable { navController.navigate("viewBill/${billId.value}") }
         ) {
+            Row(modifier = Modifier.padding(8.dp),verticalAlignment = Alignment.CenterVertically){
+                Text(propertyName.value)
+            }
             Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if(amountDue.value - amountPaid.value > 0) {
                     Icon(
@@ -167,7 +182,7 @@ fun BillCard (
                     )
                 }
                 Spacer(Modifier.weight(0.5f))
-                Text(propertyName.value)
+
                 Spacer(Modifier.weight(1f))
                 Text(
                     text = billCom.value,
@@ -236,6 +251,7 @@ fun BillCard (
                                 if(checked){
                                     val updatedBill = bill?.copy(amountPaid = amountDue.value)
                                     viewModel.updateBill(updatedBill!!)
+                                    viewModel.setTenantsPayedBill(updatedBill,true)
                                 }
                                               },
                             colors = SwitchDefaults.colors(
@@ -244,10 +260,66 @@ fun BillCard (
                             )
                         )
                     }
+                    else{
+                        Spacer(Modifier.weight(1f))
+                        Text(text = "Paid")
+                        Spacer(modifier = Modifier.width(10.dp))
+
+                        Switch(
+                            checked = true,
+                            onCheckedChange = {},
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Color(0xFF193371),
+                                checkedTrackColor = Color(0xFFC4C9D0)
+                            )
+                        )
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Button(
+                        onClick = { /*todo*/ },
+                        shape = RoundedCornerShape(5.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF193371),
+                            contentColor = Color.White
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(
+                            defaultElevation = 6.dp,
+                            pressedElevation = 10.dp
+                        ),
+                        modifier = Modifier
+                            .padding(top = 4.dp, start = 2.dp)
+
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.Send,
+                            contentDescription = "A",
+                            tint = Color.White
+                        )
+                        Text(text = "Invoice Bill", modifier = Modifier.padding(start = 4.dp))
+                    }
+
+                    Spacer(Modifier.weight(1f))
+                    Text(text = "Landlord Paid")
+                    Spacer(modifier = Modifier.width(10.dp))
+
+                    Switch(
+                        checked = landlordPaid.value,
+                        onCheckedChange = {
+                            landlordPaid.value = it
+                            val updatedBill = bill?.copy(landlordPaid = landlordPaid.value)
+                            viewModel.updateBill(updatedBill!!)
+
+                        },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color(0xFF193371),
+                            checkedTrackColor = Color(0xFFC4C9D0)
+                        )
+                    )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
 //                    Spacer(Modifier.weight(1f))
-                    if (overdue > 0 && amountDue.value - amountPaid.value > 0) {
+                    if (overdue > -3 && amountDue.value - amountPaid.value > 0) {
                         Button(
                             onClick = { navController.navigate("emailReminder/${bill?.billId}/${property?.propertyId}") }, shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(

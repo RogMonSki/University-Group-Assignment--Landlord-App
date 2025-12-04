@@ -12,10 +12,10 @@ import com.mintakaaaa.teamproject.data.model.Tenant
 
 // File to manage junction tables and relations between other databases
 
-@Entity(primaryKeys = ["propertyBillId", "tenantId"], foreignKeys = [ForeignKey(
+@Entity(primaryKeys = ["billId", "tenantId"], foreignKeys = [ForeignKey(
     entity = Bill::class,
     parentColumns = ["billId"],
-    childColumns = ["propertyBillId"],
+    childColumns = ["billId"],
     onDelete = CASCADE,
     onUpdate = CASCADE
 ), ForeignKey(
@@ -27,8 +27,10 @@ import com.mintakaaaa.teamproject.data.model.Tenant
 )])
 data class TenantBill(
     // Needed so that the tenants can reference it
-    var propertyBillId: Long,
+
     var tenantId: Long,
+    var billId: Long,
     // Has the tenant payed the respective bill?
-    var hasPayed: Boolean = false
+    var hasPayed: Boolean = false,
+
 )
