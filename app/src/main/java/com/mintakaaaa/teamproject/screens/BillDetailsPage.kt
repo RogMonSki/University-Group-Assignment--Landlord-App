@@ -248,7 +248,7 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                                     checked = checked.value,
                                     onCheckedChange = {
                                         checked.value = it
-                                        viewModel.setTenantBillPaid(tenantBillR!!,checked.value)
+                                        viewModel.setTenantBillPaid(tenantBillR!!.billId,checked.value)
                                     },
                                     colors = SwitchDefaults.colors(
                                         checkedThumbColor = Color(0xFF193371),

@@ -261,14 +261,12 @@ fun BillCard (
                             onCheckedChange = {
                                 checked = it
                                 if(checked){
-                                    val updatedBill = bill?.copy(amountPaid = amountDue.value)
-                                    viewModel.updateBill(updatedBill!!)
-                                    viewModel.setTenantsPayedBill(updatedBill,true)
+                                    viewModel.updateBillAmountPaid(bill!!.billId, amountDue.value)
+                                    viewModel.setTenantsPayedBill(bill!!.billId,true)
                                 }
                                 else{
-                                    val updatedBill = bill?.copy(amountPaid = 0.0)
-                                    viewModel.updateBill(updatedBill!!)
-                                    viewModel.setTenantsPayedBill(updatedBill,false)
+                                    viewModel.updateBillAmountPaid(bill!!.billId, 0.0)
+                                    viewModel.setTenantsPayedBill(bill!!.billId,false)
                                 }
                                               },
                             colors = SwitchDefaults.colors(

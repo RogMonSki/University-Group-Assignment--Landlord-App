@@ -159,6 +159,10 @@ class Repository(
     suspend fun updateTenantBill(tenantBill: TenantBill) =
         tenantBillDao.updateTenantBill(tenantBill)
 
+    suspend fun setTenantsPayedBill(tenantBillId: Long, hasPayed: Boolean) =
+        tenantBillDao.setTenantsPayedBill(tenantBillId, hasPayed)
+
+
     fun tenantsPayedBill(billId: Long): Flow<List<TenantBill>> =
         tenantBillDao.tenantsPayedBill(billId)
     suspend fun updateOrInsertTenantBill(tenantBill: TenantBill) =
