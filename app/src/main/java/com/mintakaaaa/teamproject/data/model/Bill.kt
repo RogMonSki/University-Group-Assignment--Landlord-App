@@ -32,6 +32,7 @@ data class Bill(
     val reminderDate: Long? = null,
     val continued: Boolean = false,
     val landlordPaid : Boolean = false,
+    val issued: Boolean = false, // TODO: make clicking the email send button for issue bill issue the bill so set this to true!!
 
     val photoUri: String? = null,
     val notes: String = "",

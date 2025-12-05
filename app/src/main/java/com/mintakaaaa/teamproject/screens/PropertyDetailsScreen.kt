@@ -179,6 +179,65 @@ fun PropertyDetailsScreen(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState(), columnScrollingEnabled)
         ) {
+            Row(
+                Modifier.padding(horizontal = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Bills (${bills.size})",
+                    color = Color(0xFF333333),
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(Modifier.weight(1f))
+                Button(
+                    onClick = { navController.navigate("addBill/$propertyId") },
+                    shape = RoundedCornerShape(5.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF193371),
+                        contentColor = Color.White
+                    ),
+                    elevation = ButtonDefaults.buttonElevation(
+                        defaultElevation = 6.dp,
+                        pressedElevation = 10.dp
+                    ),
+                    modifier = Modifier.padding(top = 4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Add,
+                        contentDescription = "Add bill",
+                        tint = Color.White
+                    )
+                    Text(text = "ADD BILL", modifier = Modifier.padding(start = 4.dp))
+                }
+            }
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .padding(10.dp)
+                    .height(500.dp)
+                    .verticalScroll(rememberScrollState(), columnScrollingEnabled)
+            ) {
+                // for every bill in property, generate...
+                val bills by viewModel.getPropertyBills(propertyId).collectAsState(initial = emptyList())
+                val billsSorted = bills.sortedBy{it.dueDate}
+                billsSorted.forEach { bill ->
+                    if(bill.dueDate > System.currentTimeMillis() || bill.amountDue > bill.amountPaid ) {
+                        BillCard(bill.billId, viewModel, navController)
+                    }
+                }
+                Text("Past Bills",
+                    color = Color(0xFF333333),
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold)
+                billsSorted.forEach { bill ->
+                    if(bill.dueDate <= System.currentTimeMillis() && bill.amountDue <= bill.amountPaid ) {
+                        BillCard(bill.billId, viewModel, navController)
+                    }
+                }
+
+            }
             Card(
                 colors = CardDefaults.cardColors(containerColor = Color.White),
                 modifier = Modifier
@@ -422,63 +481,9 @@ fun PropertyDetailsScreen(
                 }
             }
 
-            Row(
-                Modifier.padding(horizontal = 10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Bills (${bills.size})",
-                    color = Color(0xFF333333),
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(Modifier.weight(1f))
-                Button(
-                    onClick = { navController.navigate("addBill/$propertyId") },
-                    shape = RoundedCornerShape(5.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF193371),
-                        contentColor = Color.White
-                    ),
-                    elevation = ButtonDefaults.buttonElevation(
-                        defaultElevation = 6.dp,
-                        pressedElevation = 10.dp
-                    ),
-                    modifier = Modifier.padding(top = 4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Add,
-                        contentDescription = "Add bill",
-                        tint = Color.White
-                    )
-                    Text(text = "ADD BILL", modifier = Modifier.padding(start = 4.dp))
-                }
-            }
 
-//            Column(
-//                horizontalAlignment = Alignment.CenterHorizontally,
-//                verticalArrangement = Arrangement.spacedBy(8.dp),
-//                modifier = Modifier.padding(10.dp)
-//            ) {
-//                // for every bill in property, generate...
-//                val bills by viewModel.getPropertyBills(propertyId).collectAsState(initial = emptyList())
-//                val billsSorted = bills.sortedBy{it.dueDate}
-//                billsSorted.forEach { bill ->
-//                    if(bill.dueDate > System.currentTimeMillis() || bill.amountDue > bill.amountPaid ) {
-//                        BillCard(bill.billId, viewModel, navController)
-//                    }
-//                }
-//                Text("Past Bills",
-//                    color = Color(0xFF333333),
-//                    fontSize = 15.sp,
-//                    fontWeight = FontWeight.Bold)
-//                billsSorted.forEach { bill ->
-//                    if(bill.dueDate <= System.currentTimeMillis() && bill.amountDue <= bill.amountPaid ) {
-//                        BillCard(bill.billId, viewModel, navController)
-//                    }
-//                }
-//
-//            }
+
+
         }
 
     }

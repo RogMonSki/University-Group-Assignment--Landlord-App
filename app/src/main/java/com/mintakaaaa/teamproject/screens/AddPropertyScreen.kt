@@ -14,13 +14,17 @@ import androidx.compose.ui.platform.LocalContext
 import android.content.Intent
 import android.location.Location
 import android.view.MotionEvent
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -42,7 +46,6 @@ import com.google.maps.android.compose.rememberCameraPositionState
 import com.mintakaaaa.teamproject.GeolocationManager
 import com.mintakaaaa.teamproject.data.model.Property
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
-import com.mintakaaaa.teamproject.ui.menus.Map
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
@@ -150,152 +153,201 @@ fun AddPropertyScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFFE8EBF4))
-            .verticalScroll(rememberScrollState(),columnScrollingEnabled)
     ) {
         MenuHeader("Add Property")
 
-        Column(modifier = Modifier.padding(16.dp)) {
-
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
-                label = { Text("Property Name (optional)") },
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-
-            OutlinedTextField(
-                value = address,
-                onValueChange = { address = it },
-                label = { Text("Address") },
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+        ) {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(10.dp),
+                elevation = CardDefaults.elevatedCardElevation(
+                    defaultElevation = 3.dp
+                ),
             ) {
-                Button(
-                    onClick = {
-                        address  = userAddress?.getAddressLine(0) ?: ""
-                    },
-                    shape = RoundedCornerShape(5.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF193371),
-                        contentColor = Color.White
-                    ),
-                    elevation = ButtonDefaults.buttonElevation(
-                        defaultElevation = 6.dp,
-                        pressedElevation = 10.dp
-                    ),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text("From Geolocation")
-                }
+                Column(Modifier.padding(10.dp)) {
 
-                OutlinedButton(
-                    onClick = { hiddenMap = !hiddenMap },
-                    shape = RoundedCornerShape(5.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF193371),
-                        contentColor = Color.White
-                    ),
-                    elevation = ButtonDefaults.buttonElevation(
-                        defaultElevation = 6.dp,
-                        pressedElevation = 10.dp
-                    ),
-                    modifier = Modifier.weight(1f),
-                ) {
-                    if (hiddenMap) {
-                        Text("From Map")
-                    } else {
-                        Text("Close Map")
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        label = { Text("Property Name (optional)") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    OutlinedTextField(
+                        value = address,
+                        onValueChange = { address = it },
+                        label = { Text("Address") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = {
+                                address  = userAddress?.getAddressLine(0) ?: ""
+                            },
+                            shape = RoundedCornerShape(5.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF193371),
+                                contentColor = Color.White
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(
+                                defaultElevation = 6.dp,
+                                pressedElevation = 10.dp
+                            ),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("From Geolocation")
+                        }
+
+                        OutlinedButton(
+                            onClick = { hiddenMap = !hiddenMap },
+                            shape = RoundedCornerShape(5.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF193371),
+                                contentColor = Color.White
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(
+                                defaultElevation = 6.dp,
+                                pressedElevation = 10.dp
+                            ),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            if (hiddenMap) {
+                                Text("From Map")
+                            } else {
+                                Text("Close Map")
+                            }
+                        }
                     }
-                }
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-            if (!hiddenMap) {
-                GoogleMap (
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .height(300.dp)
-                        .pointerInteropFilter(
-                            onTouchEvent = {
-                                when (it.action) {
-                                    MotionEvent.ACTION_DOWN -> {
-                                        columnScrollingEnabled = false
-                                        false
-                                    } else -> {
-                                    true
-                                }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    if (!hiddenMap) {
+                        GoogleMap (
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .height(300.dp)
+                                .pointerInteropFilter(
+                                    onTouchEvent = {
+                                        when (it.action) {
+                                            MotionEvent.ACTION_DOWN -> {
+                                                columnScrollingEnabled = false
+                                                false
+                                            } else -> {
+                                            true
+                                        }
+                                        }
+                                    }
+                                ),
+                            cameraPositionState = cameraPositionState,
+
+                            properties = MapProperties(
+                                // Map display type: NORMAL, SATELLITE, TERRAIN, HYBRID
+                                mapType = mapType,
+
+                                // Show user's current location dot
+                                isMyLocationEnabled = isMyLocationEnabled,
+
+                                // Show real-time traffic information
+                                isTrafficEnabled = isTrafficEnabled,
+
+                                // Enable indoor maps for malls, airports, etc.
+                                isIndoorEnabled = isIndoorEnabled,
+
+                                // Zoom level constraints
+                                minZoomPreference = minZoomPreference,
+                                maxZoomPreference = maxZoomPreference,
+
+                                // Restrict camera movement to specific bounds
+                                latLngBoundsForCameraTarget = null, // LatLngBounds for area restriction
+                            ),
+
+                            onMyLocationButtonClick = {
+                                cameraPositionState.move(
+                                    CameraUpdateFactory.newLatLngZoom(latLngPos, 17f)
+                                )
+                                true
+                            },
+
+                            ) {
+                            // Moves camera to start position once finally obtained, since
+                            //  it can sometimes be obtained after the composable has loaded initially
+                            if (startLocationGained == false) {
+                                if (latLngPos != null) {
+                                    cameraPositionState.move(
+                                        CameraUpdateFactory.newLatLngZoom(
+                                            LatLng(
+                                                latLngPos.latitude,
+                                                latLngPos.longitude
+                                            ),
+                                            17f
+                                        )
+                                    )
+                                    startLocationGained = true
                                 }
                             }
-                        ),
-                    cameraPositionState = cameraPositionState,
 
-                    properties = MapProperties(
-                        // Map display type: NORMAL, SATELLITE, TERRAIN, HYBRID
-                        mapType = mapType,
+                            Marker(state = MarkerState(position = cameraPositionState.position.target))
+                        }
 
-                        // Show user's current location dot
-                        isMyLocationEnabled = isMyLocationEnabled,
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = {
+                                    if (geolocationManager.getAddressFromLatLng(
+                                            cameraPositionState.position.target) != null) {
+                                        address = geolocationManager.getAddressFromLatLng(
+                                            cameraPositionState.position.target)?.
+                                        getAddressLine(0) ?: ""
+                                    }
 
-                        // Show real-time traffic information
-                        isTrafficEnabled = isTrafficEnabled,
-
-                        // Enable indoor maps for malls, airports, etc.
-                        isIndoorEnabled = isIndoorEnabled,
-
-                        // Zoom level constraints
-                        minZoomPreference = minZoomPreference,
-                        maxZoomPreference = maxZoomPreference,
-
-                        // Restrict camera movement to specific bounds
-                        latLngBoundsForCameraTarget = null, // LatLngBounds for area restriction
-                    ),
-
-                    onMyLocationButtonClick = {
-                        cameraPositionState.move(
-                            CameraUpdateFactory.newLatLngZoom(latLngPos, 17f)
-                        )
-                        true
-                    },
-
-                    ) {
-                    // Moves camera to start position once finally obtained, since
-                    //  it can sometimes be obtained after the composable has loaded initially
-                    if (startLocationGained == false) {
-                        if (latLngPos != null) {
-                            cameraPositionState.move(
-                                CameraUpdateFactory.newLatLngZoom(
-                                    LatLng(
-                                        latLngPos.latitude,
-                                        latLngPos.longitude
-                                    ),
-                                    17f
-                                )
-                            )
-                            startLocationGained = true
+                                },
+                                shape = RoundedCornerShape(5.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color(0xFF193371),
+                                    contentColor = Color.White
+                                ),
+                                elevation = ButtonDefaults.buttonElevation(
+                                    defaultElevation = 6.dp,
+                                    pressedElevation = 10.dp
+                                ),
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text("Save Address")
+                            }
                         }
                     }
 
-                    Marker(state = MarkerState(position = cameraPositionState.position.target))
-                }
+                    OutlinedTextField(
+                        value = directions,
+                        onValueChange = { directions = it },
+                        label = { Text("Directions (optional)") },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 3
+                    )
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OutlinedButton(
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Text("Property Image (optional)")
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Button(
                         onClick = {
-                            if (geolocationManager.getAddressFromLatLng(
-                                    cameraPositionState.position.target) != null) {
-                                address = geolocationManager.getAddressFromLatLng(
-                                    cameraPositionState.position.target)?.
-                                getAddressLine(0) ?: ""
-                            }
-
+                            imagePickerLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
                         },
                         shape = RoundedCornerShape(5.dp),
                         colors = ButtonDefaults.buttonColors(
@@ -306,101 +358,81 @@ fun AddPropertyScreen(
                             defaultElevation = 6.dp,
                             pressedElevation = 10.dp
                         ),
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Save Address")
+                        Icon(
+                            imageVector = Icons.Default.AddPhotoAlternate,
+                            contentDescription = "Add Image",
+                            tint = Color.White
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Add Image")
                     }
-                }
-            }
 
-            OutlinedTextField(
-                value = directions,
-                onValueChange = { directions = it },
-                label = { Text("Directions (optional)") },
-                modifier = Modifier.fillMaxWidth(),
-                minLines = 3
-            )
+                    // Show selected image if available
+                    propertyImageUri?.let { uri ->
+                        Spacer(modifier = Modifier.height(8.dp))
+                        AsyncImage(
+                            model = uri,
+                            contentDescription = "Selected property image",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(200.dp)
+                        )
+                    }
 
-            Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(24.dp))
 
-            Text("Property Image (optional)")
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Button(
-                onClick = {
-                    imagePickerLauncher.launch(
-                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                    )
-                },
-                shape = RoundedCornerShape(5.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF193371),
-                    contentColor = Color.White
-                ),
-                elevation = ButtonDefaults.buttonElevation(
-                    defaultElevation = 6.dp,
-                    pressedElevation = 10.dp
-                ),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(
-                    imageVector = Icons.Default.AddPhotoAlternate,
-                    contentDescription = "Add Image",
-                    tint = Color.White
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Add Image")
-            }
-
-            // Show selected image if available
-            propertyImageUri?.let { uri ->
-                Spacer(modifier = Modifier.height(8.dp))
-                AsyncImage(
-                    model = uri,
-                    contentDescription = "Selected property image",
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(200.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Cancel and Add buttons
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                // Cancel Button
-                OutlinedButton(
-                    onClick = { navController.popBackStack() },
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = Color(0xFF193371)
-                    )
-                ) {
-                    Text("Cancel")
-                }
-                // Add Button
-                Button(
-                    onClick = {
-                        if (address.isNotEmpty()) {
-                            val property = Property(
-                                address = address,
-                                name = name,
-                                directions = directions,
-                                propertyImageUri = propertyImageUri
+                    // Cancel and Add buttons
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        // Cancel Button
+                        TextButton(
+                            onClick = { navController.popBackStack() },
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = Color(0xFF193371)
                             )
-                            viewModel.insertProperty(property)
-                            navController.popBackStack()
+                        ) {
+                            Text("Cancel")
                         }
-                    },
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF193371)
-                    )
-                ) {
-                    Text("Add")
+                        // Add Button
+                        Button(
+                            onClick = {
+                                if (address.isNotEmpty()) {
+                                    val property = Property(
+                                        address = address,
+                                        name = name,
+                                        directions = directions,
+                                        propertyImageUri = propertyImageUri
+                                    )
+                                    viewModel.insertProperty(property)
+                                    navController.popBackStack()
+                                }
+                            },
+                            shape = RoundedCornerShape(5.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF193371),
+                                contentColor = Color.White
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(
+                                defaultElevation = 6.dp,
+                                pressedElevation = 10.dp
+                            ),
+                            modifier = Modifier
+                                .padding(top = 4.dp)
+                                .weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Add,
+                                contentDescription = "Add",
+                                tint = Color.White
+                            )
+                            Text(text = "Add", modifier = Modifier.padding(start = 4.dp))
+                        }
+                    }
                 }
             }
         }

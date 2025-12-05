@@ -32,6 +32,7 @@ import com.mintakaaaa.teamproject.viewmodels.LandlordViewModelFactory
 import android.content.Context
 import java.util.UUID
 import androidx.core.content.edit
+import com.mintakaaaa.teamproject.helper.EmailScreenType
 
 class MainActivity : ComponentActivity() {
 
@@ -73,12 +74,12 @@ fun MainScreen(geolocationManager: GeolocationManager) {
     ) { paddingValues ->
         NavHost(
             navController = navController,
-            startDestination = "portfolio",
+            startDestination = "bills",
             modifier = Modifier.padding(paddingValues)
         ) {
             //Main bottom nav screens
-            composable("portfolio") { PortfolioScreen(navController, viewModel, location, geolocationManager) }
             composable("bills") { BillsScreen(navController, viewModel) }
+            composable("portfolio") { PortfolioScreen(navController, viewModel, location, geolocationManager) }
             composable("dashboard") { DashboardScreen(navController, viewModel) }
             composable("settings") { SettingsScreen(navController, viewModel, backupViewModel) }
 
@@ -112,23 +113,51 @@ fun MainScreen(geolocationManager: GeolocationManager) {
                 }
             }
 
-            composable("emailReminder/{billId}/{propertyId}") { backStackEntry: NavBackStackEntry ->
+            composable("emailBillCreator/{type}/{billId}/{propertyId}") { backStackEntry ->
+                val typeArg = backStackEntry.arguments?.getString("type")
                 val billId = backStackEntry.arguments?.getString("billId")?.toLongOrNull()
                 val propertyId = backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
 
-                if (billId != null && propertyId != null) {
-                    EmailReminderScreen(navController, viewModel, billId, propertyId)
+                val type = when (typeArg) {
+                    "issue" -> EmailScreenType.ISSUE_BILL
+                    "reminder" -> EmailScreenType.REMINDER
+                    else -> null
+                }
+
+                if (billId != null && propertyId != null && type != null) {
+                    BillEmailCreatorScreen(
+                        navController = navController,
+                        viewModel = viewModel,
+                        billId = billId,
+                        propertyId = propertyId,
+                        screenType = type
+                    )
                 } else {
-                    //todo: handle invalid params
+                    //todo handle invalid params
                 }
             }
 
-            composable("emailReminderPreview/{propertyId}") { backStackEntry: NavBackStackEntry ->
+            composable("emailBillPreview/{type}/{billId}/{propertyId}") { backStackEntry ->
+                val typeArg = backStackEntry.arguments?.getString("type")
+                val billId = backStackEntry.arguments?.getString("billId")?.toLongOrNull()
                 val propertyId = backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
-                if (propertyId != null) {
-                    EmailReminderPreviewScreen(navController, viewModel, propertyId)
+
+                val type = when (typeArg) {
+                    "issue" -> EmailScreenType.ISSUE_BILL
+                    "reminder" -> EmailScreenType.REMINDER
+                    else -> null
+                }
+
+                if (billId != null && propertyId != null && type != null) {
+                    BillEmailPreviewScreen(
+                        navController = navController,
+                        viewModel = viewModel,
+                        billId = billId,
+                        propertyId = propertyId,
+                        screenType = type
+                    )
                 } else {
-                    // todo; handle null
+                    ///todo handle invalid params
                 }
             }
 

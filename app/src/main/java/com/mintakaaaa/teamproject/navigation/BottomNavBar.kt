@@ -8,8 +8,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 @Composable
 fun BottomNavigationBar(navController: NavHostController) {
     val items = listOf(
-        BottomNavItem.Portfolio,
         BottomNavItem.Bills,
+        BottomNavItem.Portfolio,
         BottomNavItem.Dashboard,
         BottomNavItem.Settings
     )
