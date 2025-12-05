@@ -48,6 +48,7 @@ import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 import java.time.LocalDate
 import java.time.Month
 import kotlin.Long
+import kotlin.math.abs
 
 
 @Composable
@@ -145,7 +146,7 @@ fun BillCard (
                 Text(propertyName.value)
             }
             Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if(amountDue.value - amountPaid.value > 0) {
+                if(amountDue.value - amountPaid.value > 0 && overdue > -7) {
                     Icon(
                         imageVector = if (overdue > 0) Icons.Rounded.Warning else Icons.Rounded.Warning,
                         contentDescription = if (overdue > 0) "Warning" else "Due",
@@ -157,29 +158,40 @@ fun BillCard (
                             .padding(end = 4.dp)
                     )
                 }else{
-                    Icon(
-                        imageVector =Icons.Rounded.CheckCircle,
-                        contentDescription = "Check",
-                        tint = Color(0xFF6BD561),
+                    if(amountDue.value - amountPaid.value <= 0) {
+                        Icon(
+                            imageVector = Icons.Rounded.CheckCircle,
+                            contentDescription = "Check",
+                            tint = Color(0xFF6BD561),
 
-                        modifier = Modifier
-                            .size(30.dp)
-                            .align(Alignment.CenterVertically)
-                            .padding(end = 4.dp)
-                    )
+                            modifier = Modifier
+                                .size(30.dp)
+                                .align(Alignment.CenterVertically)
+                                .padding(end = 4.dp)
+                        )
+                    }
                 }
-                if(amountDue.value - amountPaid.value > 0) {
+                if(amountDue.value - amountPaid.value > 0 && abs(overdue) > 0){
                     Text(
-                        text = if (overdue > 0) "${overdue} days overdue" else "Due",
+                        text = if(overdue > 0) "${overdue} days overdue" else "Due in ${overdue*-1} days",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }else{
-                    Text(
-                        text = "Paid",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                    if(amountDue.value - amountPaid.value > 0){
+                        Text(
+                            text = "Due today",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    else {
+                        Text(
+                            text = "Paid",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
                 Spacer(Modifier.weight(0.5f))
 
@@ -239,13 +251,13 @@ fun BillCard (
                         )
                         Text(text = "Edit Bill", modifier = Modifier.padding(start = 4.dp))
                     }
-                    if(amountDue.value > amountPaid.value) {
+
                         Spacer(Modifier.weight(1f))
                         Text(text = "Paid")
                         Spacer(modifier = Modifier.width(10.dp))
 
                         Switch(
-                            checked = checked,
+                            checked = amountDue.value <= amountPaid.value,
                             onCheckedChange = {
                                 checked = it
                                 if(checked){
@@ -253,27 +265,19 @@ fun BillCard (
                                     viewModel.updateBill(updatedBill!!)
                                     viewModel.setTenantsPayedBill(updatedBill,true)
                                 }
+                                else{
+                                    val updatedBill = bill?.copy(amountPaid = 0.0)
+                                    viewModel.updateBill(updatedBill!!)
+                                    viewModel.setTenantsPayedBill(updatedBill,false)
+                                }
                                               },
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = Color(0xFF193371),
                                 checkedTrackColor = Color(0xFFC4C9D0)
                             )
                         )
-                    }
-                    else{
-                        Spacer(Modifier.weight(1f))
-                        Text(text = "Paid")
-                        Spacer(modifier = Modifier.width(10.dp))
 
-                        Switch(
-                            checked = true,
-                            onCheckedChange = {},
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color(0xFF193371),
-                                checkedTrackColor = Color(0xFFC4C9D0)
-                            )
-                        )
-                    }
+
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Button(
