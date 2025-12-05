@@ -26,8 +26,6 @@ interface BillDAO {
     @Query("SELECT * FROM bill WHERE propertyId = :propertyId")
     fun getPropertyBills(propertyId: Long): Flow<List<Bill>>
 
-
-
     @Query("SELECT * FROM bill WHERE propertyId = :propertyId AND billCompanyId = :billId")
     fun getBill(propertyId: Long, billId: Long): Flow<List<Bill>>
 
@@ -107,6 +105,15 @@ interface BillDAO {
       ORDER BY totalOwed DESC
   """)
     fun getUnpaidTenants(): Flow<List<UnpaidTenant>>
+
+    @Query("""
+      SELECT b.*
+      FROM Bill b
+      JOIN TenantBill tb ON b.billId = tb.billId
+      WHERE tb.tenantId = :tenantId AND tb.hasPayed = 0
+      ORDER BY b.dueDate ASC
+  """)
+    fun getTenantUnpaidBills(tenantId: Long): Flow<List<Bill>>
 
     @Query("SELECT * FROM bill WHERE ABS(amountDue - :amountDue) < :tolerance")
     fun searchBillsByAmountDue(amountDue: Double, tolerance: Double): Flow<List<Bill>>

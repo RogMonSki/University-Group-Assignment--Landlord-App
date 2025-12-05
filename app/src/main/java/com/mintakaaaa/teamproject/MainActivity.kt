@@ -132,6 +132,19 @@ fun MainScreen(geolocationManager: GeolocationManager) {
                 }
             }
 
+            composable("emailReminderTenant/{tenantId}") { backStackEntry ->
+                val tenantId = backStackEntry.arguments?.getString("tenantId")?.toLongOrNull()
+                if (tenantId != null) {
+                    TenantUnpaidEmailReminderScreen(navController, viewModel, tenantId)
+                }
+            }
+            composable("tenantUnpaidEmailReminderPreview/{tenantId}") { backStackEntry ->
+                val tenantId = backStackEntry.arguments?.getString("tenantId")?.toLongOrNull()
+                if (tenantId != null) {
+                    TenantUnpaidEmailReminderPreviewScreen(navController, viewModel, tenantId)
+                }
+            }
+
             // Tenant screens
             composable("tenantDetails/{tenantId}") { backStackEntry ->
                 val tenantId = backStackEntry.arguments?.getString("tenantId")?.toLongOrNull()

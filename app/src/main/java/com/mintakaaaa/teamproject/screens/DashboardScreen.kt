@@ -219,11 +219,10 @@ fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewMod
                                 }
                                 Button(
                                     onClick = {
-                                        // Navigate to tenant details screen
-                                        navController.navigate("tenantDetails/${tenant.tenantId}")
+                                        navController.navigate("emailReminderTenant/${tenant.tenantId}")
                                     },
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = Color(0xFF2196F3)
+                                        containerColor = Color(0xFF193371)
                                     ),
                                     modifier = Modifier.height(36.dp)
                                 ) {
@@ -313,7 +312,7 @@ fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewMod
                         modifier = Modifier.fillMaxWidth().height(300.dp)
                     )
                 }
-            }*/
+            }
 
             Card(
                 colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -345,7 +344,7 @@ fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewMod
                         Text(text = "No properties owe", fontSize = 16.sp)
                     }
                 }
-            }
+            }*/
         }
     }
 }
