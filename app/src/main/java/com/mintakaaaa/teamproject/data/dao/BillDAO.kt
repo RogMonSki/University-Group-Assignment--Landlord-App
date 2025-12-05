@@ -47,6 +47,9 @@ interface BillDAO {
     @Query("UPDATE bill SET amountPaid = :amountPaid WHERE billId = :billId")
     suspend fun updateBillAmountPaid(billId: Long, amountPaid: Double)
 
+    @Query("UPDATE bill SET issued = :issued WHERE billId = :billId")
+    suspend fun setBillIssued(billId: Long, issued: Boolean)
+
     suspend fun addBillToProperty(property: Property, billCompany: BillCompany, amountOwed: Double, dueDate: Long) {
         val bill =
             Bill(property.propertyId, billCompany.billCompanyId, amountOwed, dueDate)
@@ -121,12 +124,15 @@ interface BillDAO {
     @Query("SELECT * FROM bill ORDER BY amountDue DESC")
     fun sortBillsByAmountDueDescending(): Flow<List<Bill>>
 
-    @Query("SELECT * FROM bill ORDER BY amountDue DESC")
+    @Query("SELECT * FROM bill ORDER BY amountDue ASC")
     fun sortBillsByAmountDueAscending(): Flow<List<Bill>>
 
     // If due date is an epoch, then the lower it is, the sooner it has to be payed
     @Query("SELECT * FROM bill " +
-            "WHERE amountDue < amountPaid " +
             "ORDER BY dueDate ASC")
-    fun sortBillsByDueDate(): Flow<List<Bill>>
+    fun sortBillsByDueDateAscending(): Flow<List<Bill>>
+
+    @Query("SELECT * FROM bill " +
+            "ORDER BY dueDate DESC")
+    fun sortBillsByDueDateDescending(): Flow<List<Bill>>
 }

@@ -226,8 +226,8 @@ fun TenantUnpaidEmailReminderScreen(
                             onClick = {
                                 val previewData = EmailPreviewData(
                                     subjectLine = subjectLineText,
-                                    amountDue = totalOwed,
-                                    dueDate = unpaidBills.firstOrNull()?.dueDate ?: 0,
+                                    amountDue = totalOwed.toString(),
+                                    dueDate = (unpaidBills.firstOrNull()?.dueDate ?: 0).toString(),
                                     paymentText = paymentText,
                                     contactText = contactText,
                                     extraNotes = billsSummaryText + "\n\n" + extraNotesText

@@ -1,5 +1,6 @@
 package com.mintakaaaa.teamproject
 
+import androidx.room.Query
 import com.mintakaaaa.teamproject.data.dao.BillCompanyDAO
 import com.mintakaaaa.teamproject.data.dao.BillDAO
 import com.mintakaaaa.teamproject.data.TenantBill
@@ -13,6 +14,7 @@ import com.mintakaaaa.teamproject.data.model.Property
 import com.mintakaaaa.teamproject.data.model.Tenant
 import com.mintakaaaa.teamproject.data.model.User
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 
 // would make separate repositories for different things like payment, users, etc.
 // for now just chucking everything in one
@@ -56,6 +58,18 @@ class Repository(
     }
     suspend fun updatePaymentText(id: Long, newText: String) {
         userDao.updatePaymentText(id, newText)
+    }
+
+    suspend fun updateAutoBackupTime(id: Long, autoBackupHour: Int, autoBackupMinute: Int) {
+        userDao.updateAutoBackupTime(id, autoBackupHour, autoBackupMinute)
+    }
+
+    suspend fun setAutoBackupEnabled(id: Long, enabled: Boolean) {
+        userDao.setAutoBackupEnabled(id, enabled)
+    }
+
+    suspend fun updateAutoBackupFrequency(id: Long, frequency: String) {
+        userDao.updateAutoBackupFrequency(id, frequency)
     }
     //    ----------------------------------------------------------
 
@@ -104,6 +118,8 @@ class Repository(
     fun getUnpaidTenants() = billDao.getUnpaidTenants()
     fun getTenantUnpaidBills(tenantId: Long): Flow<List<Bill>> = billDao.getTenantUnpaidBills(tenantId)
 
+    suspend fun setBillIssued(billId: Long, issued: Boolean) = billDao.setBillIssued(billId, issued)
+
     fun getBill(propertyId: Long, billCompanyId: Long) = billDao.getBill(propertyId, billCompanyId)
     suspend fun updateBillAmountPaid(billId: Long, amountPaid: Double) = billDao.updateBillAmountPaid(billId, amountPaid)
     suspend fun removeBillCompanyFromProperty(billCompanyId: Long, propertyId: Long) {
@@ -124,7 +140,13 @@ class Repository(
             billDao.sortBillsByAmountDueDescending()
         }
     }
-    fun sortBillsByDueDate() = billDao.sortBillsByDueDate()
+    fun sortBillsByDueDate(ascending: Boolean): Flow<List<Bill>> {
+        return if (ascending) {
+            billDao.sortBillsByDueDateAscending()
+        } else {
+            billDao.sortBillsByDueDateDescending()
+        }
+    }
 
     //    TENANTS----------------------------------------------------------
     fun getTenantsByPropertyId(propertyId: Long): Flow<List<Tenant>> =
@@ -153,6 +175,17 @@ class Repository(
 
     suspend fun updateTenantBill(tenantBill: TenantBill) =
         tenantBillDao.updateTenantBill(tenantBill)
+
+    suspend fun setTenantPayedBill(tenantId: Long, billId: Long, hasPayed: Boolean) =
+        tenantBillDao.setTenantPayedBill(tenantId, billId, hasPayed)
+
+
+    suspend fun setTenantsPayedBill(tenantBillId: Long, hasPayed: Boolean) =
+        tenantBillDao.setTenantsPayedBill(tenantBillId, hasPayed)
+
+    suspend fun getTenantBillsByBillId(billId: Long): List<TenantBill> {
+        return tenantsPayedBill(billId).first()
+    }
 
     fun tenantsPayedBill(billId: Long): Flow<List<TenantBill>> =
         tenantBillDao.tenantsPayedBill(billId)

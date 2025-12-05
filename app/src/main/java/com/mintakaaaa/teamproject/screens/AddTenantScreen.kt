@@ -37,11 +37,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.navigation.NavHostController
+import com.mintakaaaa.teamproject.data.model.Property
 import com.mintakaaaa.teamproject.data.model.Tenant
+import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
@@ -68,210 +74,224 @@ fun AddTenantScreen(navController: NavHostController, viewModel: LandlordViewMod
     // Get the selected property from the list
     val selectedProperty = properties.find { it.propertyId == selectedPropertyId.value }
 
-    Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
-        Row(Modifier.fillMaxWidth().background(Color(0xFF122B68))) {
-            Text(
-                text = "Add Tenant",
-                color = Color.White,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 30.dp, bottom = 10.dp, start = 10.dp)
-            )
-        }
-
-        Spacer(Modifier.padding(vertical = 10.dp))
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFE8EBF4))
+    ) {
+        MenuHeader("Add Tenant")
 
         Column(
             modifier = Modifier
-                .fillMaxWidth()
                 .weight(1f)
-                .padding(horizontal = 10.dp)
+                .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
         ) {
-            Row {
-                Text(
-                    text = "Full name",
-                    color = Color.Black,
-                    fontSize = 15.sp
-                )
-            }
-            Row {
-                OutlinedTextField(
-                    placeholder = @Composable { Text("Jimbob", color = Color.LightGray) },
-                    value = fullName.value,
-                    onValueChange = { fullName.value = it },
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(10.dp),
+                elevation = CardDefaults.elevatedCardElevation(
+                    defaultElevation = 3.dp
+                ),
+            ) {
+                Column(Modifier.padding(10.dp)) {
+                    Row {
+                        Text(
+                            text = "Full name",
+                            color = Color.Black,
+                            fontSize = 15.sp
+                        )
+                    }
+                    Row {
+                        OutlinedTextField(
+                            placeholder = @Composable { Text("Jimbob", color = Color.LightGray) },
+                            value = fullName.value,
+                            onValueChange = { fullName.value = it },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
 
-            Spacer(Modifier.padding(vertical = 10.dp))
+                    Spacer(Modifier.padding(vertical = 10.dp))
 
-            Row {
-                Text(
-                    text = "Property address",
-                    color = Color.Black,
-                    fontSize = 15.sp
-                )
-            }
-            Row {
-                val expanded = rememberSaveable { mutableStateOf(false) }
+                    Row {
+                        Text(
+                            text = "Property address",
+                            color = Color.Black,
+                            fontSize = 15.sp
+                        )
+                    }
+                    Row {
+                        val expanded = rememberSaveable { mutableStateOf(false) }
 
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable { expanded.value = !expanded.value }
-                ) {
-                    OutlinedTextField(
-                        value = selectedProperty?.address ?: "",
-                        onValueChange = { },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = @Composable { Text("Select address", color = Color.DarkGray) },
-                        readOnly = true,
-                        enabled = false,
-                        colors = TextFieldDefaults.colors(
-                            disabledTextColor = Color.Black,
-                            disabledContainerColor = Color.Transparent,
-                            disabledIndicatorColor = Color(0xFF79747E),
-                            disabledPlaceholderColor = Color.DarkGray
-                        ),
-                        trailingIcon = {
-                            Icon(
-                                imageVector = if (expanded.value) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
-                                contentDescription = null,
-                                tint = Color(0xFF49454F)
-                            )
-                        }
-                    )
-
-                    DropdownMenu(
-                        expanded = expanded.value,
-                        onDismissRequest = { expanded.value = false },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        properties.forEach { property ->
-                            DropdownMenuItem(
-                                text = { Text(property.address) },
-                                onClick = {
-                                    selectedPropertyId.value = property.propertyId
-                                    expanded.value = false
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable { expanded.value = !expanded.value }
+                        ) {
+                            OutlinedTextField(
+                                value = selectedProperty?.address ?: "",
+                                onValueChange = { },
+                                modifier = Modifier.fillMaxWidth(),
+                                placeholder = @Composable {
+                                    Text(
+                                        "Select address",
+                                        color = Color.DarkGray
+                                    )
+                                },
+                                readOnly = true,
+                                enabled = false,
+                                colors = TextFieldDefaults.colors(
+                                    disabledTextColor = Color.Black,
+                                    disabledContainerColor = Color.Transparent,
+                                    disabledIndicatorColor = Color(0xFF79747E),
+                                    disabledPlaceholderColor = Color.DarkGray
+                                ),
+                                trailingIcon = {
+                                    Icon(
+                                        imageVector = if (expanded.value) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
+                                        contentDescription = null,
+                                        tint = Color(0xFF49454F)
+                                    )
                                 }
                             )
+
+                            DropdownMenu(
+                                expanded = expanded.value,
+                                onDismissRequest = { expanded.value = false },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                properties.forEach { property ->
+                                    DropdownMenuItem(
+                                        text = { Text(property.address) },
+                                        onClick = {
+                                            selectedPropertyId.value = property.propertyId
+                                            expanded.value = false
+                                        }
+                                    )
+                                }
+                            }
                         }
                     }
-                }
-            }
 
-            Spacer(Modifier.padding(vertical = 10.dp))
+                    Spacer(Modifier.padding(vertical = 10.dp))
 
-            Row {
-                Text(
-                    text = "Email",
-                    color = Color.Black,
-                    fontSize = 15.sp
-                )
-            }
-            Row {
-                OutlinedTextField(
-                    placeholder = @Composable { Text("JimBob@email.com", color = Color.LightGray) },
-                    value = email.value,
-                    onValueChange = { email.value = it },
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+                    Row {
+                        Text(
+                            text = "Email",
+                            color = Color.Black,
+                            fontSize = 15.sp
+                        )
+                    }
+                    Row {
+                        OutlinedTextField(
+                            placeholder = @Composable {
+                                Text(
+                                    "JimBob@email.com",
+                                    color = Color.LightGray
+                                )
+                            },
+                            value = email.value,
+                            onValueChange = { email.value = it },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
 
-            Spacer(Modifier.padding(vertical = 10.dp))
+                    Spacer(Modifier.padding(vertical = 10.dp))
 
-            Row {
-                Text(
-                    text = "Phone",
-                    color = Color.Black,
-                    fontSize = 15.sp
-                )
-            }
-            Row {
-                OutlinedTextField(
-                    value = if (phone.value != "") phone.value else "",
-                    onValueChange = { phone.value = it },
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+                    Row {
+                        Text(
+                            text = "Phone",
+                            color = Color.Black,
+                            fontSize = 15.sp
+                        )
+                    }
+                    Row {
+                        OutlinedTextField(
+                            value = if (phone.value != "") phone.value else "",
+                            onValueChange = { phone.value = it },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
 
-            Spacer(Modifier.padding(vertical = 10.dp))
+                    Spacer(Modifier.padding(vertical = 10.dp))
 
-            Row {
-                Text(
-                    text = "Notes (optional)",
-                    color = Color.Black,
-                    fontSize = 15.sp
-                )
-            }
-            Row {
-                OutlinedTextField(
-                    value = notes.value,
-                    onValueChange = { notes.value = it },
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+                    Row {
+                        Text(
+                            text = "Notes (optional)",
+                            color = Color.Black,
+                            fontSize = 15.sp
+                        )
+                    }
+                    Row {
+                        OutlinedTextField(
+                            value = notes.value,
+                            onValueChange = { notes.value = it },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
 
-            Spacer(Modifier.padding(vertical = 10.dp))
+                    Spacer(Modifier.padding(vertical = 10.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Cancel Button
-                Button(
-                    onClick = { navController.popBackStack() },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF122B68)),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .padding(horizontal = 4.dp)
-                        .height(64.dp)
-                        .width(180.dp),
-                    contentPadding = PaddingValues(0.dp)
-                ) {
-                    Text(
-                        text = "Cancel",
-                        color = Color.White,
-                        fontSize = 15.sp
-                    )
-                }
-
-                // Add Button
-                Button(
-                    onClick = {
-                        val fullName = fullName.value
-                        val email = email.value
-                        val phone = phone.value
-                        val notes = notes.value.ifBlank { null }
-                        val propertyId = selectedPropertyId.value
-
-                        if (fullName.isNotBlank() && email.isNotBlank() && phone != "" && propertyId != null) {
-                            val newTenant = Tenant(
-                                fullName,
-                                email,
-                                phone,
-                                notes ?: "",
-                                propertyId
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Cancel Button
+                        TextButton(
+                            onClick = { navController.popBackStack() },
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = Color(0xFF193371)
                             )
-                            viewModel.insertTenant(newTenant)
-                            navController.popBackStack()
+                        ) {
+                            Text("Cancel")
                         }
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF122B68)),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .padding(horizontal = 4.dp)
-                        .height(64.dp)
-                        .width(180.dp),
-                    contentPadding = PaddingValues(0.dp)
-                ) {
-                    Text(
-                        text = "Add",
-                        color = Color.White,
-                        fontSize = 15.sp
-                    )
+                        // Add Button
+                        Button(
+                            onClick = {
+                                val fullName = fullName.value
+                                val email = email.value
+                                val phone = phone.value
+                                val notes = notes.value.ifBlank { null }
+                                val propertyId = selectedPropertyId.value
+
+                                if (fullName.isNotBlank() && email.isNotBlank() && phone != "" && propertyId != null) {
+                                    val newTenant = Tenant(
+                                        fullName,
+                                        email,
+                                        phone,
+                                        notes ?: "",
+                                        propertyId
+                                    )
+                                    viewModel.insertTenant(newTenant)
+                                    navController.popBackStack()
+                                }
+                            },
+                            shape = RoundedCornerShape(5.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF193371),
+                                contentColor = Color.White
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(
+                                defaultElevation = 6.dp,
+                                pressedElevation = 10.dp
+                            ),
+                            modifier = Modifier
+                                .padding(top = 4.dp)
+                                .weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Add,
+                                contentDescription = "Add",
+                                tint = Color.White
+                            )
+                            Text(text = "Add", modifier = Modifier.padding(start = 4.dp))
+                        }
+
+                    }
                 }
             }
         }
