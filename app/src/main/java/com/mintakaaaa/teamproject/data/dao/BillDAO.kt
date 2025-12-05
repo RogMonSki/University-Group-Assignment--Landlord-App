@@ -7,6 +7,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import com.mintakaaaa.teamproject.data.dto.OwedProperty
+import com.mintakaaaa.teamproject.data.dto.PaymentCollection
 import com.mintakaaaa.teamproject.data.dto.SupplierSpending
 import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.data.model.BillCompany
@@ -75,6 +76,14 @@ interface BillDAO {
         ORDER BY totalOwed DESC
     """)
     fun getOwedByProperty(): Flow<List<OwedProperty>>
+
+    @Query("""
+        SELECT
+        SUM(CASE WHEN hasPayed = 1 THEN 1 ELSE 0 END) AS tenantsPaid,
+        SUM(CASE WHEN hasPayed = 0 THEN 1 ELSE 0 END) AS tenantsUnpaid
+        FROM TenantBill
+    """)
+    fun getPaymentCollection(): Flow<PaymentCollection?>
 
     @Query("SELECT * FROM bill WHERE ABS(amountDue - :amountDue) < :tolerance")
     fun searchBillsByAmountDue(amountDue: Double, tolerance: Double): Flow<List<Bill>>
