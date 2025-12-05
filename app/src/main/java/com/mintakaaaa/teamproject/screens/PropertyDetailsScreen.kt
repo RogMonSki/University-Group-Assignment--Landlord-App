@@ -217,7 +217,7 @@ fun PropertyDetailsScreen(
                 modifier = Modifier
                     .padding(10.dp)
                     .height(500.dp)
-                    .verticalScroll(rememberScrollState(), columnScrollingEnabled)
+                    .verticalScroll(rememberScrollState())
             ) {
                 // for every bill in property, generate...
                 val bills by viewModel.getPropertyBills(propertyId).collectAsState(initial = emptyList())
