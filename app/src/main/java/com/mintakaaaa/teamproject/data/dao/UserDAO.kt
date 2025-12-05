@@ -28,4 +28,14 @@ interface UserDAO {
 
     @Query("SELECT COUNT(*) FROM User")
     suspend fun getUserCount(): Int
+
+
+    @Query("UPDATE User SET autoBackupHour = :autoBackupHour, autoBackupMinute = :autoBackupMinute WHERE userId = :id")
+    suspend fun updateAutoBackupTime(id: Long, autoBackupHour: Int, autoBackupMinute: Int)
+
+    @Query("UPDATE User SET autoBackupsEnabled = :enabled WHERE userId = :id")
+    suspend fun setAutoBackupEnabled(id: Long, enabled: Boolean)
+
+    @Query("UPDATE User SET autoBackupFrequency = :frequency WHERE userId = :id")
+    suspend fun updateAutoBackupFrequency(id: Long, frequency: String)
 }

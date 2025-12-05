@@ -1,5 +1,6 @@
 package com.mintakaaaa.teamproject
 
+import androidx.room.Query
 import com.mintakaaaa.teamproject.data.dao.BillCompanyDAO
 import com.mintakaaaa.teamproject.data.dao.BillDAO
 import com.mintakaaaa.teamproject.data.TenantBill
@@ -57,6 +58,18 @@ class Repository(
     }
     suspend fun updatePaymentText(id: Long, newText: String) {
         userDao.updatePaymentText(id, newText)
+    }
+
+    suspend fun updateAutoBackupTime(id: Long, autoBackupHour: Int, autoBackupMinute: Int) {
+        userDao.updateAutoBackupTime(id, autoBackupHour, autoBackupMinute)
+    }
+
+    suspend fun setAutoBackupEnabled(id: Long, enabled: Boolean) {
+        userDao.setAutoBackupEnabled(id, enabled)
+    }
+
+    suspend fun updateAutoBackupFrequency(id: Long, frequency: String) {
+        userDao.updateAutoBackupFrequency(id, frequency)
     }
     //    ----------------------------------------------------------
 

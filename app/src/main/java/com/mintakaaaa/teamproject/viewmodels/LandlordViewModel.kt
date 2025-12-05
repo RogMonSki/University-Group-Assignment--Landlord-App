@@ -69,6 +69,15 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     fun updateUser(user: User) = viewModelScope.launch { repository.updateUser(user) }
     fun updateContactText(id: Long, newText: String) = viewModelScope.launch { repository.updateContactText(id, newText) }
     fun updatePaymentText(id: Long, newText: String) = viewModelScope.launch { repository.updatePaymentText(id, newText) }
+
+
+    fun setAutoBackupEnabled(id: Long, enabled: Boolean) =
+        viewModelScope.launch { repository.setAutoBackupEnabled(id, enabled) }
+    fun updateAutoBackupTime(id: Long, autoBackupHour: Int, autoBackupMinute: Int) =
+        viewModelScope.launch { repository.updateAutoBackupTime(id, autoBackupHour, autoBackupMinute) }
+    fun updateAutoBackupFrequency(id: Long, frequency: String) =
+        viewModelScope.launch { repository.updateAutoBackupFrequency(id, frequency) }
+
     //    ----------------------------------------------------------
 
     //    PROPERTIES----------------------------------------------------------
