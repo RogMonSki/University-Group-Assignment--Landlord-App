@@ -2,6 +2,8 @@ package com.mintakaaaa.teamproject.screens
 
 import android.location.Location
 import android.util.Log
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -26,9 +29,12 @@ import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -63,6 +69,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import androidx.compose.runtime.LaunchedEffect
 import com.google.android.gms.maps.model.CameraPosition
+import com.google.maps.android.compose.MapType
 import com.google.maps.android.compose.rememberCameraPositionState
 
 @Composable
@@ -90,7 +97,7 @@ fun PortfolioScreen(
     var searchText by remember { mutableStateOf("") }
     val currentLocation by geoManager.location.collectAsState(null)
 
-    val focusRequester = remember { FocusRequester() }
+    //val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
 
     val properties by
@@ -115,26 +122,66 @@ fun PortfolioScreen(
         propertyLocations.add(geoManager.getLatLngFromAddress(property.address))
     }
 
+    // ---MAP---
+    var columnScrollingEnabled by remember { mutableStateOf(true)}
+    var hiddenMap by remember {mutableStateOf(false)}
+    var isMapLoaded by remember { mutableStateOf(false) }
+
     var latLngPos = LatLng(
         location?.latitude ?: 53.3829,
         location?.longitude ?: -1.4659
     )
 
-    val defaultCameraPos = CameraPosition.fromLatLngZoom(
-        LatLng(53.3829, -1.4659), // Sheffield
-        12f,
-    )
-    var cameraPositionState = rememberCameraPositionState {
-        position = defaultCameraPos
+    var isMyLocationEnabled by remember {
+        if (location != null) {
+            mutableStateOf(true)
+        } else {
+            mutableStateOf(false)
+        }
     }
 
-    var columnScrollingEnabled by remember { mutableStateOf(true)}
+    // Const settings
+    val mapType = MapType.NORMAL
+    val isTrafficEnabled = false
+    val isIndoorEnabled = true
+    val isBuildingsEnabled = true
+    val minZoomPreference = 2f
+    val maxZoomPreference = 20f
+
+    // Set as remember as otherwise it would be reset to false every
+    //  update, making it useless
+    var startLocationGained by remember { mutableStateOf(false) }
+
+    // Setting camera position and giving it an initial value of Sheffield
+    // Will be set to this position on load unless otherwise changed
+
+    // IMPORTANT - this composable often loads before startinglocation
+    //  so there is a check later for if this changes and will update camera accordingly
+    val cameraPositionState = rememberCameraPositionState {
+        if (latLngPos != null) {
+            position = CameraPosition.fromLatLngZoom(
+                LatLng(
+                    latLngPos.latitude,
+                    latLngPos.longitude
+                ), // Given start location
+                12f,
+            )
+            startLocationGained = true
+        } else {
+            position = CameraPosition.fromLatLngZoom(
+                LatLng(53.3829, -1.4659), // Sheffield
+                12f,
+            )
+        }
+    }
 
     LaunchedEffect(cameraPositionState.isMoving) {
+        println("HELLO!: " + cameraPositionState.isMoving)
         if (!cameraPositionState.isMoving) {
             columnScrollingEnabled = true
         }
     }
+
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -217,7 +264,7 @@ fun PortfolioScreen(
 
                 Button(
                     onClick = {
-                        focusRequester.requestFocus()
+                        //focusRequester.requestFocus()
                         searchTextFieldEnabled = !searchTextFieldEnabled
                     },
                     shape = RoundedCornerShape(5.dp),
@@ -283,23 +330,80 @@ fun PortfolioScreen(
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier
                 )
-                Map(
-                    location,
-                    latLngPos,
-                    true,
-                    propertyLocations,
-                    properties,
-                    camPosState = cameraPositionState,
-                    columnScrollingEnabled = columnScrollingEnabled,
-                    modifier = Modifier
-                        .height(300.dp)
-                        .padding(all = 10.dp),
-                    onMapTouched =  {
-                        columnScrollingEnabled = false
-                    },
-                    onMapLoaded = {}
-                )
+//                Row(
+//                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+//                ) {
+//                    OutlinedButton(
+//                        onClick = {
+//                            hiddenMap = !hiddenMap
+//                        },
+//                        shape = RoundedCornerShape(5.dp),
+//                        colors = ButtonDefaults.buttonColors(
+//                            containerColor = Color(0xFF193371),
+//                            contentColor = Color.White
+//                        ),
+//                        elevation = ButtonDefaults.buttonElevation(
+//                            defaultElevation = 6.dp,
+//                            pressedElevation = 10.dp
+//                        ),
+//
+//                        modifier = Modifier
+//                            .padding(top = 4.dp)
+//                            .weight(1f)
+//                    ) {
+//                        if (hiddenMap) {
+//                            Text("View on Map")
+//                        } else {
+//                            Text("Close Map")
+//                        }
+//                    }
+//                }
+                Box()
+                {
+                    if (!hiddenMap) {
+                        Map(
+                            location,
+                            latLngPos,
+                            true,
+                            propertyLocations,
+                            properties,
+                            cameraPositionState = cameraPositionState,
+                            columnScrollingEnabled = columnScrollingEnabled,
+                            startLocationGained = startLocationGained,
+                            modifier = Modifier
+                                .height(300.dp)
+                                .padding(all = 10.dp),
+                            onMapTouched = {
+                                columnScrollingEnabled = false
+                            },
 
+                            onMapLoaded = {
+                                isMapLoaded = true
+
+                            },
+
+                            updateLocationGained = {
+                                startLocationGained = true
+                            }
+                        )
+                        if (!isMapLoaded) {
+                            androidx.compose.animation.AnimatedVisibility(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .height(300.dp),
+                                visible = !isMapLoaded,
+                                enter = EnterTransition.None,
+                                exit = fadeOut()
+                            ) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier
+                                        .background(MaterialTheme.colorScheme.background)
+                                        .wrapContentSize()
+                                )
+                            }
+                        }
+                    }
+                }
                 searchedProperties.forEach { property ->
                     val tenants by viewModel.getTenantsOfProperty(property.propertyId)
                         .collectAsState(initial = emptyList())

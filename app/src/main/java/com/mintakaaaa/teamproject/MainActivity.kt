@@ -83,7 +83,7 @@ fun MainScreen(geolocationManager: GeolocationManager) {
             composable("settings") { SettingsScreen(navController, viewModel, backupViewModel) }
 
             //Property screens
-            composable("addProperty") { AddPropertyScreen(navController, viewModel) }
+            composable("addProperty") { AddPropertyScreen(navController, viewModel, geolocationManager, location) }
             composable("propertyDetails/{propertyId}") { backStackEntry ->
                 val propertyId =
                     backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
@@ -97,7 +97,7 @@ fun MainScreen(geolocationManager: GeolocationManager) {
                     )
                 }
             }
-            composable("addProperty") { AddPropertyScreen(navController,viewModel) }
+            composable("addProperty") { AddPropertyScreen(navController,viewModel, geolocationManager, location) }
             composable("editProperty/{propertyId}") { backStackEntry ->
                 val propertyId =
                     backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()

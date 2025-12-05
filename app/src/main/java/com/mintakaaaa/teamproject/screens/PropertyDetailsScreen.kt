@@ -1,6 +1,7 @@
 package com.mintakaaaa.teamproject.screens
 
 import android.location.Location
+import android.view.MotionEvent
 import androidx.compose.material3.Text
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -26,6 +27,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,14 +39,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusModifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.MapProperties
+import com.google.maps.android.compose.MapType
+import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.mintakaaaa.teamproject.GeolocationManager
 import com.mintakaaaa.teamproject.ui.components.BillCard
@@ -74,16 +84,62 @@ fun PropertyDetailsScreen(
     val billCompanies by viewModel.getBillCompaniesOfProperty(propertyId).collectAsState(initial = emptyList())
     val bills by viewModel.getPropertyBills(propertyId).collectAsState(initial = emptyList())
 
+    // ---MAP---
+    var columnScrollingEnabled by remember { mutableStateOf(true)}
+    var hiddenMap by remember {mutableStateOf(true)}
 
-    val defaultCameraPos = CameraPosition.fromLatLngZoom(
-        LatLng(53.3829, -1.4659), // Sheffield
-        12f,
+    var latLngPos = LatLng(
+       userLocation?.latitude ?: 0.0,
+        userLocation?.longitude ?: 0.0
     )
-    var cameraPositionState = rememberCameraPositionState {
-        position = defaultCameraPos
+
+    var latLngAddress = LatLng(
+        propertyAddress?.latitude ?: 0.0,
+        propertyAddress?.longitude ?: 0.0
+    )
+
+    var isMyLocationEnabled by remember {
+        if (userLocation != null) {
+            mutableStateOf(true)
+        } else {
+            mutableStateOf(false)
+        }
     }
 
-    var columnScrollingEnabled by remember { mutableStateOf(true)}
+    // Const settings
+    val mapType = MapType.NORMAL
+    val isTrafficEnabled = false
+    val isIndoorEnabled = true
+    val isBuildingsEnabled = true
+    val minZoomPreference = 2f
+    val maxZoomPreference = 20f
+
+    // Set as remember as otherwise it would be reset to false every
+    //  update, making it useless
+    var startLocationGained by remember { mutableStateOf(false) }
+
+    // Setting camera position and giving it an initial value of Sheffield
+    // Will be set to this position on load unless otherwise changed
+
+    // IMPORTANT - this composable often loads before startinglocation
+    //  so there is a check later for if this changes and will update camera accordingly
+    val cameraPositionState = rememberCameraPositionState {
+        if (latLngAddress != LatLng(0.0,0.0)) {
+            position = CameraPosition.fromLatLngZoom(
+                LatLng(
+                    latLngAddress.latitude,
+                    latLngAddress.longitude
+                ), // Given start location
+                15f,
+            )
+            startLocationGained = true
+        } else {
+            position = CameraPosition.fromLatLngZoom(
+                LatLng(53.3829, -1.4659), // Sheffield
+                12f,
+            )
+        }
+    }
 
     LaunchedEffect(cameraPositionState.isMoving) {
         if (!cameraPositionState.isMoving) {
@@ -164,22 +220,117 @@ fun PropertyDetailsScreen(
                     } else {
                         billCompanies.distinctBy { it.billCompanyId }.joinToString(", ") { it.companyName }
                     })
-                    //println("YOGURT!!!: " + propertyAddress) // DEBUG print
-                    Map(
-                        location = userLocation,
-                        propertyAddress,
-                        false,
-                        mutableListOf(propertyAddress),
-                        camPosState = cameraPositionState,
-                        columnScrollingEnabled = columnScrollingEnabled,
-                        modifier = Modifier
-                            .height(250.dp)
-                            .padding(all = 10.dp),
-                        onMapTouched =  {
-                            columnScrollingEnabled = false
+                    OutlinedButton(
+                        onClick = {
+                            hiddenMap = !hiddenMap
                         },
-                        onMapLoaded = { }
-                    )
+                        shape = RoundedCornerShape(5.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF193371),
+                            contentColor = Color.White
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(
+                            defaultElevation = 6.dp,
+                            pressedElevation = 10.dp
+                        ),
+                        modifier = Modifier.padding(top = 4.dp)
+                    ) {
+                        if (hiddenMap) {
+                            Text("View on Map")
+                        } else {
+                            Text("Close Map")
+                        }
+                    }
+                    //println("YOGURT!!!: " + propertyAddress) // DEBUG print
+                    if (!hiddenMap) {
+                        Map(
+                            location = userLocation,
+                            propertyAddress,
+                            false,
+                            mutableListOf(propertyAddress),
+                            cameraPositionState = cameraPositionState,
+                            columnScrollingEnabled = columnScrollingEnabled,
+                            startLocationGained = startLocationGained,
+                            modifier = Modifier
+                                .height(250.dp)
+                                .padding(all = 10.dp),
+                            onMapTouched =  {
+                                columnScrollingEnabled = false
+                            },
+                            onMapLoaded = { },
+                            updateLocationGained = {
+                                startLocationGained = true
+                            }
+
+                        )
+                  }
+//                    GoogleMap (
+//                        modifier = Modifier
+//                            .fillMaxSize()
+//                            .height(300.dp)
+//                            .pointerInteropFilter(
+//                                onTouchEvent = {
+//                                    when (it.action) {
+//                                        MotionEvent.ACTION_DOWN -> {
+//                                            columnScrollingEnabled = false
+//                                            false
+//                                        } else -> {
+//                                        true
+//                                    }
+//                                    }
+//                                }
+//                            ),
+//                        cameraPositionState = cameraPositionState,
+//
+//                        properties = MapProperties(
+//                            // Map display type: NORMAL, SATELLITE, TERRAIN, HYBRID
+//                            mapType = mapType,
+//
+//                            // Show user's current location dot
+//                            isMyLocationEnabled = isMyLocationEnabled,
+//
+//                            // Show real-time traffic information
+//                            isTrafficEnabled = isTrafficEnabled,
+//
+//                            // Enable indoor maps for malls, airports, etc.
+//                            isIndoorEnabled = isIndoorEnabled,
+//
+//                            // Zoom level constraints
+//                            minZoomPreference = minZoomPreference,
+//                            maxZoomPreference = maxZoomPreference,
+//
+//                            // Restrict camera movement to specific bounds
+//                            latLngBoundsForCameraTarget = null, // LatLngBounds for area restriction
+//                        ),
+//
+//                        onMyLocationButtonClick = {
+//                            cameraPositionState.move(
+//                                CameraUpdateFactory.newLatLngZoom(latLngPos, 12f)
+//                            )
+//                            true
+//                        },
+//
+//                        ) {
+//                        // Moves camera to start position once finally obtained, since
+//                        //  it can sometimes be obtained after the composable has loaded initially
+//                        if (startLocationGained == false) {
+//                            if (latLngPos != null) {
+//                                cameraPositionState.move(
+//                                    CameraUpdateFactory.newLatLngZoom(
+//                                        LatLng(
+//                                            latLngAddress.latitude,
+//                                            latLngAddress.longitude
+//                                        ),
+//                                        12f
+//                                    )
+//                                )
+//                                startLocationGained = true
+//                            }
+//                        }
+//
+//                        //Marker(state = MarkerState(position = cameraPositionState.position.target))
+//                    }
+
 
                     Button(
                         onClick = { navController.navigate("editProperty/${propertyId}")},
