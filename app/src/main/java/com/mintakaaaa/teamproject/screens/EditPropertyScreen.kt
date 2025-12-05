@@ -43,7 +43,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -55,6 +54,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.AlertDialog
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInteropFilter
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -91,8 +91,8 @@ fun EditPropertyScreen(
     var markerLocation by remember {mutableStateOf(null)}
 
     var latLngPos = LatLng(
-        location?.latitude ?: 0.0,
-        location?.longitude ?: 0.0
+        location?.latitude ?: 53.3829,
+        location?.longitude ?: -1.4659
     )
 
     val imagePickerLauncher = rememberLauncherForActivityResult(
@@ -113,6 +113,7 @@ fun EditPropertyScreen(
     }
 
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showNoWIFIDialog by remember {mutableStateOf(false)}
 
     var newProperty: Property
 
@@ -137,18 +138,6 @@ fun EditPropertyScreen(
     val isBuildingsEnabled = true
     val minZoomPreference = 2f
     val maxZoomPreference = 20f
-
-    // UI Settings constants
-    val zoomControlsEnabled = false
-    val zoomGesturesEnabled = true
-    val scrollGesturesEnabled = true
-    val tiltGesturesEnabled = true
-    val rotationGesturesEnabled = true
-    val scrollGesturesEnabledDuringRotateOrZoom = true
-    val mapToolbarEnabled = true
-    val compassEnabled = true
-    val myLocationButtonEnabled = true
-    val indoorLevelPickerEnabled = false
 
     // Set as remember as otherwise it would be reset to false every
     //  update, making it useless
@@ -351,21 +340,27 @@ fun EditPropertyScreen(
                 ) {
                     OutlinedButton(
                         onClick = {
-                            if (geolocationManager.getAddressFromLatLng(
-                                    cameraPositionState.position.target) != null && property != null) {
-                                /*newProperty = Property(
-                                    address = geolocationManager.getAddressFromLatLng(
-                                        cameraPositionState.position.target)
-                                        ?.getAddressLine(0) ?: property!!.address,
-                                    name = property!!.name,
-                                    directions = property!!.directions,
-                                    propertyImageUri = property!!.propertyImageUri,
-                                    propertyId = property!!.propertyId
-                                )
-                                //viewModel.updateProperty(newProperty)*/
-                                displayedAddress = geolocationManager.getAddressFromLatLng(
-                                    cameraPositionState.position.target)?.
-                                    getAddressLine(0) ?: property!!.address
+                            try {
+                                if (geolocationManager.getAddressFromLatLng(
+                                        cameraPositionState.position.target
+                                    ) != null && property != null
+                                ) {
+                                    /*newProperty = Property(
+                                        address = geolocationManager.getAddressFromLatLng(
+                                            cameraPositionState.position.target)
+                                            ?.getAddressLine(0) ?: property!!.address,
+                                        name = property!!.name,
+                                        directions = property!!.directions,
+                                        propertyImageUri = property!!.propertyImageUri,
+                                        propertyId = property!!.propertyId
+                                    )
+                                    //viewModel.updateProperty(newProperty)*/
+                                    displayedAddress = geolocationManager.getAddressFromLatLng(
+                                        cameraPositionState.position.target
+                                    )?.getAddressLine(0) ?: property!!.address
+                                }
+                            } catch(e: Exception) {
+                                showNoWIFIDialog = true
                             }
 
                         },
@@ -518,6 +513,9 @@ fun EditPropertyScreen(
                 Text(text = "Delete", modifier = Modifier.padding(start =
                     4.dp))
             }
+
+            //---DIALOGS---
+
             // Delete confirmation dialog
             if (showDeleteDialog) {
                 AlertDialog(
@@ -555,6 +553,28 @@ fun EditPropertyScreen(
                             Text("Cancel")
                         }
                     }
+                )
+            }
+            // No connection dialog
+            if (showNoWIFIDialog) {
+                AlertDialog(
+                    onDismissRequest = { showNoWIFIDialog = false },
+                    title = { Text("No Connection") },
+                    text = {
+                        Text("This feature cannot be used due to lack of a connection. Please reconnect to a network and try again.")
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                showNoWIFIDialog = false
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF29DA41)
+                            )
+                        ) {
+                            Text("Okay")
+                        }
+                    },
                 )
             }
 

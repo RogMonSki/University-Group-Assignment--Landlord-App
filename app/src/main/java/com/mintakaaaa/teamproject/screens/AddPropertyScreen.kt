@@ -57,6 +57,7 @@ fun AddPropertyScreen(
     var directions by rememberSaveable { mutableStateOf("") }
     var propertyImageUri by rememberSaveable { mutableStateOf<String?>(null) }
     var hiddenMap by remember {mutableStateOf(true)}
+    val userAddress by geolocationManager.address.collectAsState(null)
 
     val context = LocalContext.current
 
@@ -176,7 +177,9 @@ fun AddPropertyScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Button(
-                    onClick = { /* TODO */ },
+                    onClick = {
+                        address  = userAddress?.getAddressLine(0) ?: ""
+                    },
                     shape = RoundedCornerShape(5.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFF193371),

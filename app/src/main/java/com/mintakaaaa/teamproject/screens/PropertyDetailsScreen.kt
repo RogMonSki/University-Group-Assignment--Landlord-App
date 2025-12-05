@@ -35,6 +35,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import androidx.room.util.getColumnIndex
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
@@ -63,6 +65,8 @@ import com.mintakaaaa.teamproject.components.TenantSmall
 import com.mintakaaaa.teamproject.data.model.Property
 import com.mintakaaaa.teamproject.ui.menus.Map
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 @Composable
 fun PropertyDetailsScreen(
@@ -72,11 +76,25 @@ fun PropertyDetailsScreen(
     navController: NavHostController,
     geoManager: GeolocationManager
 ) {
+    val coroutineScope = rememberCoroutineScope()
+
     val properties by viewModel.allProperties
         .collectAsState(initial = emptyList())
 
     val property = properties.firstOrNull { it.propertyId == propertyId }
-    val propertyAddress = geoManager.getLatLngFromAddress(property?.address ?: "")
+    var propertyAddressGot by remember{mutableStateOf(false)}
+    var propertyAddress: LatLng? by remember{mutableStateOf(LatLng(0.0,0.0))}
+
+    if (!propertyAddressGot) {
+        propertyAddress = geoManager.getLatLngFromAddress(property?.address ?: "")
+        println("here!")
+        if (propertyAddress != null) {
+            propertyAddressGot = true
+        }
+    }
+
+    println(propertyAddress)
+
 
     val uriHandler = LocalUriHandler.current
 
@@ -89,8 +107,8 @@ fun PropertyDetailsScreen(
     var hiddenMap by remember {mutableStateOf(true)}
 
     var latLngPos = LatLng(
-       userLocation?.latitude ?: 0.0,
-        userLocation?.longitude ?: 0.0
+        userLocation?.latitude ?: 53.3829,
+        userLocation?.longitude ?: -1.4659
     )
 
     var latLngAddress = LatLng(
@@ -243,94 +261,95 @@ fun PropertyDetailsScreen(
                     }
                     //println("YOGURT!!!: " + propertyAddress) // DEBUG print
                     if (!hiddenMap) {
-                        Map(
-                            location = userLocation,
-                            propertyAddress,
-                            false,
-                            mutableListOf(propertyAddress),
-                            cameraPositionState = cameraPositionState,
-                            columnScrollingEnabled = columnScrollingEnabled,
-                            startLocationGained = startLocationGained,
+                        GoogleMap(
                             modifier = Modifier
-                                .height(250.dp)
-                                .padding(all = 10.dp),
-                            onMapTouched =  {
-                                columnScrollingEnabled = false
-                            },
-                            onMapLoaded = { },
-                            updateLocationGained = {
-                                startLocationGained = true
-                            }
+                                .fillMaxSize()
+                                .height(300.dp)
+                                .pointerInteropFilter(
+                                    //Allows the column to stop scrolling when the map is touched
+                                    //  Necessary to move the map properly
+                                    onTouchEvent = {
+                                        when (it.action) {
+                                            MotionEvent.ACTION_DOWN -> {
+                                                columnScrollingEnabled = false
+                                                false
+                                            }
 
-                        )
-                  }
-//                    GoogleMap (
-//                        modifier = Modifier
-//                            .fillMaxSize()
-//                            .height(300.dp)
-//                            .pointerInteropFilter(
-//                                onTouchEvent = {
-//                                    when (it.action) {
-//                                        MotionEvent.ACTION_DOWN -> {
-//                                            columnScrollingEnabled = false
-//                                            false
-//                                        } else -> {
-//                                        true
-//                                    }
-//                                    }
-//                                }
-//                            ),
-//                        cameraPositionState = cameraPositionState,
-//
-//                        properties = MapProperties(
-//                            // Map display type: NORMAL, SATELLITE, TERRAIN, HYBRID
-//                            mapType = mapType,
-//
-//                            // Show user's current location dot
-//                            isMyLocationEnabled = isMyLocationEnabled,
-//
-//                            // Show real-time traffic information
-//                            isTrafficEnabled = isTrafficEnabled,
-//
-//                            // Enable indoor maps for malls, airports, etc.
-//                            isIndoorEnabled = isIndoorEnabled,
-//
-//                            // Zoom level constraints
-//                            minZoomPreference = minZoomPreference,
-//                            maxZoomPreference = maxZoomPreference,
-//
-//                            // Restrict camera movement to specific bounds
-//                            latLngBoundsForCameraTarget = null, // LatLngBounds for area restriction
-//                        ),
-//
-//                        onMyLocationButtonClick = {
-//                            cameraPositionState.move(
-//                                CameraUpdateFactory.newLatLngZoom(latLngPos, 12f)
-//                            )
-//                            true
-//                        },
-//
-//                        ) {
-//                        // Moves camera to start position once finally obtained, since
-//                        //  it can sometimes be obtained after the composable has loaded initially
-//                        if (startLocationGained == false) {
-//                            if (latLngPos != null) {
+                                            else -> {
+                                                true
+                                            }
+                                        }
+                                    }
+                                ),
+                            cameraPositionState = cameraPositionState,
+
+                            properties = MapProperties(
+                                // Map display type: NORMAL, SATELLITE, TERRAIN, HYBRID
+                                mapType = mapType,
+
+                                // Show user's current location dot
+                                isMyLocationEnabled = isMyLocationEnabled,
+
+                                // Show real-time traffic information
+                                isTrafficEnabled = isTrafficEnabled,
+
+                                // Enable indoor maps for malls, airports, etc.
+                                isIndoorEnabled = isIndoorEnabled,
+
+                                // Zoom level constraints
+                                minZoomPreference = minZoomPreference,
+                                maxZoomPreference = maxZoomPreference,
+
+                                // Restrict camera movement to specific bounds
+                                latLngBoundsForCameraTarget = null, // LatLngBounds for area restriction
+                            ),
+
+                            onMyLocationButtonClick = {
+                                coroutineScope.launch {
+                                    cameraPositionState.animate(
+                                        CameraUpdateFactory.newLatLngZoom(latLngPos, 15f)
+                                    )
+                                }
 //                                cameraPositionState.move(
-//                                    CameraUpdateFactory.newLatLngZoom(
-//                                        LatLng(
-//                                            latLngAddress.latitude,
-//                                            latLngAddress.longitude
-//                                        ),
-//                                        12f
-//                                    )
+//                                    CameraUpdateFactory.newLatLngZoom(latLngPos, 15f)
 //                                )
-//                                startLocationGained = true
-//                            }
-//                        }
-//
-//                        //Marker(state = MarkerState(position = cameraPositionState.position.target))
-//                    }
+                                true
+                            },
+                        ) {
+                            // Moves camera to start position once finally obtained, since
+                            //  it can sometimes be obtained after the composable has loaded initially
+                            if (startLocationGained == false) {
+                                if (latLngPos != null) {
+                                    cameraPositionState.move(
+                                        CameraUpdateFactory.newLatLngZoom(
+                                            LatLng(
+                                                latLngPos.latitude,
+                                                latLngPos.longitude
+                                            ),
+                                            12f
+                                        )
+                                    )
+                                    startLocationGained = true
+                                }
+                            }
+                            Marker(
+                                state = MarkerState(position = latLngAddress),
+                                title = "",
 
+                                // All marker attributes
+                                alpha = 1.0f,                    // Transparency (0.0 - 1.0)
+                                anchor = Offset(
+                                    0.5f,
+                                    1.0f
+                                ),     // Anchor point (bottom center)
+                                flat = false,                    // Lies flat against map surface
+                                visible = true,                  // Visibility
+                                zIndex = 0.toFloat(),        // Stack order
+                            ) {
+
+                            }
+                        }
+                    }
 
                     Button(
                         onClick = { navController.navigate("editProperty/${propertyId}")},
@@ -436,30 +455,30 @@ fun PropertyDetailsScreen(
                 }
             }
 
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(10.dp)
-            ) {
-                // for every bill in property, generate...
-                val bills by viewModel.getPropertyBills(propertyId).collectAsState(initial = emptyList())
-                val billsSorted = bills.sortedBy{it.dueDate}
-                billsSorted.forEach { bill ->
-                    if(bill.dueDate > System.currentTimeMillis() || bill.amountDue > bill.amountPaid ) {
-                        BillCard(bill.billId, viewModel, navController)
-                    }
-                }
-                Text("Past Bills",
-                    color = Color(0xFF333333),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold)
-                billsSorted.forEach { bill ->
-                    if(bill.dueDate <= System.currentTimeMillis() && bill.amountDue <= bill.amountPaid ) {
-                        BillCard(bill.billId, viewModel, navController)
-                    }
-                }
-
-            }
+//            Column(
+//                horizontalAlignment = Alignment.CenterHorizontally,
+//                verticalArrangement = Arrangement.spacedBy(8.dp),
+//                modifier = Modifier.padding(10.dp)
+//            ) {
+//                // for every bill in property, generate...
+//                val bills by viewModel.getPropertyBills(propertyId).collectAsState(initial = emptyList())
+//                val billsSorted = bills.sortedBy{it.dueDate}
+//                billsSorted.forEach { bill ->
+//                    if(bill.dueDate > System.currentTimeMillis() || bill.amountDue > bill.amountPaid ) {
+//                        BillCard(bill.billId, viewModel, navController)
+//                    }
+//                }
+//                Text("Past Bills",
+//                    color = Color(0xFF333333),
+//                    fontSize = 15.sp,
+//                    fontWeight = FontWeight.Bold)
+//                billsSorted.forEach { bill ->
+//                    if(bill.dueDate <= System.currentTimeMillis() && bill.amountDue <= bill.amountPaid ) {
+//                        BillCard(bill.billId, viewModel, navController)
+//                    }
+//                }
+//
+//            }
         }
 
     }

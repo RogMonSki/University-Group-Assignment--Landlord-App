@@ -69,6 +69,7 @@ import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInteropFilter
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -80,6 +81,8 @@ import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.mintakaaaa.teamproject.data.model.Property
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 @Composable
 fun PortfolioScreen(
@@ -88,6 +91,8 @@ fun PortfolioScreen(
     location: Location?,
     geoManager: GeolocationManager
 ) {
+    val coroutineScope = rememberCoroutineScope()
+
     val user by viewModel.user.collectAsState(
         initial = User(
             userId = 0,
@@ -127,11 +132,13 @@ fun PortfolioScreen(
 
     var propertyLocations = remember {mutableListOf<LatLng?>()}
 
+    var isMapLoaded by remember { mutableStateOf(false) }
+    var areCardsLoaded by remember {mutableStateOf(false)}
+
 
     // ---MAP---
     var columnScrollingEnabled by remember { mutableStateOf(true)}
     var hiddenMap by remember {mutableStateOf(false)}
-    var isMapLoaded by remember { mutableStateOf(false) }
 
     var latLngPos = LatLng(
         location?.latitude ?: 53.3829,
@@ -200,6 +207,24 @@ fun PortfolioScreen(
                 .background(Color(0xFFE8EBF4))
         ) {
             MenuHeader("Property Portfolio")
+
+            if (!isMapLoaded || !areCardsLoaded) {
+                androidx.compose.animation.AnimatedVisibility(
+                    modifier = Modifier
+                        .fillMaxSize(),
+
+                    visible = !isMapLoaded || !areCardsLoaded,
+                    enter = EnterTransition.None,
+                    exit = fadeOut()
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier
+                            .background(MaterialTheme.colorScheme.background)
+                            .wrapContentSize()
+                    )
+                }
+            }
+
 
             Row(
                 modifier = Modifier.padding(horizontal = 10.dp),
@@ -342,12 +367,15 @@ fun PortfolioScreen(
                 )
                 Box()
                 {
+                    //If the map should be visible, display it
                     if (!hiddenMap) {
                         GoogleMap (
                             modifier = Modifier
                                 .fillMaxSize()
                                 .height(300.dp)
                                 .pointerInteropFilter(
+                                    //Allows the column to stop scrolling when the map is touched
+                                    //  Necessary to move the map properly
                                     onTouchEvent = {
                                         when (it.action) {
                                             MotionEvent.ACTION_DOWN -> {
@@ -383,11 +411,18 @@ fun PortfolioScreen(
                             ),
 
                             onMyLocationButtonClick = {
-                                cameraPositionState.move(
-                                    CameraUpdateFactory.newLatLngZoom(latLngPos, 17f)
-                                )
+                                coroutineScope.launch {
+                                    cameraPositionState.animate(
+                                        CameraUpdateFactory.newLatLngZoom(latLngPos, 15f)
+                                    )
+                                }
+//                                cameraPositionState.move(
+//                                    CameraUpdateFactory.newLatLngZoom(latLngPos, 15f)
+//                                )
                                 true
                             },
+
+                            onMapLoaded = {isMapLoaded = true}
 
                             ) {
                             // Moves camera to start position once finally obtained, since
@@ -400,7 +435,7 @@ fun PortfolioScreen(
                                                 latLngPos.latitude,
                                                 latLngPos.longitude
                                             ),
-                                            17f
+                                            12f
                                         )
                                     )
                                     startLocationGained = true
@@ -514,6 +549,11 @@ fun PortfolioScreen(
                         },
                         onClick = {
                             navController.navigate("propertyDetails/${property.propertyId}")
+                        },
+                        onLoad = {
+                            if (property == searchedProperties.last()) {
+                                areCardsLoaded = true
+                            }
                         }
                     )
                 }
