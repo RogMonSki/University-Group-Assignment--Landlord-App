@@ -1,5 +1,6 @@
 package com.mintakaaaa.teamproject.screens
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +29,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -52,6 +55,7 @@ import com.mintakaaaa.teamproject.data.model.Bill
 import androidx.navigation.NavHostController
 import androidx.room.util.TableInfo
 import coil.compose.AsyncImage
+import com.mintakaaaa.teamproject.data.TenantBill
 import com.mintakaaaa.teamproject.ui.components.ChooseColor
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
@@ -76,12 +80,13 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
     LaunchedEffect(bill) {
         bill?.let{
             propertyID.value = it.propertyId
-            billCompanyID.value = it.propertyId
+            billCompanyID.value = it.billCompanyId
             dueDate.value = it.dueDate
             due.value = it.amountDue
             paid.value = it.amountPaid
             if(it.photoUri != null) image.value = it.photoUri
             if(it.notes != null) notes.value = it.notes
+            Log.d("A", "Loaded bill: "+it.toString())
         }
     }
     val property by viewModel.getPropertyById(propertyID.value).collectAsState(null)
@@ -98,6 +103,7 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
         billCompany?.let{
             billType.value = it.billType
             companyName.value = it.companyName
+
         }
 
     }
@@ -109,6 +115,7 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
             ) {
+                Log.d("A",bill.toString())
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White), modifier = Modifier
                     .fillMaxWidth()
                     .padding(10.dp),
@@ -126,10 +133,12 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                             Column {
                                 Text(
                                     text = companyName.value,
-                                    modifier = Modifier.background(
-                                        color = ChooseColor(billType.value),
-                                        shape = RoundedCornerShape(8.dp)
-                                    ).padding(horizontal = 8.dp, vertical = 2.dp))
+                                    modifier = Modifier
+                                        .background(
+                                            color = ChooseColor(billType.value),
+                                            shape = RoundedCornerShape(8.dp)
+                                        )
+                                        .padding(horizontal = 8.dp, vertical = 2.dp))
                             }
                         }
                         if (image.value != null) {
@@ -206,6 +215,47 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                             modifier = Modifier.fillMaxWidth(1f)
                         ) {
                             Text(text = "Update amount", modifier = Modifier.padding(start = 4.dp))
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        val tenants by viewModel.getTenantsOfProperty(propertyID.value).collectAsState(emptyList())
+                        tenants.forEach { tenant ->
+                            val tenantBill  by viewModel.getTenantBill(tenant.tenantId,billID).collectAsState(null)
+                            val checked = rememberSaveable{ mutableStateOf(false)}
+                            LaunchedEffect(tenantBill) {
+                                var present = false
+                                tenantBill?.let{
+                                    checked.value = it.hasPayed
+                                    present = true
+                                }
+                                if(!present){
+                                    try {
+
+                                        val newTB=TenantBill(
+                                            tenantId = tenant.tenantId,
+                                            billID
+                                        )
+                                        viewModel.insertTenantBill(newTB)
+                                    }
+                                    catch(e: Exception){
+
+                                    }
+                                }
+                            }
+                            val tenantBillR by viewModel.getTenantBill(tenant.tenantId,billID).collectAsState(null)
+                            Row {
+                                Text(tenant.fullName + "   Has paid: ")
+                                Switch(
+                                    checked = checked.value,
+                                    onCheckedChange = {
+                                        checked.value = it
+                                        viewModel.setTenantBillPaid(tenantBillR!!,checked.value)
+                                    },
+                                    colors = SwitchDefaults.colors(
+                                        checkedThumbColor = Color(0xFF193371),
+                                        checkedTrackColor = Color(0xFFC4C9D0)
+                                    )
+                                )
+                            }
                         }
 
                         if (notes.value != null && notes.value != "") {

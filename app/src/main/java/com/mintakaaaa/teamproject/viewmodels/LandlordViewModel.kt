@@ -2,6 +2,7 @@ package com.mintakaaaa.teamproject.viewmodels
 
 import android.location.Location
 import android.util.Log
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -9,6 +10,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.mintakaaaa.teamproject.GeolocationManager
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mintakaaaa.teamproject.Repository
 import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.data.model.BillCompany
@@ -18,6 +20,8 @@ import com.mintakaaaa.teamproject.data.model.Property
 import com.mintakaaaa.teamproject.data.model.Tenant
 
 import com.mintakaaaa.teamproject.data.model.User
+import com.mintakaaaa.teamproject.screens.TenantDetailsScreen
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -123,7 +127,19 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     //    ----------------------------------------------------------
 
     // PROPERTY BILLS----------------------------------------------------------
-    fun insertBill(bill: Bill) { viewModelScope.launch { repository.insertBill(bill) } }
+    fun insertBill(bill: Bill) = viewModelScope.launch{ repository.insertBill(bill) }
+
+    suspend fun insertBillId(bill: Bill):Long{
+        val id = viewModelScope.async{ return@async repository.insertBill(bill) }
+        return id.await()
+    }
+    fun insertBillTenant(bill: Bill, tenants: List<Tenant>){
+        viewModelScope.launch {
+            val billId = repository.insertBill(bill)
+            repository.addTenantBills(billId,tenants)
+        }
+    }
+
     fun updateBill(bill: Bill) { viewModelScope.launch { repository.updateBill(bill) } }
     fun deleteBill(bill: Bill) { viewModelScope.launch { repository.deleteBill(bill) } }
 
@@ -131,7 +147,16 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
 
     fun getOverdueBillCount(): Int = repository.getOverdueBillCount()
     fun getBill(propertyId: Long, billCompanyId: Long) = repository.getBill(propertyId, billCompanyId)
-
+    fun archiveBill(bill: Bill){
+        viewModelScope.launch {
+            repository.updateBill(bill.copy(continued = true))
+        }
+    }
+    fun landlordPaid(bill: Bill, paid: Boolean){
+        viewModelScope.launch {
+            repository.updateBill(bill.copy(landlordPaid = paid))
+        }
+    }
     fun getPropertyBills(propertyId: Long): Flow<List<Bill>> =
         repository.getPropertyBills(propertyId)
 
@@ -154,13 +179,23 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
             }
         }
     }
+    fun getTenantBill(tenantId: Long,billId: Long) = repository.getTenantBill(tenantId,billId)
+
+    suspend fun addTenantBills(billId: Long,tenants: List<Tenant>) = repository.addTenantBills(billId,tenants)
+
+    suspend fun insertTenantBill(tenantBill: TenantBill) =repository.insertTenantBill(tenantBill)
+    suspend fun updateTenantBill(tenantBill: TenantBill) = repository.updateTenantBill(tenantBill)
+    fun setTenantBillPaid(tenantBill: TenantBill, hasPayed: Boolean){
+        viewModelScope.launch {
+            repository.updateTenantBill(tenantBill.copy(hasPayed = hasPayed))
+        }
+    }
 
     fun setTenantsPayedBill(bill: Bill, hasPayed: Boolean) {
         viewModelScope.launch {
             repository.tenantsPayedBill(bill.billId).collect {
                 it.forEach {
-                    val newTenantBill = TenantBill(it.propertyBillId, it.tenantId, hasPayed)
-                    repository.updateTenantBill(newTenantBill)
+                    setTenantBillPaid(it,hasPayed)
                 }
             }
         }

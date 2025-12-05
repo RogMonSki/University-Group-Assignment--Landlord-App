@@ -161,9 +161,17 @@ fun BillsScreen(navController: NavHostController, viewModel: LandlordViewModel) 
                 billsSorted.forEach { bill ->
                     BillCard(bill.billId, viewModel, navController)
                     Spacer(Modifier.padding(vertical = 4.dp))
+                    BillCard(bill.billId, viewModel, navController)
+                    Spacer(Modifier.padding(vertical = 4.dp))
                 }
             }
+            Column{
+                val tennatBills by viewModel.allTenantBills.collectAsState(emptyList())
+                tennatBills.forEach { tb ->
+                    Text(tb.billId.toString()+ ", " + tb.tenantId.toString())
 
+                }
+            }
         }
     }
 }
