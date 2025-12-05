@@ -279,53 +279,56 @@ fun BillCard (
 
 
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Button(
-                        onClick = { /*todo*/ },
-                        shape = RoundedCornerShape(5.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF193371),
-                            contentColor = Color.White
-                        ),
-                        elevation = ButtonDefaults.buttonElevation(
-                            defaultElevation = 6.dp,
-                            pressedElevation = 10.dp
-                        ),
-                        modifier = Modifier
-                            .padding(top = 4.dp, start = 2.dp)
+                if (bill?.issued == false) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Button(
+                            onClick = {
+                                navController.navigate("emailBillCreator/issue/${bill?.billId}/${property?.propertyId}")
+                            },
+                            shape = RoundedCornerShape(5.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF193371),
+                                contentColor = Color.White
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(
+                                defaultElevation = 6.dp,
+                                pressedElevation = 10.dp
+                            ),
+                            modifier = Modifier
+                                .padding(top = 4.dp, start = 2.dp)
 
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.Send,
-                            contentDescription = "A",
-                            tint = Color.White
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.Send,
+                                contentDescription = "A",
+                                tint = Color.White
+                            )
+                            Text(text = "Issue Bill", modifier = Modifier.padding(start = 4.dp))
+                        }
+
+                        Spacer(Modifier.weight(1f))
+                        Text(text = "Landlord Paid")
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Switch(
+                            checked = landlordPaid.value,
+                            onCheckedChange = {
+                                landlordPaid.value = it
+                                val updatedBill = bill?.copy(landlordPaid = landlordPaid.value)
+                                viewModel.updateBill(updatedBill!!)
+
+                            },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Color(0xFF193371),
+                                checkedTrackColor = Color(0xFFC4C9D0)
+                            )
                         )
-                        Text(text = "Invoice Bill", modifier = Modifier.padding(start = 4.dp))
                     }
-
-                    Spacer(Modifier.weight(1f))
-                    Text(text = "Landlord Paid")
-                    Spacer(modifier = Modifier.width(10.dp))
-
-                    Switch(
-                        checked = landlordPaid.value,
-                        onCheckedChange = {
-                            landlordPaid.value = it
-                            val updatedBill = bill?.copy(landlordPaid = landlordPaid.value)
-                            viewModel.updateBill(updatedBill!!)
-
-                        },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color(0xFF193371),
-                            checkedTrackColor = Color(0xFFC4C9D0)
-                        )
-                    )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
 //                    Spacer(Modifier.weight(1f))
                     if (overdue > -3 && amountDue.value - amountPaid.value > 0) {
                         Button(
-                            onClick = { navController.navigate("emailReminder/${bill?.billId}/${property?.propertyId}") }, shape = RoundedCornerShape(5.dp),
+                            onClick = { navController.navigate("emailBillCreator/reminder/${bill?.billId}/${property?.propertyId}") }, shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF193371),
                                 contentColor = Color.White

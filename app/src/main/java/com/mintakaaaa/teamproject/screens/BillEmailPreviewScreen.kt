@@ -1,6 +1,8 @@
 package com.mintakaaaa.teamproject.screens
 
 import android.content.Intent
+import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,36 +16,51 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.ArrowBackIosNew
+import androidx.compose.material.icons.filled.Preview
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import androidx.navigation.NavHostController
+import com.mintakaaaa.teamproject.data.dto.EmailPreviewData
+import com.mintakaaaa.teamproject.data.model.User
+import com.mintakaaaa.teamproject.helper.EmailScreenType
+import com.mintakaaaa.teamproject.helper.formatDate
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
-import androidx.core.net.toUri
 
 
-// todo: when going back from preview screen,
-// dont clear the email data, instead send it back to the
-// reminder screen so the user can edit it
 @Composable
-fun EmailReminderPreviewScreen(navController: NavHostController, viewModel: LandlordViewModel, propertyId: Long) {
+fun BillEmailPreviewScreen(
+    navController: NavHostController,
+    viewModel: LandlordViewModel,
+    billId: Long,
+    propertyId: Long,
+    screenType: EmailScreenType
+) {
     val tenants by viewModel.getTenantsOfProperty(propertyId).collectAsState(initial = emptyList())
 
     val eData = viewModel.emailPreviewData
@@ -53,30 +70,57 @@ fun EmailReminderPreviewScreen(navController: NavHostController, viewModel: Land
             tenants.forEach { this[it.tenantId] = false }
         }
     }
+    val emailBody = when (screenType) {
+        EmailScreenType.ISSUE_BILL ->
+            """
+            Dear tenant,
 
-    val emailBody = """
-Dear tenant,
+            This is a message letting you know the bill displayed in the subject of this email has been issued to you.
+            Please see bill details and payment instructions below.
 
-This is a friendly reminder to send payment for the bill displayed in the subject of this email.
-Please see bill details and payment instructions below.
+            Amount due: £${eData?.amountDue}
+                    
+            Due date: ${eData?.dueDate}
+                    
+            Payment instructions:
+            ${eData?.paymentText}
+                    
+            Contact information:
+            ${eData?.contactText}
+            ${if (eData?.extraNotes != "") "\nFurther information:\n${eData?.extraNotes}" else ""}
+            """.trimIndent()
+        EmailScreenType.REMINDER ->
+            """
+            Dear tenant,
 
-Amount due: £${eData?.amountDue}
-        
-Due date: ${eData?.dueDate}
-        
-Payment instructions:
-${eData?.paymentText}
-        
-Contact information:
-${eData?.contactText}
-${if (eData?.extraNotes != "") "\nFurther information:\n${eData?.extraNotes}" else ""}
-""".trimIndent()
+            This is a friendly reminder to send payment for the bill displayed in the subject of this email.
+            Please see bill details and payment instructions below.
+
+            Amount due: £${eData?.amountDue}
+                    
+            Due date: ${eData?.dueDate}
+                    
+            Payment instructions:
+            ${eData?.paymentText}
+                    
+            Contact information:
+            ${eData?.contactText}
+            ${if (eData?.extraNotes != "") "\nFurther information:\n${eData?.extraNotes}" else ""}
+            """.trimIndent()
+    }
+
+    val screenTitle = when (screenType) {
+        EmailScreenType.ISSUE_BILL -> "Bill Issue Email"
+        EmailScreenType.REMINDER -> "Bill Payment Request"
+    }
 
     val context = LocalContext.current
 
-    Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
+    Column(Modifier
+        .fillMaxSize()
+        .background(Color(0xFFE8EBF4))) {
 
-        MenuHeader("Bill Payment Request")
+        MenuHeader(screenTitle)
 
         Column(modifier = Modifier
             .weight(1f)
@@ -85,15 +129,22 @@ ${if (eData?.extraNotes != "") "\nFurther information:\n${eData?.extraNotes}" el
         ) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = Color.White),
-                modifier = Modifier.fillMaxWidth().padding(10.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(10.dp),
                 elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
             ) {
                 Column(Modifier.padding(10.dp)) {
                     Text(text = "Subject line", fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 5.dp))
-                    Text(text = eData?.subjectLine ?: "", Modifier.background(color = Color(0xFFEAEAEA), shape = RoundedCornerShape(5.dp)).padding(10.dp))
+                    Text(text = eData?.subjectLine ?: "", Modifier
+                        .background(color = Color(0xFFEAEAEA), shape = RoundedCornerShape(5.dp))
+                        .padding(10.dp))
 
                     Text(text = "Email body", fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
-                    Text(text = emailBody, Modifier.fillMaxWidth().background(color = Color(0xFFEAEAEA), shape = RoundedCornerShape(5.dp)).padding(10.dp))
+                    Text(text = emailBody, Modifier
+                        .fillMaxWidth()
+                        .background(color = Color(0xFFEAEAEA), shape = RoundedCornerShape(5.dp))
+                        .padding(10.dp))
 
                     Text(text = "Recipients", fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
 
@@ -111,7 +162,7 @@ ${if (eData?.extraNotes != "") "\nFurther information:\n${eData?.extraNotes}" el
                         Button(onClick = {
                             viewModel.clearEmailPreview()
                             navController.popBackStack()
-                                         },
+                        },
                             shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF193371),
@@ -121,7 +172,9 @@ ${if (eData?.extraNotes != "") "\nFurther information:\n${eData?.extraNotes}" el
                                 defaultElevation = 6.dp,
                                 pressedElevation = 10.dp
                             ),
-                            modifier = Modifier.padding(top = 4.dp).weight(1f)
+                            modifier = Modifier
+                                .padding(top = 4.dp)
+                                .weight(1f)
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.ArrowBackIosNew,
@@ -144,17 +197,17 @@ ${if (eData?.extraNotes != "") "\nFurther information:\n${eData?.extraNotes}" el
                                 putExtra(Intent.EXTRA_TEXT, emailBody)
                             }
 
-                            // only launch if there’s an app to handle it
+                            // launch if there is email app
                             if (intent.resolveActivity(context.packageManager) != null) {
                                 context.startActivity(intent)
                             }
                             else {
-//                                todo handle when no email apps lol
+                                Toast.makeText(context, "No email apps installed on device", Toast.LENGTH_LONG).show()
                             }
 
+                            if (screenType == EmailScreenType.ISSUE_BILL) { viewModel.setBillIssued(billId, true) }
                             viewModel.clearEmailPreview() //clear email preview and navigate
                             navController.navigate("bills") { popUpTo(0) { inclusive = true } }
-
                         },
                             shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
@@ -165,14 +218,20 @@ ${if (eData?.extraNotes != "") "\nFurther information:\n${eData?.extraNotes}" el
                                 defaultElevation = 6.dp,
                                 pressedElevation = 10.dp
                             ),
-                            modifier = Modifier.padding(top = 4.dp).weight(1f)
+                            modifier = Modifier
+                                .padding(top = 4.dp)
+                                .weight(1f)
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.Send,
                                 contentDescription = "Send",
                                 tint = Color.White
                             )
-                            Text(text = "Send", modifier = Modifier.padding(start = 4.dp))
+                            Text(text =
+                                when (screenType) {
+                                    EmailScreenType.ISSUE_BILL -> "Issue bill"
+                                    EmailScreenType.REMINDER -> "Send reminder"
+                            }, modifier = Modifier.padding(start = 4.dp))
                         }
                     }
                 }

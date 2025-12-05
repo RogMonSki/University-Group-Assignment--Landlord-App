@@ -17,13 +17,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -41,13 +38,17 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.mintakaaaa.teamproject.data.dto.EmailPreviewData
 import com.mintakaaaa.teamproject.data.model.User
+import com.mintakaaaa.teamproject.helper.DueDatePicker
+import com.mintakaaaa.teamproject.helper.EmailScreenType
+import com.mintakaaaa.teamproject.helper.formatDate
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
+
 @Composable
-fun EmailReminderScreen(
+fun BillEmailCreatorScreen(
     navController: NavHostController, viewModel: LandlordViewModel,
-    billId: Long, propertyId: Long
+    billId: Long, propertyId: Long, screenType: EmailScreenType
 ) {
     val bill by viewModel.getBillById(billId).collectAsState(initial = null)
     val billCompany by viewModel.getBillCompanyById(bill?.billCompanyId ?: -1L)
@@ -71,17 +72,27 @@ fun EmailReminderScreen(
         mutableLongStateOf(bill?.dueDate ?: 0L)
     }
 
-    val user by viewModel.user.collectAsState(initial = User(userId = 0, contactText = "", paymentText = "", emailText= ""))
+    val user by viewModel.user.collectAsState(initial = User(userId = 0, contactText = "", paymentText = "", emailText = ""))
     var contactText by remember(user) { mutableStateOf(user.contactText) }
     var paymentText by remember(user) { mutableStateOf(user.paymentText) }
 
     var extraNotesText by remember { mutableStateOf("") }
 
+    val screenTitle = when (screenType) {
+        EmailScreenType.ISSUE_BILL -> "Bill Issue Email Creator"
+        EmailScreenType.REMINDER -> "Bill Payment Request"
+    }
+
+    val previewRoute = when (screenType) {
+        EmailScreenType.ISSUE_BILL -> "emailBillPreview/issue/$billId/$propertyId"
+        EmailScreenType.REMINDER -> "emailBillPreview/reminder/$billId/$propertyId"
+    }
+
     Column(Modifier
         .fillMaxSize()
         .background(Color(0xFFE8EBF4))) {
 
-        MenuHeader("Bill Payment Request")
+        MenuHeader(screenTitle)
 
         Column(modifier = Modifier
             .weight(1f)
@@ -99,47 +110,25 @@ fun EmailReminderScreen(
                     OutlinedTextField(
                         value = subjectLineText,
                         onValueChange = { subjectLineText = it },
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(top = 5.dp),
+                        modifier = Modifier.fillMaxSize().padding(top = 5.dp),
                         placeholder = { Text("Subject line") },
                         textStyle = TextStyle(fontSize = 16.sp),
                         singleLine = true
                     )
 
-                    Text(
-                        text = "Amount due",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(top = 10.dp)
-                    )
-
+                    Text(text = "Amount due", fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
                     OutlinedTextField(
                         value = amountDueText,
                         onValueChange = { amountDueText = it },
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(top = 5.dp),
+                        modifier = Modifier.fillMaxSize().padding(top = 5.dp),
                         placeholder = { Text("Amount due") },
                         textStyle = TextStyle(fontSize = 16.sp),
                         singleLine = true
                     )
 
-                    Text(
-                        text = "Due date",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(top = 10.dp)
-                    )
-
-                    Text(
-                        text = "Selected: ${formatDate(selectedDate)}",
-                        modifier = Modifier.padding(top = 4.dp),
-                        fontSize = 14.sp,
-                        color = Color(0xFF193371),
-                        fontWeight = FontWeight.Medium
-                    )
-
+                    Text(text = "Due date", fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
+                    Text(text = "Selected: ${formatDate(selectedDate)}",
+                        modifier = Modifier.padding(top = 4.dp), fontSize = 14.sp, color = Color(0xFF193371), fontWeight = FontWeight.Medium)
                     bill?.dueDate?.let { due ->
                         DueDatePicker(prepopulated = due) { picked ->
                             selectedDate = picked
@@ -148,49 +137,30 @@ fun EmailReminderScreen(
                     }
 
                     Text(text = "How to pay", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-
                     OutlinedTextField(
                         value = paymentText,
                         onValueChange = { paymentText = it },
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(top = 5.dp),
+                        modifier = Modifier.fillMaxSize().padding(top = 5.dp),
                         placeholder = { Text("Payment information") },
                         textStyle = TextStyle(fontSize = 16.sp),
                         singleLine = false
                     )
 
-                    Text(
-                        text = "Contact",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(top = 10.dp)
-                    )
-
+                    Text(text = "Contact", fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
                     OutlinedTextField(
                         value = contactText,
                         onValueChange = { contactText = it },
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(top = 5.dp),
+                        modifier = Modifier.fillMaxSize().padding(top = 5.dp),
                         placeholder = { Text("Contact information") },
                         textStyle = TextStyle(fontSize = 16.sp),
                         singleLine = false
                     )
 
-                    Text(
-                        text = "Extra notes",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(top = 10.dp)
-                    )
-
+                    Text(text = "Extra notes", fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
                     OutlinedTextField(
                         value = extraNotesText,
                         onValueChange = { extraNotesText = it },
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(top = 5.dp),
+                        modifier = Modifier.fillMaxSize().padding(top = 5.dp),
                         placeholder = { Text("Extra notes") },
                         textStyle = TextStyle(fontSize = 16.sp),
                         singleLine = false
@@ -203,9 +173,7 @@ fun EmailReminderScreen(
                             colors = ButtonDefaults.outlinedButtonColors(
                                 contentColor = Color(0xFF193371)
                             )
-                        ) {
-                            Text("Cancel")
-                        }
+                        ) { Text("Cancel") }
 
                         Button(onClick = {
                             val previewData = EmailPreviewData(
@@ -217,8 +185,8 @@ fun EmailReminderScreen(
                                 extraNotes = extraNotesText
                             )
                             viewModel.setEmailPreview(previewData)
-                            navController.navigate("emailReminderPreview/${propertyId}")
-                                         },
+                            navController.navigate(previewRoute)
+                        },
                             shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF193371),
@@ -245,42 +213,3 @@ fun EmailReminderScreen(
         }
     }
 }
-
-@Composable
-fun DueDatePicker(prepopulated: Long, onPick: (Long) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    val state = rememberDatePickerState(initialSelectedDateMillis = prepopulated)
-
-    Button(
-        onClick = { open = true },
-        shape = RoundedCornerShape(5.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = Color(0xFF193371),
-            contentColor = Color.White
-        ),
-        elevation = ButtonDefaults.buttonElevation(6.dp)
-    ) {
-        Text("Select due date")
-    }
-
-    if (open) {
-        DatePickerDialog(
-            onDismissRequest = { open = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    state.selectedDateMillis?.let(onPick)
-                    open = false
-                }) { Text("Select") }
-            }
-        ) {
-            DatePicker(state = state)
-        }
-    }
-}
-
-
-fun formatDate(millis: Long): String =
-    java.time.Instant.ofEpochMilli(millis)
-        .atZone(java.time.ZoneId.systemDefault())
-        .toLocalDate()
-        .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yy"))

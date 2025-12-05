@@ -101,6 +101,8 @@ class Repository(
     fun getSpendingBySupplier() = billDao.getSpendingBySupplier()
     fun getOwedByProperty() = billDao.getOwedByProperty()
 
+    suspend fun setBillIssued(billId: Long, issued: Boolean) = billDao.setBillIssued(billId, issued)
+
     fun getBill(propertyId: Long, billCompanyId: Long) = billDao.getBill(propertyId, billCompanyId)
     suspend fun updateBillAmountPaid(billId: Long, amountPaid: Double) = billDao.updateBillAmountPaid(billId, amountPaid)
     suspend fun removeBillCompanyFromProperty(billCompanyId: Long, propertyId: Long) {

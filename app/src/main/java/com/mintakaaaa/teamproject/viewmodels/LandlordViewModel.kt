@@ -143,6 +143,8 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     fun updateBill(bill: Bill) { viewModelScope.launch { repository.updateBill(bill) } }
     fun deleteBill(bill: Bill) { viewModelScope.launch { repository.deleteBill(bill) } }
 
+    fun setBillIssued(billId: Long, issued: Boolean) { viewModelScope.launch { repository.setBillIssued(billId, issued) }}
+
     fun getBillById(billId: Long) : Flow<Bill?> = repository.getBillById(billId)
 
     fun getOverdueBillCount(): Int = repository.getOverdueBillCount()
