@@ -160,7 +160,7 @@ fun AddPropertyScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(rememberScrollState(), columnScrollingEnabled)
         ) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = Color.White),

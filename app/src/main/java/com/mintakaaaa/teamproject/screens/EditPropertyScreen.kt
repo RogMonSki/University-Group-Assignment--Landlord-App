@@ -192,7 +192,6 @@ fun EditPropertyScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFFE8EBF4))
-            .verticalScroll(rememberScrollState(), columnScrollingEnabled)
     ) {
         MenuHeader("Edit Property")
 
@@ -200,7 +199,7 @@ fun EditPropertyScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(rememberScrollState(), columnScrollingEnabled)
         ) {
             Card(
                 colors = CardDefaults.cardColors(containerColor = Color.White),

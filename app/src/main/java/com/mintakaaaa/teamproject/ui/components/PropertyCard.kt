@@ -107,7 +107,7 @@ fun PropertyCard(
                         )
                         Text(
                             text = if (overdueBillsCount == 1) "1 BILL OVERDUE" else "$overdueBillsCount BILLS OVERDUE",
-                            fontSize = 14.sp,
+                            fontSize = 14.sp
                         )
                     }
                 }
