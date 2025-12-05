@@ -21,6 +21,9 @@ import com.mintakaaaa.teamproject.data.model.User
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 
 class LandlordViewModel(private val repository: Repository): ViewModel() {
 
@@ -86,23 +89,28 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
 
     fun sortPropertiesByTenants(ascending: Boolean = false) = repository.sortPropertiesByTenants(ascending)
 
-    fun sortPropertiesByDistance(currentLocation: Location?, geolocationManager: GeolocationManager, sortingAscended: Boolean = false): Flow<List<Property>> {
+    fun sortPropertiesByDistance(currentLocation: Location?, geolocationManager: GeolocationManager, sortingAscended: Boolean = false, timeout: Long = 5000): Flow<List<Property>> {
         return allProperties.map {
             // Use map first so that the suspend fun can be used rather than forcing a runBlocking
-            var sorted = it.map {
-                it to geolocationManager.getAddressFromName(it.address)
-            }.sortedBy {
-                val address = it.second
-                if (address == null || currentLocation == null) {
-                    Float.POSITIVE_INFINITY
+            var sorted = it.sortedBy {
+                runBlocking {
+                    withTimeoutOrNull(timeout) {
+                        val address = geolocationManager.getAddressFromName(it.address)
+                        if (address == null || currentLocation == null) {
+                            Float.POSITIVE_INFINITY
+                        } else {
+                            val results: FloatArray = floatArrayOf(0.0f)
+                            Location.distanceBetween(
+                                currentLocation!!.latitude,
+                                currentLocation!!.longitude,
+                                address!!.latitude,
+                                address!!.longitude,
+                                results
+                            )
+                            results[0]
+                        }
+                    }
                 }
-                else {
-                    val results: FloatArray = floatArrayOf(0.0f)
-                    Location.distanceBetween(currentLocation!!.latitude, currentLocation!!.longitude, address!!.latitude, address!!.longitude, results)
-                    results[0]
-                }
-            }.map {
-                it.first
             }
             if (!sortingAscended) {
                 sorted = sorted.reversed()
