@@ -121,7 +121,13 @@ class Repository(
             billDao.sortBillsByAmountDueDescending()
         }
     }
-    fun sortBillsByDueDate() = billDao.sortBillsByDueDate()
+    fun sortBillsByDueDate(ascending: Boolean): Flow<List<Bill>> {
+        return if (ascending) {
+            billDao.sortBillsByDueDateAscending()
+        } else {
+            billDao.sortBillsByDueDateDescending()
+        }
+    }
 
     //    TENANTS----------------------------------------------------------
     fun getTenantsByPropertyId(propertyId: Long): Flow<List<Tenant>> =
