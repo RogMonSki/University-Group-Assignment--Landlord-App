@@ -30,6 +30,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -233,25 +234,14 @@ fun EditTenantScreen(navController: NavHostController, viewModel: LandlordViewMo
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     // Cancel Button
-                    Button(onClick = { navController.popBackStack() }, shape = RoundedCornerShape(5.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF193371),
-                            contentColor = Color.White
-                        ),
-                        elevation = ButtonDefaults.buttonElevation(
-                            defaultElevation = 6.dp,
-                            pressedElevation = 10.dp
-                        ),
-                        modifier = Modifier
-                            .padding(top = 4.dp)
-                            .weight(1f)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Cancel,
-                            contentDescription = "Cancel",
-                            tint = Color.White
+                    TextButton(
+                        onClick = { navController.popBackStack() },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = Color(0xFF193371)
                         )
-                        Text(text = "Cancel", modifier = Modifier.padding(start = 4.dp))
+                    ) {
+                        Text("Cancel")
                     }
                     // Edit Button
                     Button(
