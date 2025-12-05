@@ -13,6 +13,7 @@ import com.mintakaaaa.teamproject.data.model.Property
 import com.mintakaaaa.teamproject.data.model.Tenant
 import com.mintakaaaa.teamproject.data.model.User
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 
 // would make separate repositories for different things like payment, users, etc.
 // for now just chucking everything in one
@@ -159,9 +160,17 @@ class Repository(
     suspend fun updateTenantBill(tenantBill: TenantBill) =
         tenantBillDao.updateTenantBill(tenantBill)
 
+    suspend fun setTenantPayedBill(tenantId: Long, billId: Long, hasPayed: Boolean) =
+        tenantBillDao.setTenantPayedBill(tenantId, billId, hasPayed)
+
+
     suspend fun setTenantsPayedBill(tenantBillId: Long, hasPayed: Boolean) =
         tenantBillDao.setTenantsPayedBill(tenantBillId, hasPayed)
 
+
+    suspend fun getTenantBillsByBillIdOnce(billId: Long): List<TenantBill> {
+        return tenantsPayedBill(billId).first() // first() collects the flow once
+    }
 
     fun tenantsPayedBill(billId: Long): Flow<List<TenantBill>> =
         tenantBillDao.tenantsPayedBill(billId)

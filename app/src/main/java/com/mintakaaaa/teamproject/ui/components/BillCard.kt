@@ -260,15 +260,10 @@ fun BillCard (
                             checked = checked,
                             onCheckedChange = {
                                 checked = it
-                                if(checked){
-                                    viewModel.updateBillAmountPaid(bill!!.billId, amountDue.value)
-                                    viewModel.setTenantsPayedBill(bill!!.billId,true)
-                                }
-                                else{
-                                    viewModel.updateBillAmountPaid(bill!!.billId, 0.0)
-                                    viewModel.setTenantsPayedBill(bill!!.billId,false)
-                                }
-                                              },
+
+                                viewModel.updateBillAmountPaid(bill!!.billId, if (checked) amountDue.value else 0.0)
+                                viewModel.setTenantsPayedBill(bill!!.billId, checked)
+                            },
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = Color(0xFF193371),
                                 checkedTrackColor = Color(0xFFC4C9D0)
@@ -313,7 +308,6 @@ fun BillCard (
                                 landlordPaid.value = it
                                 val updatedBill = bill?.copy(landlordPaid = landlordPaid.value)
                                 viewModel.updateBill(updatedBill!!)
-
                             },
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = Color(0xFF193371),
