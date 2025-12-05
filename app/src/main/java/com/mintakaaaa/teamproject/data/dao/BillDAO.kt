@@ -78,12 +78,19 @@ interface BillDAO {
     """)
     fun getOwedByProperty(): Flow<List<OwedProperty>>
 
+    // count tenants who have paid all their bills, and those who have unpaid bills
     @Query("""
-        SELECT
-        SUM(CASE WHEN hasPayed = 1 THEN 1 ELSE 0 END) AS tenantsPaid,
-        SUM(CASE WHEN hasPayed = 0 THEN 1 ELSE 0 END) AS tenantsUnpaid
-        FROM TenantBill
-    """)
+      SELECT
+          (SELECT COUNT(DISTINCT tenantId)
+           FROM TenantBill tb1
+           WHERE NOT EXISTS (
+               SELECT 1 FROM TenantBill tb2
+               WHERE tb2.tenantId = tb1.tenantId AND tb2.hasPayed = 0
+           )) AS tenantsPaid,
+          (SELECT COUNT(DISTINCT tenantId)
+           FROM TenantBill
+           WHERE hasPayed = 0) AS tenantsUnpaid
+  """)
     fun getPaymentCollection(): Flow<PaymentCollection?>
 
     @Query("""
