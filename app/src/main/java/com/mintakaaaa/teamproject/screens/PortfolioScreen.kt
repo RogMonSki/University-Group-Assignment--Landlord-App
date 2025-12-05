@@ -105,8 +105,8 @@ fun PortfolioScreen(
 
     val searchedProperties = properties.filter {
         // Filters by name OR address
-        it.address.uppercase().trim().startsWith(searchText.uppercase().trim()) ||
-                it.name.uppercase().trim().startsWith(searchText.uppercase().trim())
+        it.address.uppercase().trim().contains(searchText.uppercase().trim()) ||
+                it.name.uppercase().trim().contains(searchText.uppercase().trim())
     }
 
     var propertyLocations = mutableListOf<LatLng?>()
