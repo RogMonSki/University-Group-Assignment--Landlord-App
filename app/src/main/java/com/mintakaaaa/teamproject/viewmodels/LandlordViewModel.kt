@@ -42,6 +42,8 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
 
     var spendingBySupplier = repository.getSpendingBySupplier()
     var owedProperties = repository.getOwedByProperty()
+    var paymentCollection = repository.getPaymentCollection()
+    var unpaidTenants = repository.getUnpaidTenants()
 
     fun refreshAllData() { // used for hot reload of db when importing a backup - dont need restart!
         viewModelScope.launch {
@@ -53,6 +55,8 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
             allBillCompanies = repository.getAllBillCompanies()
             spendingBySupplier = repository.getSpendingBySupplier()
             owedProperties = repository.getOwedByProperty()
+            paymentCollection = repository.getPaymentCollection()
+            unpaidTenants = repository.getUnpaidTenants()
         }
     }
 
@@ -170,6 +174,9 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     }
     fun getPropertyBills(propertyId: Long): Flow<List<Bill>> =
         repository.getPropertyBills(propertyId)
+
+    fun getTenantUnpaidBills(tenantId: Long): Flow<List<Bill>> =
+        repository.getTenantUnpaidBills(tenantId)
 
     fun updateBillAmountPaid(billId: Long, amountPaid: Double) {
         viewModelScope.launch {

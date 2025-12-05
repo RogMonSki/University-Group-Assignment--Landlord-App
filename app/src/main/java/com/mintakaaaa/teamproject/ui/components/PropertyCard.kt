@@ -163,11 +163,11 @@ fun PropertyCard(
                     Spacer(Modifier.weight(1f))
                     Text(text = "£${"%.2f".format(outstandingBalance)}", fontSize = 14.sp)
                 }
-                Row{
+                /*Row{
                     Text(text = "Overdue Bills", fontSize = 14.sp)
                     Spacer(Modifier.weight(1f))
                     Text(text = "$overdueBillsCount", fontSize = 14.sp)
-                }
+                }*/
 
             }
         }

@@ -40,6 +40,7 @@ import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
 fun BillsScreen(navController: NavHostController, viewModel: LandlordViewModel) {
+    val bills by viewModel.allBills.collectAsState(initial = emptyList())
     val timeNowMs = System.currentTimeMillis()
 
     val featuresToSortBy = listOf("Amount Due", "Date Due")
