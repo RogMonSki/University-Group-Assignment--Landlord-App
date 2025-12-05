@@ -43,7 +43,8 @@ fun PropertyCard(
     overdueBillsCount: Int = 0,
     distanceToUser: String? = null,
     onToggleExpand: () -> Unit = {},
-    onClick: () -> Unit = {}
+    onClick: () -> Unit = {},
+    onLoad: () -> Unit = {}
     // would pass in the property object with all its data into this function and access data from inside
     // for now im just making it all the same...
     // other params also will need changing like action needed...
@@ -170,6 +171,7 @@ fun PropertyCard(
 
             }
         }
+        onLoad()
     }
 }
 
