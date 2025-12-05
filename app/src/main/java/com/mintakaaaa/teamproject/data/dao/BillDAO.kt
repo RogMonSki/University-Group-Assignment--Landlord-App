@@ -9,6 +9,7 @@ import androidx.room.Update
 import com.mintakaaaa.teamproject.data.dto.OwedProperty
 import com.mintakaaaa.teamproject.data.dto.PaymentCollection
 import com.mintakaaaa.teamproject.data.dto.SupplierSpending
+import com.mintakaaaa.teamproject.data.dto.CashFlow
 import com.mintakaaaa.teamproject.data.dto.UnpaidTenant
 import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.data.model.BillCompany
@@ -108,6 +109,18 @@ interface BillDAO {
       ORDER BY totalOwed DESC
   """)
     fun getUnpaidTenants(): Flow<List<UnpaidTenant>>
+
+    @Query("""
+      SELECT
+          COALESCE((SELECT SUM(b.amountDue / (SELECT COUNT(*) FROM Tenant WHERE propertyId = b.propertyId))
+           FROM Bill b
+           JOIN TenantBill tb ON b.billId = tb.billId
+           WHERE tb.hasPayed = 1), 0) AS receivedFromTenants,
+          COALESCE((SELECT SUM(amountDue)
+           FROM Bill
+           WHERE landlordPaid = 1), 0) AS paidToSuppliers
+  """)
+    fun getCashFlow(): Flow<CashFlow?>
 
     @Query("""
       SELECT b.*

@@ -44,6 +44,7 @@ fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewMod
     val owed by viewModel.owedProperties.collectAsState(initial = emptyList())
     val paymentCollection by viewModel.paymentCollection.collectAsState(initial = null)
     val unpaidTenants by viewModel.unpaidTenants.collectAsState(initial = emptyList())
+    val cashFlow by viewModel.cashFlow.collectAsState(initial = null)
 
     val billsDueThisMonth = allBills.count { bill ->
         val billCal = Calendar.getInstance().apply { timeInMillis = bill.dueDate }
@@ -107,6 +108,91 @@ fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewMod
                 )
             }
 
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                modifier = Modifier.fillMaxWidth(),
+                elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
+            ) {
+                Column(Modifier.padding(10.dp)) {
+                    Text(
+                        text = "Cash Flow Summary",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .padding(vertical = 6.dp)
+                            .align(Alignment.CenterHorizontally)
+                    )
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+                        // Received from tenants
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                text = "Received from Tenants",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                            )
+                            Text(
+                                text = "£%.2f".format(cashFlow?.receivedFromTenants ?: 0.0),
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
+                        }
+
+                        // Paid to suppliers
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                text = "Paid to Suppliers",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                            )
+                            Text(
+                                text = "£%.2f".format(cashFlow?.paidToSuppliers ?: 0.0),
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        thickness = 1.dp,
+                        color = Color(0xFFE0E0E0)
+                    )
+
+                    // Net cash flow
+                    val netCashFlow = (cashFlow?.receivedFromTenants ?: 0.0) - (cashFlow?.paidToSuppliers ?: 0.0)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            text = "Net Cash Flow: ",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Text(
+                            text = "£%.2f".format(netCashFlow),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (netCashFlow >= 0) Color(0xFF6BD561) else Color(0xFFE42222)
+                        )
+                    }
+                }
+            }
+            //TENANTS PAYMENT OVERVIEW SECTION
             Card(
                 colors = CardDefaults.cardColors(containerColor = Color.White),
                 modifier = Modifier.fillMaxWidth(),
