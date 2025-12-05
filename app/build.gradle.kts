@@ -93,6 +93,7 @@ dependencies {
     implementation("io.github.jan-tennert.supabase:storage-kt")
 
     implementation("io.ktor:ktor-client-okhttp:2.3.4")
+    implementation("io.ktor:ktor-client-android:2.3.4")
 
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.0")
 }

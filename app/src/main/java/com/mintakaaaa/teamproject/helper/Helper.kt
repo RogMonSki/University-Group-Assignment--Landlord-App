@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import kotlinx.datetime.LocalDateTime
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -79,4 +80,11 @@ fun calculateNextBackupTime(hour: Int, minute: Int, frequency: String): Calendar
         "monthly" -> { if (next.before(now)) next.add(Calendar.MONTH, 1) }
     }
     return next
+}
+
+fun formatTimestamp(ts: String): String {
+    val instant = Instant.parse(ts)
+    val dt = instant.atZone(ZoneId.systemDefault()).toLocalDateTime()
+    val formatter = DateTimeFormatter.ofPattern("HH:mm:ss - dd/MM/yy")
+    return dt.format(formatter)
 }

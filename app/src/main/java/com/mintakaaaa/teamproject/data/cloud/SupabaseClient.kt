@@ -15,7 +15,6 @@ object SupabaseClient {
         supabaseUrl = "https://hotjekcwuyeoojfcgtbp.supabase.co",
         supabaseKey = "sb_secret_l5R6S0K93lJAcBjQCzy4xA__tWGPzzq"
     ) {
-
         install(Auth.Companion)
         install(Postgrest.Companion)
         install(Storage.Companion)

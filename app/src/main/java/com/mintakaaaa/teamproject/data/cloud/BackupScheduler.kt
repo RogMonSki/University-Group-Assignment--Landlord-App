@@ -56,6 +56,7 @@ object BackupScheduler {
             .setConstraints(
                 Constraints.Builder()
                     .setRequiredNetworkType(NetworkType.CONNECTED)
+                    .setRequiresCharging(false)
                     .build()
             )
             .build()
