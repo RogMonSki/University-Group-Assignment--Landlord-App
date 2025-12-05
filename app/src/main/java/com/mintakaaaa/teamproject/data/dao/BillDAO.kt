@@ -7,7 +7,9 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import com.mintakaaaa.teamproject.data.dto.OwedProperty
+import com.mintakaaaa.teamproject.data.dto.PaymentCollection
 import com.mintakaaaa.teamproject.data.dto.SupplierSpending
+import com.mintakaaaa.teamproject.data.dto.UnpaidTenant
 import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.data.model.BillCompany
 import com.mintakaaaa.teamproject.data.model.Property
@@ -75,6 +77,29 @@ interface BillDAO {
         ORDER BY totalOwed DESC
     """)
     fun getOwedByProperty(): Flow<List<OwedProperty>>
+
+    @Query("""
+        SELECT
+        SUM(CASE WHEN hasPayed = 1 THEN 1 ELSE 0 END) AS tenantsPaid,
+        SUM(CASE WHEN hasPayed = 0 THEN 1 ELSE 0 END) AS tenantsUnpaid
+        FROM TenantBill
+    """)
+    fun getPaymentCollection(): Flow<PaymentCollection?>
+
+    @Query("""
+      SELECT
+          t.tenantId,
+          t.fullName,
+          t.email,
+          SUM(b.amountDue / (SELECT COUNT(*) FROM Tenant WHERE propertyId = b.propertyId)) as totalOwed
+      FROM Tenant t
+      JOIN TenantBill tb ON t.tenantId = tb.tenantId
+      JOIN Bill b ON tb.billId = b.billId
+      WHERE tb.hasPayed = 0
+      GROUP BY t.tenantId, t.fullName, t.email
+      ORDER BY totalOwed DESC
+  """)
+    fun getUnpaidTenants(): Flow<List<UnpaidTenant>>
 
     @Query("SELECT * FROM bill WHERE ABS(amountDue - :amountDue) < :tolerance")
     fun searchBillsByAmountDue(amountDue: Double, tolerance: Double): Flow<List<Bill>>
