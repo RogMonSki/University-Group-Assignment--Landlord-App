@@ -167,9 +167,8 @@ class Repository(
     suspend fun setTenantsPayedBill(tenantBillId: Long, hasPayed: Boolean) =
         tenantBillDao.setTenantsPayedBill(tenantBillId, hasPayed)
 
-
-    suspend fun getTenantBillsByBillIdOnce(billId: Long): List<TenantBill> {
-        return tenantsPayedBill(billId).first() // first() collects the flow once
+    suspend fun getTenantBillsByBillId(billId: Long): List<TenantBill> {
+        return tenantsPayedBill(billId).first()
     }
 
     fun tenantsPayedBill(billId: Long): Flow<List<TenantBill>> =
