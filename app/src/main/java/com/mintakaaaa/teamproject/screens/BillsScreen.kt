@@ -13,8 +13,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -59,10 +61,10 @@ fun BillsScreen(navController: NavHostController, viewModel: LandlordViewModel) 
     }.collectAsState(listOf())
 
     val overdueBills = billsSorted.filter {
-        it.dueDate < timeNowMs
+        it.dueDate < timeNowMs && it.amountPaid < it.amountDue
     }
 
-    val anyOverdue = overdueBills.isNotEmpty()
+    var viewingOverdue by remember {mutableStateOf(true)}
     Column {
         MenuHeader("Bills")
         // What do we want to filter by?
@@ -134,33 +136,40 @@ fun BillsScreen(navController: NavHostController, viewModel: LandlordViewModel) 
                     tint = Color.White
                 )
             }
+
+            Spacer(Modifier.weight(1f))
+
+            Text("View overdue bills?")
+            Checkbox(checked = viewingOverdue, onCheckedChange = {
+                viewingOverdue = it
+            })
         }
 
         Column(modifier = Modifier
             .padding(10.dp)
             .verticalScroll(rememberScrollState())) {
             Column {
-                if(anyOverdue) {
+                if(viewingOverdue) {
                     Row {
                         Text(text = "Overdue bills", color = Color(0xFF333333), fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 10.dp))
                     }
-                }
-                overdueBills.forEach { bill ->
-                    if(bill.amountDue > bill.amountPaid) {
-                        BillCard(bill.billId, viewModel, navController)
-                        Spacer(Modifier.padding(vertical = 4.dp))
+                    overdueBills.forEach { bill ->
+                        if(bill.amountDue > bill.amountPaid) {
+                            BillCard(bill.billId, viewModel, navController)
+                            Spacer(Modifier.padding(vertical = 4.dp))
+                        }
                     }
                 }
-            }
-            Column{
-                Row{
+                else {
                     Row {
                         Text(text = "All bills", color = Color(0xFF333333), fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 10.dp))
                     }
-                }
-                billsSorted.forEach { bill ->
-                    BillCard(bill.billId, viewModel, navController)
-                    Spacer(Modifier.padding(vertical = 4.dp))
+                    billsSorted.forEach { bill ->
+                        if(bill.amountDue > bill.amountPaid) {
+                            BillCard(bill.billId, viewModel, navController)
+                            Spacer(Modifier.padding(vertical = 4.dp))
+                        }
+                    }
                 }
             }
             Column{
