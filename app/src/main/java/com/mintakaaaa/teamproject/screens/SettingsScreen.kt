@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,6 +29,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -57,8 +60,11 @@ import com.mintakaaaa.teamproject.data.cloud.BackupScheduler
 import com.mintakaaaa.teamproject.data.cloud.BackupViewModel
 import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.getUserId
+import com.mintakaaaa.teamproject.helper.calculateNextBackupTime
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 @Composable
 fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewModel, backupViewModel: BackupViewModel) {
@@ -86,12 +92,14 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
     var showTimePicker by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(false) }
 
-//    var autoBackupEnabled by remember { mutableStateOf(user.autoBackupsEnabled) }
-//    var backupHour by remember { mutableIntStateOf(user.autoBackupHour) }
-//    var backupMinute by remember { mutableIntStateOf(user.autoBackupMinute) }
     var frequency by remember(user) { mutableStateOf(user.autoBackupFrequency) }
 
-    Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
+    val nextBackupCalendar = calculateNextBackupTime(user.autoBackupHour, user.autoBackupMinute, user.autoBackupFrequency)
+    val nextBackupUI = SimpleDateFormat("EEE, MMM d 'at' h:mm a", Locale.getDefault()).format(nextBackupCalendar.time)
+
+    Column(Modifier
+        .fillMaxSize()
+        .background(Color(0xFFE8EBF4))) {
         MenuHeader("Settings")
 
         Column(modifier = Modifier
@@ -115,7 +123,9 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
                     OutlinedTextField(
                         value = paymentText,
                         onValueChange = { paymentText = it },
-                        modifier = Modifier.fillMaxSize().padding(top = 5.dp),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(top = 5.dp),
                         placeholder = { Text("Payment information") },
                         textStyle = TextStyle(fontSize = 16.sp),
                         singleLine = false
@@ -150,7 +160,9 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
                     OutlinedTextField(
                         value = contactText,
                         onValueChange = { contactText = it },
-                        modifier = Modifier.fillMaxSize().padding(top = 5.dp),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(top = 5.dp),
                         placeholder = { Text("Contact information") },
                         textStyle = TextStyle(fontSize = 16.sp),
                         singleLine = false
@@ -188,7 +200,9 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
                     defaultElevation = 3.dp
                 ),
             ) {
-                Column(Modifier.padding(10.dp).fillMaxWidth(1f)) {
+                Column(Modifier
+                    .padding(10.dp)
+                    .fillMaxWidth(1f)) {
                     Row(modifier = Modifier.fillMaxWidth(1f),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
@@ -219,6 +233,9 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
                         )
                     }
                     if (user.autoBackupsEnabled) {
+                        Text("Next backup: $nextBackupUI", fontSize = 13.sp)
+                        Spacer(Modifier.height(10.dp))
+                        HorizontalDivider(Modifier.weight(1f))
                         Row(modifier = Modifier.fillMaxWidth(1f),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically

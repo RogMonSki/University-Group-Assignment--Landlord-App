@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Calendar
 
 enum class EmailScreenType {
     ISSUE_BILL,
@@ -60,4 +61,22 @@ fun DueDatePicker(prepopulated: Long, onPick: (Long) -> Unit) {
             DatePicker(state = state)
         }
     }
+}
+
+fun calculateNextBackupTime(hour: Int, minute: Int, frequency: String): Calendar {
+    val now = Calendar.getInstance()
+
+    val next = Calendar.getInstance().apply {
+        set(Calendar.HOUR_OF_DAY, hour)
+        set(Calendar.MINUTE, minute)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+    }
+
+    when (frequency.lowercase()) {
+        "daily" -> { if (next.before(now)) next.add(Calendar.DAY_OF_MONTH, 1) }
+        "weekly" -> { if (next.before(now)) next.add(Calendar.WEEK_OF_YEAR, 1) }
+        "monthly" -> { if (next.before(now)) next.add(Calendar.MONTH, 1) }
+    }
+    return next
 }
