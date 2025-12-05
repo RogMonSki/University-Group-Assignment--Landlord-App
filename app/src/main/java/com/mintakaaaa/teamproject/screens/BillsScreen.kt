@@ -161,8 +161,6 @@ fun BillsScreen(navController: NavHostController, viewModel: LandlordViewModel) 
                 billsSorted.forEach { bill ->
                     BillCard(bill.billId, viewModel, navController)
                     Spacer(Modifier.padding(vertical = 4.dp))
-                    BillCard(bill.billId, viewModel, navController)
-                    Spacer(Modifier.padding(vertical = 4.dp))
                 }
             }
             Column{
