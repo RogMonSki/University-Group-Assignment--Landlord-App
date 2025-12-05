@@ -1,33 +1,34 @@
 package com.mintakaaaa.teamproject.screens
 
-import android.annotation.SuppressLint
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.Preview
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -55,12 +56,19 @@ fun EmailReminderScreen(
     val property by viewModel.getPropertyById(propertyId).collectAsState(initial = null)
 
     var subjectLineText by remember { mutableStateOf("") }
-    var amountDueText by remember { mutableStateOf("") }
+    var amountDueText by remember { mutableStateOf("") } // due - paid
+    var dueDateText by remember { mutableStateOf("") }
+
     LaunchedEffect(bill, property, billCompany) {
         if (bill != null && property != null && billCompany != null) {
             subjectLineText = "${property!!.name} bill: ${billCompany!!.companyName}"
-            amountDueText = "${bill!!.amountDue}"
+            amountDueText = "${bill!!.amountDue - bill!!.amountPaid}"
+            Log.d("ABC", bill!!.dueDate.toString())
         }
+    }
+
+    var selectedDate by remember(bill) {
+        mutableLongStateOf(bill?.dueDate ?: 0L)
     }
 
     val user by viewModel.user.collectAsState(initial = User(userId = 0, contactText = "", paymentText = "", emailText= ""))
@@ -88,7 +96,7 @@ fun EmailReminderScreen(
                 Column(Modifier.padding(10.dp)) {
                     Text(text = "Subject line", fontSize = 14.sp, fontWeight = FontWeight.Bold)
 
-                    OutlinedTextField( // TODO: auto fill this depending on params sent to this page...
+                    OutlinedTextField(
                         value = subjectLineText,
                         onValueChange = { subjectLineText = it },
                         modifier = Modifier
@@ -106,7 +114,7 @@ fun EmailReminderScreen(
                         modifier = Modifier.padding(top = 10.dp)
                     )
 
-                    OutlinedTextField( // TODO: again pass in but make user only type numbers and show the pound somehow.
+                    OutlinedTextField(
                         value = amountDueText,
                         onValueChange = { amountDueText = it },
                         modifier = Modifier
@@ -124,11 +132,20 @@ fun EmailReminderScreen(
                         modifier = Modifier.padding(top = 10.dp)
                     )
 
-                    // TODO: calendar select - or can auto fill to exactly 1 month after previous bill due date
-                    // CalendarSelect()
-                    Spacer(Modifier
-                        .size(100.dp, 50.dp)
-                        .background(Color.Black)) // remove when added calendar select
+                    Text(
+                        text = "Selected: ${formatDate(selectedDate)}",
+                        modifier = Modifier.padding(top = 4.dp),
+                        fontSize = 14.sp,
+                        color = Color(0xFF193371),
+                        fontWeight = FontWeight.Medium
+                    )
+
+                    bill?.dueDate?.let { due ->
+                        DueDatePicker(prepopulated = due) { picked ->
+                            selectedDate = picked
+                            dueDateText = picked.toString()
+                        }
+                    }
 
                     Text(text = "How to pay", fontSize = 14.sp, fontWeight = FontWeight.Bold)
 
@@ -179,7 +196,6 @@ fun EmailReminderScreen(
                         singleLine = false
                     )
 
-                    // TODO: add are you sure popup onClick cancel because user might lose lots of texts accidentally...
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         TextButton(
                             onClick = { navController.popBackStack() },
@@ -194,8 +210,8 @@ fun EmailReminderScreen(
                         Button(onClick = {
                             val previewData = EmailPreviewData(
                                 subjectLine = subjectLineText,
-                                amountDue = bill?.amountDue ?: 0.00,
-                                dueDate = bill?.dueDate ?: 0,
+                                amountDue = amountDueText,
+                                dueDate = formatDate(selectedDate),
                                 paymentText = paymentText,
                                 contactText = contactText,
                                 extraNotes = extraNotesText
@@ -229,3 +245,42 @@ fun EmailReminderScreen(
         }
     }
 }
+
+@Composable
+fun DueDatePicker(prepopulated: Long, onPick: (Long) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val state = rememberDatePickerState(initialSelectedDateMillis = prepopulated)
+
+    Button(
+        onClick = { open = true },
+        shape = RoundedCornerShape(5.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Color(0xFF193371),
+            contentColor = Color.White
+        ),
+        elevation = ButtonDefaults.buttonElevation(6.dp)
+    ) {
+        Text("Select due date")
+    }
+
+    if (open) {
+        DatePickerDialog(
+            onDismissRequest = { open = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    state.selectedDateMillis?.let(onPick)
+                    open = false
+                }) { Text("Select") }
+            }
+        ) {
+            DatePicker(state = state)
+        }
+    }
+}
+
+
+fun formatDate(millis: Long): String =
+    java.time.Instant.ofEpochMilli(millis)
+        .atZone(java.time.ZoneId.systemDefault())
+        .toLocalDate()
+        .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yy"))

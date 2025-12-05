@@ -55,7 +55,12 @@ fun EmailReminderPreviewScreen(navController: NavHostController, viewModel: Land
     }
 
     val emailBody = """
-Amount due: ${eData?.amountDue}
+Dear tenant,
+
+This is a friendly reminder to send payment for the bill displayed in the subject of this email.
+Please see bill details and payment instructions below.
+
+Amount due: £${eData?.amountDue}
         
 Due date: ${eData?.dueDate}
         
