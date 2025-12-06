@@ -124,23 +124,23 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                     ),
                 ) {
                     Column(Modifier.padding(10.dp)) {
-                        Row(modifier = Modifier.fillMaxWidth(1f),
-                            horizontalArrangement = Arrangement.SpaceBetween) {
-                            Column {
-                                Text("Property address", fontWeight = FontWeight.Bold)
-                                Text(address.value)
-                            }
-                            Column {
-                                Text(
-                                    text = companyName.value,
-                                    modifier = Modifier
-                                        .background(
-                                            color = ChooseColor(billType.value),
-                                            shape = RoundedCornerShape(8.dp)
-                                        )
-                                        .padding(horizontal = 8.dp, vertical = 2.dp))
-                            }
+                        Column {
+                            Text("Property address", fontWeight = FontWeight.Bold)
+                            Text(address.value)
                         }
+                        Spacer(Modifier.height(10.dp))
+                        Row(horizontalArrangement = Arrangement.End,
+                            modifier = Modifier.fillMaxWidth(1f)) {
+                            Text(
+                                text = companyName.value,
+                                modifier = Modifier
+                                    .background(
+                                        color = ChooseColor(billType.value),
+                                        shape = RoundedCornerShape(8.dp)
+                                    )
+                                    .padding(horizontal = 8.dp, vertical = 2.dp))
+                        }
+
                         if (image.value != null) {
                             Spacer(Modifier.height(10.dp))
                             Row {
@@ -159,7 +159,7 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                                 }
                             }
                         }
-                        Spacer(Modifier.height(20.dp))
+                        Spacer(Modifier.height(10.dp))
 
                         Row{
                             Text("Amount Paid:")
@@ -242,8 +242,9 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                                 }
                             }
                             val tenantBillR by viewModel.getTenantBill(tenant.tenantId,billID).collectAsState(null)
-                            Row {
-                                Text(tenant.fullName + "   Has paid: ")
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(tenant.fullName + " has paid")
+                                Spacer(Modifier.weight(1f))
                                 Switch(
                                     checked = checked.value,
                                     onCheckedChange = {
