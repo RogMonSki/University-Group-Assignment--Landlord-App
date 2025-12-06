@@ -42,6 +42,7 @@ import androidx.core.content.edit
 import com.mintakaaaa.teamproject.helper.EmailScreenType
 
 import androidx.core.net.toUri
+import com.google.android.gms.common.internal.FallbackServiceBroker
 
 class MainActivity : ComponentActivity() {
 
@@ -53,7 +54,8 @@ class MainActivity : ComponentActivity() {
         val geolocationManager = GeolocationManager(this, this.activityResultRegistry)
 
         // notification for auto db backup
-        requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1001)
+//        requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS,
+//            ), 1001)
         createBackupNotificationChannel(this)
 
         // must have this battery optimisation disabling code ONLY BECAUSE
