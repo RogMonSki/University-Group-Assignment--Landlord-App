@@ -253,7 +253,7 @@ fun BillCard (
                     }
 
                         Spacer(Modifier.weight(1f))
-                        Text(text = "Paid")
+                        Text(text = "Tenants Paid")
                         Spacer(modifier = Modifier.width(10.dp))
                         var checked = amountDue.value <= amountPaid.value
                         Switch(
