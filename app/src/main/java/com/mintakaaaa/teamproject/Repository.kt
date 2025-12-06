@@ -114,6 +114,9 @@ class Repository(
     fun getPropertyBills(propertyId: Long): Flow<List<Bill>> = billDao.getPropertyBills(propertyId)
     fun getSpendingBySupplier() = billDao.getSpendingBySupplier()
     fun getOwedByProperty() = billDao.getOwedByProperty()
+    fun getPaymentCollection() = billDao.getPaymentCollection()
+    fun getUnpaidTenants() = billDao.getUnpaidTenants()
+    fun getTenantUnpaidBills(tenantId: Long): Flow<List<Bill>> = billDao.getTenantUnpaidBills(tenantId)
 
     suspend fun setBillIssued(billId: Long, issued: Boolean) = billDao.setBillIssued(billId, issued)
 

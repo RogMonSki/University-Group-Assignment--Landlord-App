@@ -7,7 +7,9 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import com.mintakaaaa.teamproject.data.dto.OwedProperty
+import com.mintakaaaa.teamproject.data.dto.PaymentCollection
 import com.mintakaaaa.teamproject.data.dto.SupplierSpending
+import com.mintakaaaa.teamproject.data.dto.UnpaidTenant
 import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.data.model.BillCompany
 import com.mintakaaaa.teamproject.data.model.Property
@@ -23,8 +25,6 @@ interface BillDAO {
 
     @Query("SELECT * FROM bill WHERE propertyId = :propertyId")
     fun getPropertyBills(propertyId: Long): Flow<List<Bill>>
-
-
 
     @Query("SELECT * FROM bill WHERE propertyId = :propertyId AND billCompanyId = :billId")
     fun getBill(propertyId: Long, billId: Long): Flow<List<Bill>>
@@ -78,6 +78,45 @@ interface BillDAO {
         ORDER BY totalOwed DESC
     """)
     fun getOwedByProperty(): Flow<List<OwedProperty>>
+
+    // count tenants who have paid all their bills, and those who have unpaid bills
+    @Query("""
+      SELECT
+          (SELECT COUNT(DISTINCT tenantId)
+           FROM TenantBill tb1
+           WHERE NOT EXISTS (
+               SELECT 1 FROM TenantBill tb2
+               WHERE tb2.tenantId = tb1.tenantId AND tb2.hasPayed = 0
+           )) AS tenantsPaid,
+          (SELECT COUNT(DISTINCT tenantId)
+           FROM TenantBill
+           WHERE hasPayed = 0) AS tenantsUnpaid
+  """)
+    fun getPaymentCollection(): Flow<PaymentCollection?>
+
+    @Query("""
+      SELECT
+          t.tenantId,
+          t.fullName,
+          t.email,
+          SUM(b.amountDue / (SELECT COUNT(*) FROM Tenant WHERE propertyId = b.propertyId)) as totalOwed
+      FROM Tenant t
+      JOIN TenantBill tb ON t.tenantId = tb.tenantId
+      JOIN Bill b ON tb.billId = b.billId
+      WHERE tb.hasPayed = 0
+      GROUP BY t.tenantId, t.fullName, t.email
+      ORDER BY totalOwed DESC
+  """)
+    fun getUnpaidTenants(): Flow<List<UnpaidTenant>>
+
+    @Query("""
+      SELECT b.*
+      FROM Bill b
+      JOIN TenantBill tb ON b.billId = tb.billId
+      WHERE tb.tenantId = :tenantId AND tb.hasPayed = 0
+      ORDER BY b.dueDate ASC
+  """)
+    fun getTenantUnpaidBills(tenantId: Long): Flow<List<Bill>>
 
     @Query("SELECT * FROM bill WHERE ABS(amountDue - :amountDue) < :tolerance")
     fun searchBillsByAmountDue(amountDue: Double, tolerance: Double): Flow<List<Bill>>
