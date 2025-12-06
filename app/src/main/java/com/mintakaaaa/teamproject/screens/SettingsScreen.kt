@@ -207,7 +207,7 @@ fun SettingsScreen(navController: NavHostController, viewModel: LandlordViewMode
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Daily automatic backup")
+                        Text("Automatic backups")
                         Switch(
                             checked = user.autoBackupsEnabled,
                             onCheckedChange = { enabled ->
