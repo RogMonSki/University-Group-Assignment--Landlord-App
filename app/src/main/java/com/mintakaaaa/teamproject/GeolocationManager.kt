@@ -95,9 +95,6 @@ class GeolocationManager(mainActivity: Activity, private val registry: ActivityR
         }
     }
 
-    //Public access to the address from whatever latlang
-
-
     var hasPermission: Boolean? = null
         private set
 
@@ -124,7 +121,8 @@ class GeolocationManager(mainActivity: Activity, private val registry: ActivityR
                 }
             }
         }
-        locationPermissionRequest.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
+        locationPermissionRequest.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.POST_NOTIFICATIONS))
     }
 
     // Manages the boilerplate of adding the listeners to the location tasks
