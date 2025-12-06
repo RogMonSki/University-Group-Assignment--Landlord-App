@@ -36,6 +36,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -177,7 +178,7 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable { expanded.value = true },
-                                placeholder = @Composable { Text("Select provider", color = Color.LightGray) },
+                                placeholder = @Composable { Text("Select provider", color = Color.DarkGray) },
                                 readOnly = true,
                                 enabled = false,
                                 trailingIcon = {
@@ -185,7 +186,12 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
                                         imageVector = if (expanded.value) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
                                         contentDescription = null
                                     )
-                                }
+                                },
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    disabledBorderColor = Color.Black,
+                                    disabledLabelColor = Color.Black,
+                                    disabledTextColor = Color.Black
+                                )
                             )
 
                             DropdownMenu(
@@ -237,7 +243,12 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
                                         imageVector = if (expanded.value) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
                                         contentDescription = null
                                     )
-                                }
+                                },
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    disabledBorderColor = Color.Black,
+                                    disabledLabelColor = Color.Black,
+                                    disabledTextColor = Color.Black
+                                )
                             )
                             DropdownMenu(
                                 expanded = expanded.value,
@@ -333,7 +344,12 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
                                         contentDescription = null
                                     )
                                 },
-                                enabled = false
+                                enabled = false,
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    disabledBorderColor = Color.Black,
+                                    disabledLabelColor = Color.Black,
+                                    disabledTextColor = Color.Black
+                                )
                             )
                         }
                         if (expanded.value) {

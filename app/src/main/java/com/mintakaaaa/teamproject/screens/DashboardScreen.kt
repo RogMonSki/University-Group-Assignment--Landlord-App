@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -310,7 +311,8 @@ fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewMod
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = Color(0xFF193371)
                                     ),
-                                    modifier = Modifier.height(36.dp)
+                                    modifier = Modifier.height(36.dp),
+                                    shape = RoundedCornerShape(5.dp)
                                 ) {
                                     Text(
                                         text = "Send Reminder",
