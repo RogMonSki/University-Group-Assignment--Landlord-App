@@ -104,22 +104,21 @@ interface BillDAO {
           t.tenantId,
           t.fullName,
           t.email,
-          SUM(b.amountDue / (SELECT COUNT(*) FROM Tenant WHERE propertyId = b.propertyId)) as totalOwed
+          SUM((b.amountDue / (SELECT COUNT(*) FROM Tenant WHERE propertyId = b.propertyId)) - tb.amountPaid) as totalOwed
       FROM Tenant t
       JOIN TenantBill tb ON t.tenantId = tb.tenantId
       JOIN Bill b ON tb.billId = b.billId
       WHERE tb.hasPayed = 0
       GROUP BY t.tenantId, t.fullName, t.email
+      HAVING totalOwed > 0
       ORDER BY totalOwed DESC
   """)
     fun getUnpaidTenants(): Flow<List<UnpaidTenant>>
 
     @Query("""
       SELECT
-          COALESCE((SELECT SUM(b.amountDue / (SELECT COUNT(*) FROM Tenant WHERE propertyId = b.propertyId))
-           FROM Bill b
-           JOIN TenantBill tb ON b.billId = tb.billId
-           WHERE tb.hasPayed = 1), 0) AS receivedFromTenants,
+          COALESCE((SELECT SUM(tb.amountPaid)
+           FROM TenantBill tb), 0) AS receivedFromTenants,
           COALESCE((SELECT SUM(amountDue)
            FROM Bill
            WHERE landlordPaid = 1), 0) AS paidToSuppliers
