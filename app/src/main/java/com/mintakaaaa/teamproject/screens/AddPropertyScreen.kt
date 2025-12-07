@@ -16,6 +16,7 @@ import android.location.Location
 import android.view.MotionEvent
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddPhotoAlternate
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -61,6 +62,8 @@ fun AddPropertyScreen(
     var propertyImageUri by rememberSaveable { mutableStateOf<String?>(null) }
     var hiddenMap by remember {mutableStateOf(true)}
     val userAddress by geolocationManager.address.collectAsState(null)
+
+    var showInvalidAddressDialog by remember {mutableStateOf(false)}
 
     val context = LocalContext.current
 
@@ -401,7 +404,10 @@ fun AddPropertyScreen(
                         // Add Button
                         Button(
                             onClick = {
-                                if (address.isNotEmpty()) {
+                                if (geolocationManager.getLatLngFromAddress(address) == null) {
+                                    // Alert user
+                                    showInvalidAddressDialog = true
+                                } else if (address.isNotEmpty()) {
                                     val property = Property(
                                         address = address,
                                         name = name,
@@ -433,6 +439,28 @@ fun AddPropertyScreen(
                             Text(text = "Add", modifier = Modifier.padding(start = 4.dp))
                         }
                     }
+                }
+                if (showInvalidAddressDialog) {
+                    AlertDialog(
+                        onDismissRequest = { showInvalidAddressDialog = false },
+                        title = { Text("Invalid Address") },
+                        text = {
+                            Text("WARNING: The entered address is invalid and cannot be" +
+                                    " found. Please enter a valid address and try again.")
+                        },
+                        confirmButton = {
+                            Button(
+                                onClick = {
+                                    showInvalidAddressDialog = false
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color(0xFF29DA41)
+                                )
+                            ) {
+                                Text("Okay")
+                            }
+                        },
+                    )
                 }
             }
         }
