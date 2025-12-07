@@ -33,13 +33,16 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -62,7 +65,9 @@ import coil.compose.AsyncImage
 import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
+import kotlinx.coroutines.Job
 import java.util.Calendar
+import kotlin.coroutines.coroutineContext
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -80,6 +85,7 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
     var billImageUri by rememberSaveable { mutableStateOf<String?>(null) }
     val notes = rememberSaveable { mutableStateOf("") }
     val context = LocalContext.current
+    val repeatBill = rememberSaveable { mutableStateOf(true) }
 
     LaunchedEffect(property) {
         property?.let {
@@ -138,7 +144,7 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable { expanded.value = true },
-                                placeholder = @Composable { Text("Select provider", color = Color.LightGray) },
+                                placeholder = @Composable { Text("Select provider", color = Color.DarkGray) },
                                 readOnly = true,
                                 enabled = false,
                                 trailingIcon = {
@@ -146,7 +152,12 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                                         imageVector = if (expanded.value) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
                                         contentDescription = null
                                     )
-                                }
+                                },
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    disabledBorderColor = Color.Black,
+                                    disabledLabelColor = Color.Black,
+                                    disabledTextColor = Color.Black
+                                )
                             )
 
                             DropdownMenu(
@@ -200,7 +211,12 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                                         imageVector = if (expanded.value) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
                                         contentDescription = null
                                     )
-                                }
+                                },
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    disabledBorderColor = Color.Black,
+                                    disabledLabelColor = Color.Black,
+                                    disabledTextColor = Color.Black
+                                )
                             )
                             DropdownMenu(
                                 expanded = expanded.value,
@@ -291,7 +307,12 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                             trailingIcon = {
                                 Icon(imageVector = Icons.Filled.CalendarMonth,contentDescription = null)
                             },
-                            enabled = false
+                            enabled = false,
+                            colors = OutlinedTextFieldDefaults.colors(
+                                disabledBorderColor = Color.Black,
+                                disabledLabelColor = Color.Black,
+                                disabledTextColor = Color.Black
+                            )
                         )
                     }
                     if(expanded.value) {
@@ -311,9 +332,21 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                     }
 
                     Spacer(Modifier.padding(vertical = 10.dp))
+                    Row{
+                        Text("Repeat Bill?")
+                        Spacer(Modifier.weight(1f))
+
+                        Checkbox(
+                            checked = repeatBill.value,
+                            onCheckedChange={
+                                repeatBill.value = it
+                            }
+
+                        )
+                    }
 
                     Row{
-                        Text("Notes", fontSize = 15.sp)
+                        Text("Notes (optional)", fontSize = 15.sp)
                     }
                     Row{
                         OutlinedTextField(
@@ -324,7 +357,7 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                     }
                     Spacer(Modifier.padding(vertical = 10.dp))
                     Row {
-                        Text("Property Image (optional)")
+                        Text("Bill Image (optional)")
                         Spacer(modifier = Modifier.height(8.dp))
                     }
                     Row {
@@ -361,13 +394,16 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                         Spacer(modifier = Modifier.height(8.dp))
                         AsyncImage(
                             model = uri,
-                            contentDescription = "Selected property image",
+                            contentDescription = "Selected bill image",
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(200.dp)
                         )
                     }
-
+                    var id : Long? = 0L
+                    if(address.value != null){ id = address.value}
+                    val tenants by viewModel.getTenantsOfProperty(id!!)
+                            .collectAsState(emptyList())
 
                     Spacer(Modifier.padding(vertical = 10.dp))
                     Row(
@@ -375,19 +411,12 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Cancel Button
-                        Button(
+                        TextButton(
                             onClick = { navController.popBackStack() },
-                            shape = RoundedCornerShape(5.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF193371),
-                                contentColor = Color.White
-                            ),
-                            elevation = ButtonDefaults.buttonElevation(
-                                defaultElevation = 6.dp,
-                                pressedElevation = 10.dp
-                            ),
-                            modifier = Modifier.fillMaxWidth(0.5f)
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = Color(0xFF193371)
+                            )
                         ) {
                             Text("Cancel")
                         }
@@ -401,6 +430,7 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                                 val dueDate = datePickerState.selectedDateMillis
                                 val photoUri = billImageUri
                                 val notes = notes.value
+                                val continued = !repeatBill.value
 
                                 if (propertyId != null && billCompanyId != -1L && dueDate != null) {
                                     val newBill = Bill(
@@ -411,9 +441,12 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                                         reminderDate = dueDate,
                                         amountPaid = amountPaid,
                                         notes = notes,
-                                        photoUri = photoUri
+                                        photoUri = photoUri,
+                                        continued = continued
                                     )
-                                    viewModel.insertBill(newBill)
+
+                                    viewModel.insertBillTenant(newBill,tenants)
+
                                     navController.popBackStack()
                                 }
                             },
@@ -426,7 +459,7 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                                 defaultElevation = 6.dp,
                                 pressedElevation = 10.dp
                             ),
-                            modifier = Modifier.fillMaxWidth(1f)
+                            modifier = Modifier.fillMaxWidth(0.5f)
                         ) {
                             Text("Add Bill")
                         }

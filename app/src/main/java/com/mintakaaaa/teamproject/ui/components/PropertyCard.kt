@@ -43,7 +43,8 @@ fun PropertyCard(
     overdueBillsCount: Int = 0,
     distanceToUser: String? = null,
     onToggleExpand: () -> Unit = {},
-    onClick: () -> Unit = {}
+    onClick: () -> Unit = {},
+    onLoad: () -> Unit = {}
     // would pass in the property object with all its data into this function and access data from inside
     // for now im just making it all the same...
     // other params also will need changing like action needed...
@@ -162,14 +163,15 @@ fun PropertyCard(
                     Spacer(Modifier.weight(1f))
                     Text(text = "£${"%.2f".format(outstandingBalance)}", fontSize = 14.sp)
                 }
-                Row{
+                /*Row{
                     Text(text = "Overdue Bills", fontSize = 14.sp)
                     Spacer(Modifier.weight(1f))
                     Text(text = "$overdueBillsCount", fontSize = 14.sp)
-                }
+                }*/
 
             }
         }
+        onLoad()
     }
 }
 

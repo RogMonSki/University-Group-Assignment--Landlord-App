@@ -2,6 +2,9 @@ package com.mintakaaaa.teamproject.screens
 
 import android.location.Location
 import android.util.Log
+import android.view.MotionEvent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -26,9 +30,12 @@ import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -62,8 +69,20 @@ import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInteropFilter
+import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
+import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.MapProperties
+import com.google.maps.android.compose.MapType
+import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
+import com.mintakaaaa.teamproject.data.model.Property
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 @Composable
 fun PortfolioScreen(
@@ -72,6 +91,8 @@ fun PortfolioScreen(
     location: Location?,
     geoManager: GeolocationManager
 ) {
+    val coroutineScope = rememberCoroutineScope()
+
     val user by viewModel.user.collectAsState(
         initial = User(
             userId = 0,
@@ -83,19 +104,26 @@ fun PortfolioScreen(
     val allProperties by viewModel.allProperties.collectAsState(initial = emptyList())
     var expandedPropertyId by remember { mutableStateOf<Long?>(null) }
     val featuresToSortBy = listOf("Distance", "Bills Due", "# Of tenants")
-    var selectedFeature by remember { mutableIntStateOf(0) }
+    var selectedFeature by remember { mutableIntStateOf(1) }
     var sortingAscended by remember { mutableStateOf(false) }
     var featuresDropdownExtended by remember { mutableStateOf(false) }
     var searchTextFieldEnabled by remember { mutableStateOf(false) }
     var searchText by remember { mutableStateOf("") }
     val currentLocation by geoManager.location.collectAsState(null)
+    var sort by remember { mutableStateOf(true)}
 
-    val focusRequester = remember { FocusRequester() }
+    //val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
-
+    val initProperties by remember {viewModel.allProperties}.collectAsState(initial = listOf())
+    var propertiesByDistance by remember {
+        mutableStateOf(
+            viewModel.sortPropertiesByDistance(
+                currentLocation, geoManager, sortingAscended)
+        )
+    }
     val properties by
     when (selectedFeature) {
-        0 -> viewModel.sortPropertiesByDistance(currentLocation, geoManager, sortingAscended)
+        0 -> propertiesByDistance
         1 -> viewModel.sortPropertiesByAmountDue(sortingAscended)
         2 -> viewModel.sortPropertiesByTenants(sortingAscended)
         else -> {
@@ -103,37 +131,92 @@ fun PortfolioScreen(
         }
     }.collectAsState(initial = listOf())
 
+
     val searchedProperties = properties.filter {
         // Filters by name OR address
-        it.address.uppercase().trim().startsWith(searchText.uppercase().trim()) ||
-                it.name.uppercase().trim().startsWith(searchText.uppercase().trim())
+        it.address.uppercase().trim().contains(searchText.uppercase().trim()) ||
+                it.name.uppercase().trim().contains(searchText.uppercase().trim())
     }
 
-    var propertyLocations = mutableListOf<LatLng?>()
+    var propertyLocations = remember {mutableListOf<LatLng?>()}
 
-    for (property in properties) {
-        propertyLocations.add(geoManager.getLatLngFromAddress(property.address))
-    }
+    var isMapLoaded by remember { mutableStateOf(false) }
+    var areCardsLoaded by remember {mutableStateOf(false)}
+
+
+    // ---MAP---
+    var columnScrollingEnabled by remember { mutableStateOf(true)}
+    var hiddenMap by remember {mutableStateOf(false)}
 
     var latLngPos = LatLng(
         location?.latitude ?: 53.3829,
         location?.longitude ?: -1.4659
     )
 
-    val defaultCameraPos = CameraPosition.fromLatLngZoom(
-        LatLng(53.3829, -1.4659), // Sheffield
-        12f,
-    )
-    var cameraPositionState = rememberCameraPositionState {
-        position = defaultCameraPos
+    var isMyLocationEnabled by remember {
+        if (location != null) {
+            mutableStateOf(true)
+        } else {
+            mutableStateOf(false)
+        }
     }
 
-    var columnScrollingEnabled by remember { mutableStateOf(true)}
+    // Const settings
+    val mapType = MapType.NORMAL
+    val isTrafficEnabled = false
+    val isIndoorEnabled = true
+    val isBuildingsEnabled = true
+    val minZoomPreference = 2f
+    val maxZoomPreference = 20f
+
+    // Set as remember as otherwise it would be reset to false every
+    //  update, making it useless
+    var startLocationGained by remember { mutableStateOf(false) }
+
+    // Setting camera position and giving it an initial value of Sheffield
+    // Will be set to this position on load unless otherwise changed
+
+    // IMPORTANT - this composable often loads before startinglocation
+    //  so there is a check later for if this changes and will update camera accordingly
+    val cameraPositionState = rememberCameraPositionState {
+        if (latLngPos != null) {
+            position = CameraPosition.fromLatLngZoom(
+                LatLng(
+                    latLngPos.latitude,
+                    latLngPos.longitude
+                ), // Given start location
+                12f,
+            )
+            startLocationGained = true
+        } else {
+            position = CameraPosition.fromLatLngZoom(
+                LatLng(53.3829, -1.4659), // Sheffield
+                12f,
+            )
+        }
+    }
+
+    // Launched effect for the distance sort.
+    // Will run when the selected feature or ascended value changes.
+    // Recalculates the distance sorting only once instead of on every recompose.
+    LaunchedEffect(selectedFeature, sortingAscended) {
+        if (selectedFeature == 0) {
+            propertiesByDistance = viewModel.sortPropertiesByDistance(
+                currentLocation, geoManager, sortingAscended
+            )
+        }
+    }
 
     LaunchedEffect(cameraPositionState.isMoving) {
         if (!cameraPositionState.isMoving) {
             columnScrollingEnabled = true
         }
+    }
+    LaunchedEffect(properties.isNotEmpty()) {
+        for (property in properties) {
+            propertyLocations.add(geoManager.getLatLngFromAddress(property.address))
+        }
+        println(propertyLocations)
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -143,6 +226,24 @@ fun PortfolioScreen(
                 .background(Color(0xFFE8EBF4))
         ) {
             MenuHeader("Property Portfolio")
+
+            if (!isMapLoaded || !areCardsLoaded) {
+                androidx.compose.animation.AnimatedVisibility(
+                    modifier = Modifier
+                        .fillMaxSize(),
+
+                    visible = !isMapLoaded || !areCardsLoaded,
+                    enter = EnterTransition.None,
+                    exit = fadeOut()
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier
+                            .background(MaterialTheme.colorScheme.background)
+                            .wrapContentSize()
+                    )
+                }
+            }
+
 
             Row(
                 modifier = Modifier.padding(horizontal = 10.dp),
@@ -217,7 +318,7 @@ fun PortfolioScreen(
 
                 Button(
                     onClick = {
-                        focusRequester.requestFocus()
+                        //focusRequester.requestFocus()
                         searchTextFieldEnabled = !searchTextFieldEnabled
                     },
                     shape = RoundedCornerShape(5.dp),
@@ -283,23 +384,133 @@ fun PortfolioScreen(
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier
                 )
-                Map(
-                    location,
-                    latLngPos,
-                    true,
-                    propertyLocations,
-                    properties,
-                    camPosState = cameraPositionState,
-                    columnScrollingEnabled = columnScrollingEnabled,
-                    modifier = Modifier
-                        .height(300.dp)
-                        .padding(all = 10.dp),
-                    onMapTouched =  {
-                        columnScrollingEnabled = false
-                    },
-                    onMapLoaded = {}
-                )
+                Box()
+                {
+                    //If the map should be visible, display it
+                    if (!hiddenMap) {
+                        GoogleMap (
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .height(300.dp)
+                                .pointerInteropFilter(
+                                    //Allows the column to stop scrolling when the map is touched
+                                    //  Necessary to move the map properly
+                                    onTouchEvent = {
+                                        when (it.action) {
+                                            MotionEvent.ACTION_DOWN -> {
+                                                columnScrollingEnabled = false
+                                                false
+                                            } else -> {
+                                            true
+                                        }
+                                        }
+                                    }
+                                ),
+                            cameraPositionState = cameraPositionState,
 
+                            properties = MapProperties(
+                                // Map display type: NORMAL, SATELLITE, TERRAIN, HYBRID
+                                mapType = mapType,
+
+                                // Show user's current location dot
+                                isMyLocationEnabled = isMyLocationEnabled,
+
+                                // Show real-time traffic information
+                                isTrafficEnabled = isTrafficEnabled,
+
+                                // Enable indoor maps for malls, airports, etc.
+                                isIndoorEnabled = isIndoorEnabled,
+
+                                // Zoom level constraints
+                                minZoomPreference = minZoomPreference,
+                                maxZoomPreference = maxZoomPreference,
+
+                                // Restrict camera movement to specific bounds
+                                latLngBoundsForCameraTarget = null, // LatLngBounds for area restriction
+                            ),
+
+                            onMyLocationButtonClick = {
+                                coroutineScope.launch {
+                                    cameraPositionState.animate(
+                                        CameraUpdateFactory.newLatLngZoom(latLngPos, 15f)
+                                    )
+                                }
+//                                cameraPositionState.move(
+//                                    CameraUpdateFactory.newLatLngZoom(latLngPos, 15f)
+//                                )
+                                true
+                            },
+
+                            onMapLoaded = {isMapLoaded = true}
+
+                            ) {
+                            // Moves camera to start position once finally obtained, since
+                            //  it can sometimes be obtained after the composable has loaded initially
+                            if (startLocationGained == false) {
+                                if (latLngPos != null) {
+                                    cameraPositionState.move(
+                                        CameraUpdateFactory.newLatLngZoom(
+                                            LatLng(
+                                                latLngPos.latitude,
+                                                latLngPos.longitude
+                                            ),
+                                            12f
+                                        )
+                                    )
+                                    startLocationGained = true
+                                }
+                            }
+                            propertyLocations.forEachIndexed { index, position ->
+                                if (position != null) {
+                                    var position = LatLng(
+                                        position?.latitude ?: 0.0,
+                                        position?.longitude ?: 0.0
+                                    )
+
+                                    var addressTitle = ""
+                                    var name = ""
+                                    if (properties != listOf<Property>()) {
+                                        addressTitle = initProperties[index].address
+                                        name = initProperties[index].name
+                                    }
+                                    if (name == "") {
+                                        Marker(
+                                            state = MarkerState(position = position),
+                                            title = addressTitle,
+
+                                            // All marker attributes
+                                            alpha = 1.0f,                    // Transparency (0.0 - 1.0)
+                                            anchor = Offset(
+                                                0.5f,
+                                                1.0f
+                                            ),     // Anchor point (bottom center)
+                                            flat = false,                    // Lies flat against map surface
+                                            visible = true,                  // Visibility
+                                            zIndex = index.toFloat(),        // Stack order
+
+                                        )
+                                    } else {
+                                        Marker(
+                                            state = MarkerState(position = position),
+                                            snippet = name,
+                                            title = addressTitle,
+
+                                            // All marker attributes
+                                            alpha = 1.0f,                    // Transparency (0.0 - 1.0)
+                                            anchor = Offset(0.5f, 1.0f),     // Anchor point (bottom center)
+                                            flat = false,                    // Lies flat against map surface
+                                            visible = true,                  // Visibility
+                                            zIndex = index.toFloat(),        // Stack order
+
+                                        )
+                                    }
+                                }
+                            }
+
+                        }
+                    }
+
+                }
                 searchedProperties.forEach { property ->
                     val tenants by viewModel.getTenantsOfProperty(property.propertyId)
                         .collectAsState(initial = emptyList())
@@ -357,6 +568,11 @@ fun PortfolioScreen(
                         },
                         onClick = {
                             navController.navigate("propertyDetails/${property.propertyId}")
+                        },
+                        onLoad = {
+                            if (property == searchedProperties.last()) {
+                                areCardsLoaded = true
+                            }
                         }
                     )
                 }

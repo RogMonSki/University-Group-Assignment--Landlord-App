@@ -21,7 +21,7 @@ sealed class BottomNavItem(
     object Dashboard : BottomNavItem(
         "dashboard",
         Icons.Default.Dashboard,
-        "Dashboard")
+        "Summary") //changed label from dashboard as requested from feedback
     object Settings : BottomNavItem(
         "settings",
         Icons.Default.Settings,

@@ -1,6 +1,5 @@
 package com.mintakaaaa.teamproject.screens
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,53 +40,100 @@ import com.mintakaaaa.teamproject.data.dto.EmailPreviewData
 import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
+import kotlinx.coroutines.flow.first
 
 @Composable
-fun EmailReminderScreen(
-    navController: NavHostController, viewModel: LandlordViewModel,
-    billId: Long, propertyId: Long
+fun TenantUnpaidEmailReminderScreen(
+    navController: NavHostController,
+    viewModel: LandlordViewModel,
+    tenantId: Long
 ) {
-    val bill by viewModel.getBillById(billId).collectAsState(initial = null)
-    val billCompany by viewModel.getBillCompanyById(bill?.billCompanyId ?: -1L)
-        .collectAsState(initial = null)
-
-    val property by viewModel.getPropertyById(propertyId).collectAsState(initial = null)
+    val tenant by viewModel.getTenantById(tenantId).collectAsState(initial = null)
+    val unpaidBills by viewModel.getTenantUnpaidBills(tenantId).collectAsState(initial = emptyList())
 
     var subjectLineText by remember { mutableStateOf("") }
-    var amountDueText by remember { mutableStateOf("") }
-    LaunchedEffect(bill, property, billCompany) {
-        if (bill != null && property != null && billCompany != null) {
-            subjectLineText = "${property!!.name} bill: ${billCompany!!.companyName}"
-            amountDueText = "${bill!!.amountDue}"
+    var billsSummaryText by remember { mutableStateOf("") }
+    var totalOwed by remember { mutableStateOf(0.0) }
+
+    // Get property for the first bill (assuming all bills are for same property)
+    val firstBill = unpaidBills.firstOrNull()
+    val property by viewModel.getPropertyById(firstBill?.propertyId ?: -1L).collectAsState(initial = null)
+    val tenants by viewModel.getTenantsOfProperty(property?.propertyId ?: -1L).collectAsState(initial = emptyList())
+
+    // Calculate total owed and format bills summary
+    LaunchedEffect(unpaidBills, property, tenant, tenants) {
+        if (unpaidBills.isNotEmpty() && property != null && tenant != null && tenants.isNotEmpty()) {
+            val prop = property
+            val ten = tenant
+
+            subjectLineText = "Payment Reminder: ${prop!!.name} - ${ten!!.fullName}"
+
+            var total = 0.0
+            val billsText = StringBuilder()
+            billsText.append("Outstanding Bills:\n\n")
+
+            unpaidBills.forEachIndexed { index, bill ->
+                val tenantShare = bill.amountDue / tenants.size
+
+                //get tenant's bill record to find out how much they've already paid
+                val tenantBill = viewModel.getTenantBill(tenantId, bill.billId).first()
+                val amountAlreadyPaid = tenantBill?.amountPaid ?: 0.0
+                val remainingAmount = tenantShare - amountAlreadyPaid
+
+                total += remainingAmount
+
+                billsText.append("${index + 1}. Bill #${bill.billCompanyId}\n")
+                billsText.append("   Due Date: ${getDate(bill.dueDate, "dd/MM/yyyy")}\n")
+                if (amountAlreadyPaid > 0) {
+                    billsText.append("   Your Share: £${"%.2f".format(tenantShare)}\n")
+                    billsText.append("   Already Paid: £${"%.2f".format(amountAlreadyPaid)}\n")
+                    billsText.append("   Remaining: £${"%.2f".format(remainingAmount)}\n\n")
+                } else {
+                    billsText.append("   Your Share: £${"%.2f".format(tenantShare)}\n\n")
+                }
+            }
+
+            billsText.append("Total Amount Due: £${"%.2f".format(total)}")
+            billsSummaryText = billsText.toString()
+            totalOwed = total
         }
     }
 
-    val user by viewModel.user.collectAsState(initial = User(userId = 0, contactText = "", paymentText = "", emailText= ""))
+    val user by viewModel.user.collectAsState(initial = User(userId = 0, contactText = "", paymentText = "", emailText = ""))
     var contactText by remember(user) { mutableStateOf(user.contactText) }
     var paymentText by remember(user) { mutableStateOf(user.paymentText) }
-
     var extraNotesText by remember { mutableStateOf("") }
 
-    Column(Modifier
-        .fillMaxSize()
-        .background(Color(0xFFE8EBF4))) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(Color(0xFFE8EBF4))
+    ) {
+        MenuHeader("Payment Reminder - Multiple Bills")
 
-        MenuHeader("Bill Payment Request")
-
-        Column(modifier = Modifier
-            .weight(1f)
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-        ) {
-            Card(colors = CardDefaults.cardColors(containerColor = Color.White), modifier = Modifier
+        Column(
+            modifier = Modifier
+                .weight(1f)
                 .fillMaxWidth()
-                .padding(10.dp),
+                .verticalScroll(rememberScrollState())
+        ) {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(10.dp),
                 elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
             ) {
                 Column(Modifier.padding(10.dp)) {
-                    Text(text = "Subject line", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text(text = "Tenant", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = tenant?.fullName ?: "",
+                        fontSize = 16.sp,
+                        modifier = Modifier.padding(vertical = 5.dp)
+                    )
 
-                    OutlinedTextField( // TODO: auto fill this depending on params sent to this page...
+                    Text(text = "Subject line", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    OutlinedTextField(
                         value = subjectLineText,
                         onValueChange = { subjectLineText = it },
                         modifier = Modifier
@@ -99,38 +145,27 @@ fun EmailReminderScreen(
                     )
 
                     Text(
-                        text = "Amount due",
+                        text = "Bills Summary",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 10.dp)
-                    )
-
-                    OutlinedTextField( // TODO: again pass in but make user only type numbers and show the pound somehow.
-                        value = amountDueText,
-                        onValueChange = { amountDueText = it },
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(top = 5.dp),
-                        placeholder = { Text("Amount due") },
-                        textStyle = TextStyle(fontSize = 16.sp),
-                        singleLine = true
                     )
 
                     Text(
-                        text = "Due date",
+                        text = billsSummaryText,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Color(0xFFF5F5F5), RoundedCornerShape(5.dp))
+                            .padding(10.dp),
+                        fontSize = 14.sp
+                    )
+
+                    Text(
+                        text = "How to pay",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 10.dp)
                     )
-
-                    // TODO: calendar select - or can auto fill to exactly 1 month after previous bill due date
-                    // CalendarSelect()
-                    Spacer(Modifier
-                        .size(100.dp, 50.dp)
-                        .background(Color.Black)) // remove when added calendar select
-
-                    Text(text = "How to pay", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-
                     OutlinedTextField(
                         value = paymentText,
                         onValueChange = { paymentText = it },
@@ -148,7 +183,6 @@ fun EmailReminderScreen(
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 10.dp)
                     )
-
                     OutlinedTextField(
                         value = contactText,
                         onValueChange = { contactText = it },
@@ -166,7 +200,6 @@ fun EmailReminderScreen(
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 10.dp)
                     )
-
                     OutlinedTextField(
                         value = extraNotesText,
                         onValueChange = { extraNotesText = it },
@@ -178,9 +211,10 @@ fun EmailReminderScreen(
                         singleLine = false
                     )
 
-                    // TODO: add are you sure popup onClick cancel because user might lose lots of texts accidentally...
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button(onClick = { navController.popBackStack() }, shape = RoundedCornerShape(5.dp),
+                        Button(
+                            onClick = { navController.popBackStack() },
+                            shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF193371),
                                 contentColor = Color.White
@@ -201,18 +235,19 @@ fun EmailReminderScreen(
                             Text(text = "Cancel", modifier = Modifier.padding(start = 4.dp))
                         }
 
-                        Button(onClick = {
-                            val previewData = EmailPreviewData(
-                                subjectLine = subjectLineText,
-                                amountDue = bill?.amountDue ?: 0.00,
-                                dueDate = bill?.dueDate ?: 0,
-                                paymentText = paymentText,
-                                contactText = contactText,
-                                extraNotes = extraNotesText
-                            )
-                            viewModel.setEmailPreview(previewData)
-                            navController.navigate("emailReminderPreview/${propertyId}")
-                                         },
+                        Button(
+                            onClick = {
+                                val previewData = EmailPreviewData(
+                                    subjectLine = subjectLineText,
+                                    amountDue = totalOwed.toString(),
+                                    dueDate = (unpaidBills.firstOrNull()?.dueDate ?: 0).toString(),
+                                    paymentText = paymentText,
+                                    contactText = contactText,
+                                    extraNotes = billsSummaryText + "\n\n" + extraNotesText
+                                )
+                                viewModel.setEmailPreview(previewData)
+                                navController.navigate("tenantUnpaidEmailReminderPreview/$tenantId")
+                            },
                             shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF193371),

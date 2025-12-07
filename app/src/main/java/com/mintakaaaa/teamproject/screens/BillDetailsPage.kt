@@ -1,5 +1,8 @@
 package com.mintakaaaa.teamproject.screens
 
+import android.annotation.SuppressLint
+import android.util.Log
+import android.widget.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -28,12 +31,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -52,12 +58,14 @@ import com.mintakaaaa.teamproject.data.model.Bill
 import androidx.navigation.NavHostController
 import androidx.room.util.TableInfo
 import coil.compose.AsyncImage
+import com.mintakaaaa.teamproject.data.TenantBill
 import com.mintakaaaa.teamproject.ui.components.ChooseColor
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
+@SuppressLint("DefaultLocale")
 @Composable
-fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavHostController ){
+fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavHostController ) {
     val bill by viewModel.getBillById(billID).collectAsState(initial = null)
     val propertyID = rememberSaveable { mutableStateOf(0L) }
     val billCompanyID = rememberSaveable { mutableStateOf(0L) }
@@ -69,69 +77,81 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
     val address = rememberSaveable { mutableStateOf("") }
     val billType = rememberSaveable { mutableStateOf("") }
     val companyName = rememberSaveable { mutableStateOf("") }
-    val addPaid = rememberSaveable { mutableStateOf(0.0) }
     var showDeleteDialog by remember { mutableStateOf(false) }
 
 
     LaunchedEffect(bill) {
-        bill?.let{
+        bill?.let {
             propertyID.value = it.propertyId
-            billCompanyID.value = it.propertyId
+            billCompanyID.value = it.billCompanyId
             dueDate.value = it.dueDate
             due.value = it.amountDue
             paid.value = it.amountPaid
-            if(it.photoUri != null) image.value = it.photoUri
-            if(it.notes != null) notes.value = it.notes
+            if (it.photoUri != null) image.value = it.photoUri
+            if (it.notes != null) notes.value = it.notes
+            Log.d("A", "Loaded bill: " + it.toString())
         }
     }
     val property by viewModel.getPropertyById(propertyID.value).collectAsState(null)
     val billCompany by viewModel.getBillCompanyById(billCompanyID.value).collectAsState(null)
-    LaunchedEffect(property,billCompany) {
-        property?.let{
-            if(it.name != null) {
+    LaunchedEffect(property, billCompany) {
+        property?.let {
+            if (it.name != null) {
                 address.value = it.name + ", " + it.address
-            }
-            else{
+            } else {
                 address.value = it.address
             }
         }
-        billCompany?.let{
+        billCompany?.let {
             billType.value = it.billType
             companyName.value = it.companyName
+
         }
 
     }
 
-    Column{
+    val tenants by viewModel.getTenantsOfProperty(propertyID.value).collectAsState(emptyList())
+    var updateAmount by remember { mutableStateOf(0.0) }
+
+    Column {
         MenuHeader("Bill Details")
         CompositionLocalProvider(LocalTextStyle provides TextStyle(fontSize = 18.sp)) {
-            Column(Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-            ) {
-                Card(colors = CardDefaults.cardColors(containerColor = Color.White), modifier = Modifier
+            Column(
+                Modifier
                     .fillMaxWidth()
-                    .padding(10.dp),
+                    .verticalScroll(rememberScrollState())
+            ) {
+                Log.d("A", bill.toString())
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(10.dp),
                     elevation = CardDefaults.elevatedCardElevation(
                         defaultElevation = 3.dp
                     ),
                 ) {
                     Column(Modifier.padding(10.dp)) {
-                        Row(modifier = Modifier.fillMaxWidth(1f),
-                            horizontalArrangement = Arrangement.SpaceBetween) {
-                            Column {
-                                Text("Property address", fontWeight = FontWeight.Bold)
-                                Text(address.value)
-                            }
-                            Column {
-                                Text(
-                                    text = companyName.value,
-                                    modifier = Modifier.background(
+                        Column {
+                            Text("Property address", fontWeight = FontWeight.Bold)
+                            Text(address.value)
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        Row(
+                            horizontalArrangement = Arrangement.End,
+                            modifier = Modifier.fillMaxWidth(1f)
+                        ) {
+                            Text(
+                                text = companyName.value,
+                                modifier = Modifier
+                                    .background(
                                         color = ChooseColor(billType.value),
                                         shape = RoundedCornerShape(8.dp)
-                                    ).padding(horizontal = 8.dp, vertical = 2.dp))
-                            }
+                                    )
+                                    .padding(horizontal = 8.dp, vertical = 2.dp)
+                            )
                         }
+
                         if (image.value != null) {
                             Spacer(Modifier.height(10.dp))
                             Row {
@@ -150,9 +170,9 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                                 }
                             }
                         }
-                        Spacer(Modifier.height(20.dp))
+                        Spacer(Modifier.height(10.dp))
 
-                        Row{
+                        Row {
                             Text("Amount Paid:")
                             Spacer(Modifier.weight(0.25f))
                             Text(String.format("£%.2f / £%.2f", paid.value, due.value))
@@ -164,7 +184,7 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                             Text(String.format("£%.2f", due.value - paid.value))
                         }
                         Spacer(modifier = Modifier.height(8.dp))
-                        Row{
+                        Row {
                             Text("Date Due:")
                             Spacer(Modifier.weight(0.25f))
                             Text(getDate(dueDate.value, "dd/MM/yyyy"))
@@ -177,24 +197,19 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
 
                         OutlinedTextField(
                             placeholder = @Composable { Text("100.00", color = Color.LightGray) },
-                            value = String.format("%.2f", addPaid.value),
+                            value = String.format("%.2f", updateAmount),
                             prefix = { Text("£") },
-                            onValueChange = {
-                                try {
-                                    addPaid.value = it.toDouble()
-                                } catch (e: Exception) {
-                                    addPaid.value = 0.0
-                                }
-                            },
+                            onValueChange = { updateAmount = it.toDouble() },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true
                         )
 
                         Spacer(modifier = Modifier.height(8.dp))
-                        Button(onClick = {
-                            viewModel.updateBillAmountPaid(billID, addPaid.value)
-                                         }, shape = RoundedCornerShape(5.dp),
+                        Button(
+                            onClick = {
+                                viewModel.updateBillAmountPaid(billID, updateAmount)
+                            }, shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF193371),
                                 contentColor = Color.White
@@ -207,7 +222,6 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                         ) {
                             Text(text = "Update amount", modifier = Modifier.padding(start = 4.dp))
                         }
-
                         if (notes.value != null && notes.value != "") {
                             Spacer(modifier = Modifier.height(16.dp))
                             Row {
@@ -217,7 +231,9 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
 
                         Spacer(modifier = Modifier.height(20.dp))
 
-                        Button(onClick = { navController.navigate("editBill/${billID}") }, shape = RoundedCornerShape(5.dp),
+                        Button(
+                            onClick = { navController.navigate("editBill/${billID}") },
+                            shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF193371),
                                 contentColor = Color.White
@@ -240,7 +256,9 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Button(onClick = { navController.popBackStack() }, shape = RoundedCornerShape(5.dp),
+                            Button(
+                                onClick = { navController.popBackStack() },
+                                shape = RoundedCornerShape(5.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = Color(0xFF193371),
                                     contentColor = Color.White
@@ -254,7 +272,9 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                                 Text(text = "Back", modifier = Modifier.padding(start = 4.dp))
                             }
 //                    delete button
-                            Button(onClick = { showDeleteDialog = true  }, shape = RoundedCornerShape(5.dp),
+                            Button(
+                                onClick = { showDeleteDialog = true },
+                                shape = RoundedCornerShape(5.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = Color(0xFFDC3545),
                                     contentColor = Color.White
@@ -308,9 +328,95 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                                 )
                             }
                         }
+                        Spacer(Modifier.height(20.dp))
+                        Text(
+                            text = "Tenant Payments",
+                            color = Color(0xFF333333),
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        tenants.forEach { tenant ->
+                            Spacer(Modifier.height(10.dp))
+                            Card(
+                                colors = CardDefaults.cardColors(containerColor = Color.White),
+                                modifier = Modifier.fillMaxWidth(),
+                                elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
+                            ) {
+                                Column(Modifier.padding(10.dp)) {
+                                    val tenantBill by viewModel.getTenantBill(tenant.tenantId, billID).collectAsState(null)
+                                    var tenantAmountPaid by remember(tenantBill) { mutableStateOf(tenantBill?.amountPaid ?: 0.0) }
+                                    val tenantShare = due.value / tenants.size
+                                    var textFieldValue by remember(tenantBill) { mutableStateOf(String.format("%.2f", tenantAmountPaid)) }
+                                    val isFullyPaid = tenantAmountPaid >= tenantShare
+
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(tenant.fullName + " has paid ")
+                                        Spacer(Modifier.weight(1f))
+                                        OutlinedTextField(
+                                            placeholder = @Composable { Text("100.00", color = Color.LightGray) },
+                                            value = textFieldValue,
+                                            prefix = { Text("£") },
+                                            onValueChange = { textFieldValue = it },
+                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                            modifier = Modifier.width(100.dp),
+                                            singleLine = true
+                                        )
+                                        Text(" / " + String.format("£%.2f", tenantShare))
+                                    }
+                                    Spacer(Modifier.height(5.dp))
+                                    Button(
+                                        onClick = {
+                                            val amount = textFieldValue.toDoubleOrNull() ?: 0.0
+                                            viewModel.setTenantBillAmountPaid(
+                                                tenant.tenantId,
+                                                billID,
+                                                amount,
+                                                tenantShare
+                                            )
+                                        }, shape = RoundedCornerShape(5.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = Color(0xFF193371),
+                                            contentColor = Color.White
+                                        ),
+                                        elevation = ButtonDefaults.buttonElevation(
+                                            defaultElevation = 6.dp,
+                                            pressedElevation = 10.dp
+                                        ),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(
+                                            text = "Update amount",
+                                            modifier = Modifier.padding(start = 4.dp)
+                                        )
+                                    }
+//
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text("Full amount paid?")
+                                        Spacer(Modifier.weight(1f))
+                                        Switch(
+                                            checked = isFullyPaid,
+                                            onCheckedChange = { checked ->
+                                                val amount = if (checked) tenantShare else 0.0
+                                                textFieldValue = "%.2f".format(amount)
+                                                viewModel.setTenantBillAmountPaid(
+                                                    tenant.tenantId, billID,
+                                                    amount, tenantShare
+                                                )
+                                            },
+                                            colors = SwitchDefaults.colors(
+                                                checkedThumbColor = Color(0xFF193371),
+                                                checkedTrackColor = Color(0xFFC4C9D0)
+                                            )
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
+
                 }
             }
         }
     }
 }
+

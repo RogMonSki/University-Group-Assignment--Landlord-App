@@ -1,8 +1,8 @@
 package com.mintakaaaa.teamproject.data.cloud
 
 import android.content.Context
-import android.util.Log
 import com.mintakaaaa.teamproject.data.cloud.SupabaseClient.supabase
+import com.mintakaaaa.teamproject.helper.formatTimestamp
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
@@ -13,8 +13,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 class BackupRepository(private val context: Context) {
 
@@ -156,14 +154,4 @@ class BackupRepository(private val context: Context) {
             e.printStackTrace()
         }
     }
-
 }
-
-
-fun formatTimestamp(ts: String): String {
-    val instant = Instant.parse(ts)
-    val dt = instant.atZone(ZoneId.systemDefault()).toLocalDateTime()
-    val formatter = DateTimeFormatter.ofPattern("HH:mm:ss - dd/MM/yy")
-    return dt.format(formatter)
-}
-

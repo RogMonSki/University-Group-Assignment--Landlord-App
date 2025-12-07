@@ -10,6 +10,10 @@ data class User(
     val contactText: String = "",
     val paymentText: String = "",
     val emailText: String = "",
+    val autoBackupsEnabled: Boolean = false,
+    val autoBackupHour: Int = 3, // 3 am...
+    val autoBackupMinute: Int = 0, // o'clock
+    val autoBackupFrequency: String = "Daily", // options range:daily, weekly, monthly
     @PrimaryKey(autoGenerate = true)
     var userId: Long = 0
 )
