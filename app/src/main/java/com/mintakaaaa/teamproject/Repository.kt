@@ -207,6 +207,7 @@ class Repository(
     @Transaction
     suspend fun updateTenantPayment(billId: Long, billPaid: Boolean, amountDue: Double, numberOfTenants: Int) {
         tenantBillDao.updateAllAmountsForBill(billId, if (billPaid) amountDue/numberOfTenants else 0.0)
+        tenantBillDao.updateAllPayedForBill(billId, billPaid)
         billDao.updateBillAmountPaid(billId, if (billPaid) amountDue else 0.0)
     }
 
