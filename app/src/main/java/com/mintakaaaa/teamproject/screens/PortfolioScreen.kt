@@ -114,7 +114,7 @@ fun PortfolioScreen(
 
     //val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
-
+    val initProperties by remember {viewModel.allProperties}.collectAsState(initial = listOf())
     var propertiesByDistance by remember {
         mutableStateOf(
             viewModel.sortPropertiesByDistance(
@@ -470,8 +470,8 @@ fun PortfolioScreen(
                                     var addressTitle = ""
                                     var name = ""
                                     if (properties != listOf<Property>()) {
-                                        addressTitle = properties[index].address
-                                        name = properties[index].name
+                                        addressTitle = initProperties[index].address
+                                        name = initProperties[index].name
                                     }
                                     if (name == "") {
                                         Marker(
