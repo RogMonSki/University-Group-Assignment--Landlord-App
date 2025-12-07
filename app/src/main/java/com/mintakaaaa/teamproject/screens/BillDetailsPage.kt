@@ -1,6 +1,7 @@
 package com.mintakaaaa.teamproject.screens
 
 import android.util.Log
+import android.widget.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -61,7 +62,7 @@ import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
-fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavHostController ){
+fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavHostController ) {
     val bill by viewModel.getBillById(billID).collectAsState(initial = null)
     val propertyID = rememberSaveable { mutableStateOf(0L) }
     val billCompanyID = rememberSaveable { mutableStateOf(0L) }
@@ -78,29 +79,28 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
 
 
     LaunchedEffect(bill) {
-        bill?.let{
+        bill?.let {
             propertyID.value = it.propertyId
             billCompanyID.value = it.billCompanyId
             dueDate.value = it.dueDate
             due.value = it.amountDue
             paid.value = it.amountPaid
-            if(it.photoUri != null) image.value = it.photoUri
-            if(it.notes != null) notes.value = it.notes
-            Log.d("A", "Loaded bill: "+it.toString())
+            if (it.photoUri != null) image.value = it.photoUri
+            if (it.notes != null) notes.value = it.notes
+            Log.d("A", "Loaded bill: " + it.toString())
         }
     }
     val property by viewModel.getPropertyById(propertyID.value).collectAsState(null)
     val billCompany by viewModel.getBillCompanyById(billCompanyID.value).collectAsState(null)
-    LaunchedEffect(property,billCompany) {
-        property?.let{
-            if(it.name != null) {
+    LaunchedEffect(property, billCompany) {
+        property?.let {
+            if (it.name != null) {
                 address.value = it.name + ", " + it.address
-            }
-            else{
+            } else {
                 address.value = it.address
             }
         }
-        billCompany?.let{
+        billCompany?.let {
             billType.value = it.billType
             companyName.value = it.companyName
 
@@ -108,17 +108,20 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
 
     }
 
-    Column{
+    Column {
         MenuHeader("Bill Details")
         CompositionLocalProvider(LocalTextStyle provides TextStyle(fontSize = 18.sp)) {
-            Column(Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-            ) {
-                Log.d("A",bill.toString())
-                Card(colors = CardDefaults.cardColors(containerColor = Color.White), modifier = Modifier
+            Column(
+                Modifier
                     .fillMaxWidth()
-                    .padding(10.dp),
+                    .verticalScroll(rememberScrollState())
+            ) {
+                Log.d("A", bill.toString())
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(10.dp),
                     elevation = CardDefaults.elevatedCardElevation(
                         defaultElevation = 3.dp
                     ),
@@ -129,8 +132,10 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                             Text(address.value)
                         }
                         Spacer(Modifier.height(10.dp))
-                        Row(horizontalArrangement = Arrangement.End,
-                            modifier = Modifier.fillMaxWidth(1f)) {
+                        Row(
+                            horizontalArrangement = Arrangement.End,
+                            modifier = Modifier.fillMaxWidth(1f)
+                        ) {
                             Text(
                                 text = companyName.value,
                                 modifier = Modifier
@@ -138,7 +143,8 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                                         color = ChooseColor(billType.value),
                                         shape = RoundedCornerShape(8.dp)
                                     )
-                                    .padding(horizontal = 8.dp, vertical = 2.dp))
+                                    .padding(horizontal = 8.dp, vertical = 2.dp)
+                            )
                         }
 
                         if (image.value != null) {
@@ -161,7 +167,7 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                         }
                         Spacer(Modifier.height(10.dp))
 
-                        Row{
+                        Row {
                             Text("Amount Paid:")
                             Spacer(Modifier.weight(0.25f))
                             Text(String.format("£%.2f / £%.2f", paid.value, due.value))
@@ -173,7 +179,7 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                             Text(String.format("£%.2f", due.value - paid.value))
                         }
                         Spacer(modifier = Modifier.height(8.dp))
-                        Row{
+                        Row {
                             Text("Date Due:")
                             Spacer(Modifier.weight(0.25f))
                             Text(getDate(dueDate.value, "dd/MM/yyyy"))
@@ -201,9 +207,10 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                         )
 
                         Spacer(modifier = Modifier.height(8.dp))
-                        Button(onClick = {
-                            viewModel.updateBillAmountPaid(billID, addPaid.value)
-                                         }, shape = RoundedCornerShape(5.dp),
+                        Button(
+                            onClick = {
+                                viewModel.updateBillAmountPaid(billID, addPaid.value)
+                            }, shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF193371),
                                 contentColor = Color.White
@@ -216,49 +223,6 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                         ) {
                             Text(text = "Update amount", modifier = Modifier.padding(start = 4.dp))
                         }
-                        Spacer(modifier = Modifier.height(8.dp))
-                        val tenants by viewModel.getTenantsOfProperty(propertyID.value).collectAsState(emptyList())
-                        tenants.forEach { tenant ->
-                            val tenantBill  by viewModel.getTenantBill(tenant.tenantId,billID).collectAsState(null)
-                            val checked = rememberSaveable{ mutableStateOf(false)}
-                            LaunchedEffect(tenantBill) {
-                                var present = false
-                                tenantBill?.let{
-                                    checked.value = it.hasPayed
-                                    present = true
-                                }
-                                if(!present){
-                                    try {
-
-                                        val newTB=TenantBill(
-                                            tenantId = tenant.tenantId,
-                                            billID
-                                        )
-                                        viewModel.insertTenantBill(newTB)
-                                    }
-                                    catch(e: Exception){
-
-                                    }
-                                }
-                            }
-                            val tenantBillR by viewModel.getTenantBill(tenant.tenantId,billID).collectAsState(null)
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(tenant.fullName + " has paid")
-                                Spacer(Modifier.weight(1f))
-                                Switch(
-                                    checked = checked.value,
-                                    onCheckedChange = {
-                                        checked.value = it
-                                        viewModel.setTenantBillPaid(tenant.tenantId, tenantBillR!!.billId,checked.value)
-                                    },
-                                    colors = SwitchDefaults.colors(
-                                        checkedThumbColor = Color(0xFF193371),
-                                        checkedTrackColor = Color(0xFFC4C9D0)
-                                    )
-                                )
-                            }
-                        }
-
                         if (notes.value != null && notes.value != "") {
                             Spacer(modifier = Modifier.height(16.dp))
                             Row {
@@ -268,7 +232,9 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
 
                         Spacer(modifier = Modifier.height(20.dp))
 
-                        Button(onClick = { navController.navigate("editBill/${billID}") }, shape = RoundedCornerShape(5.dp),
+                        Button(
+                            onClick = { navController.navigate("editBill/${billID}") },
+                            shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF193371),
                                 contentColor = Color.White
@@ -291,7 +257,9 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Button(onClick = { navController.popBackStack() }, shape = RoundedCornerShape(5.dp),
+                            Button(
+                                onClick = { navController.popBackStack() },
+                                shape = RoundedCornerShape(5.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = Color(0xFF193371),
                                     contentColor = Color.White
@@ -305,7 +273,9 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                                 Text(text = "Back", modifier = Modifier.padding(start = 4.dp))
                             }
 //                    delete button
-                            Button(onClick = { showDeleteDialog = true  }, shape = RoundedCornerShape(5.dp),
+                            Button(
+                                onClick = { showDeleteDialog = true },
+                                shape = RoundedCornerShape(5.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = Color(0xFFDC3545),
                                     contentColor = Color.White
@@ -360,8 +330,140 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                             }
                         }
                     }
+                    Text(
+                        text = "Tenant Payments",
+                        color = Color(0xFF333333),
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    val tenants by viewModel.getTenantsOfProperty(propertyID.value)
+                        .collectAsState(emptyList())
+                    tenants.forEach { tenant ->
+                        Card(
+                            colors = CardDefaults.cardColors(containerColor = Color.White),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(10.dp),
+                            elevation = CardDefaults.elevatedCardElevation(
+                                defaultElevation = 3.dp
+                            ),
+                        ) {
+                            Column(Modifier.padding(10.dp)) {
+                                val tenantBill by viewModel.getTenantBill(
+                                    tenant.tenantId,
+                                    billID
+                                )
+                                    .collectAsState(null)
+                                val checked = rememberSaveable { mutableStateOf(false) }
+                                val tenantPaid = rememberSaveable { mutableStateOf(0.0) }
+                                LaunchedEffect(tenantBill) {
+                                    var present = false
+                                    tenantBill?.let {
+                                        checked.value = it.hasPayed >= due.value / tenants.size
+                                        tenantPaid.value = it.hasPayed
+                                        present = true
+                                    }
+                                    if (!present) {
+                                        try {
+
+                                            val newTB = TenantBill(
+                                                tenantId = tenant.tenantId,
+                                                billID
+                                            )
+                                            viewModel.insertTenantBill(newTB)
+                                        } catch (e: Exception) {
+
+                                        }
+                                    }
+                                }
+                                val tenantBillR by viewModel.getTenantBill(
+                                    tenant.tenantId,
+                                    billID
+                                )
+                                    .collectAsState(null)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(tenant.fullName + " has paid ")
+                                    Spacer(Modifier.weight(1f))
+                                    OutlinedTextField(
+                                        placeholder = @Composable {
+                                            Text(
+                                                "100.00",
+                                                color = Color.LightGray
+                                            )
+                                        },
+                                        value = String.format("%.2f", tenantPaid.value),
+                                        prefix = { Text("£") },
+                                        onValueChange = {
+                                            try {
+                                                tenantPaid.value = it.toDouble()
+                                            } catch (e: Exception) {
+                                                tenantPaid.value = 0.0
+                                            }
+                                        },
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                        modifier = Modifier.width(100.dp),
+                                        singleLine = true
+                                    )
+                                    Text("/" + String.format("£%.2f", due.value / tenants.size))
+                                }
+                                Row {
+                                    Button(
+                                        onClick = {
+                                            viewModel.setTenantBillPaid(
+                                                tenant.tenantId,
+                                                billID,
+                                                tenantPaid.value
+                                            )
+                                        }, shape = RoundedCornerShape(5.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = Color(0xFF193371),
+                                            contentColor = Color.White
+                                        ),
+                                        elevation = ButtonDefaults.buttonElevation(
+                                            defaultElevation = 6.dp,
+                                            pressedElevation = 10.dp
+                                        ),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(
+                                            text = "Update amount",
+                                            modifier = Modifier.padding(start = 4.dp)
+                                        )
+                                    }
+                                }
+                                Row {
+                                    Text("Full amount paid?")
+                                    Spacer(Modifier.weight(1f))
+                                    Switch(
+                                        checked = checked.value,
+                                        onCheckedChange = {
+                                            checked.value = it
+                                            if (checked.value) {
+                                                viewModel.setTenantBillPaid(
+                                                    tenant.tenantId,
+                                                    tenantBillR!!.billId,
+                                                    due.value / tenants.size
+                                                )
+                                            } else {
+                                                viewModel.setTenantBillPaid(
+                                                    tenant.tenantId,
+                                                    tenantBillR!!.billId,
+                                                    0.0
+                                                )
+                                            }
+                                        },
+                                        colors = SwitchDefaults.colors(
+                                            checkedThumbColor = Color(0xFF193371),
+                                            checkedTrackColor = Color(0xFFC4C9D0)
+                                        )
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
     }
 }
+
