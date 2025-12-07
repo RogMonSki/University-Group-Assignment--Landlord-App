@@ -1,8 +1,6 @@
 package com.mintakaaaa.teamproject.viewmodels
 
 import android.location.Location
-import android.util.Log
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -10,7 +8,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.mintakaaaa.teamproject.GeolocationManager
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mintakaaaa.teamproject.Repository
 import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.data.model.BillCompany
@@ -20,13 +17,11 @@ import com.mintakaaaa.teamproject.data.model.Property
 import com.mintakaaaa.teamproject.data.model.Tenant
 
 import com.mintakaaaa.teamproject.data.model.User
-import com.mintakaaaa.teamproject.screens.TenantDetailsScreen
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 
 class LandlordViewModel(private val repository: Repository): ViewModel() {
@@ -192,31 +187,29 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
 //        }
 //    }
 
-    fun haveTenantsPayedBill(bill: Bill): Flow<Boolean> {
-        return repository.tenantsPayedBill(bill.billId).map {
-            it.all {
-                it.hasPayed
-            }
-        }
-    }
+//    fun haveTenantsPayedBill(bill: Bill): Flow<Double> {
+//        return repository.tenantsPayedBill(bill.billId).map {
+//            it.all {
+//                it.hasPayed
+//            }
+//        }
+//    }
     fun getTenantBill(tenantId: Long,billId: Long) = repository.getTenantBill(tenantId,billId)
 
     suspend fun addTenantBills(billId: Long,tenants: List<Tenant>) = repository.addTenantBills(billId,tenants)
 
     suspend fun insertTenantBill(tenantBill: TenantBill) =repository.insertTenantBill(tenantBill)
     suspend fun updateTenantBill(tenantBill: TenantBill) = repository.updateTenantBill(tenantBill)
-    fun setTenantBillPaid(tenantId : Long, tenantBillId: Long, hasPayed: Boolean){
+
+    fun setTenantBillAmountPaid(tenantId : Long, billId: Long, tenantAmountPaid: Double, tenantShare: Double) {
         viewModelScope.launch {
-            repository.setTenantPayedBill(tenantId, tenantBillId, hasPayed)
+            repository.updateTenantPayment(tenantId, billId, tenantAmountPaid, tenantShare)
         }
     }
 
-    fun setTenantsPayedBill(billId: Long, hasPayed: Boolean) {
+    fun toggleTenantsBillPaid(billId: Long, billPaid: Boolean, amountDue: Double, numberOfTenants: Int) {
         viewModelScope.launch {
-            val tenantBills = repository.getTenantBillsByBillId(billId)
-            tenantBills.forEach { tenantBill ->
-                repository.setTenantsPayedBill(tenantBill.billId, hasPayed)
-            }
+            repository.updateTenantPayment(billId, billPaid, amountDue, numberOfTenants)
         }
     }
 

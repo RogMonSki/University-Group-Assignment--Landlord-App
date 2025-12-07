@@ -33,6 +33,10 @@ interface BillDAO {
     @Query("SELECT Count(billId) FROM Bill WHERE dueDate < :now")
     fun getOverdueBillCount(now: Long = System.currentTimeMillis()): Int
 
+    @Query("SELECT amountPaid FROM Bill WHERE billId = :billId")
+    suspend fun getBillAmountPaid(billId: Long): Double
+
+
     @Query("DELETE FROM bill WHERE propertyId = :propertyId AND billCompanyId = :billCompanyId")
     suspend fun deleteBillCompanyFromProperty(propertyId: Long, billCompanyId: Long)
 

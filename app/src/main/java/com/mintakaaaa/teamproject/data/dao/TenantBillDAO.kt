@@ -36,9 +36,17 @@ interface TenantBillDAO {
     @Query("UPDATE tenantBill SET hasPayed = :hasPayed WHERE tenantId = :tenantId AND billId = :billId")
     suspend fun setTenantPayedBill(tenantId: Long, billId: Long, hasPayed: Boolean)
 
-    @Query("UPDATE tenantBill SET hasPayed = :hasPayed WHERE billId = :billId")
-    suspend fun setTenantsPayedBill(billId: Long, hasPayed: Boolean)
+    @Query("UPDATE tenantBill SET amountPaid = :tenantAmountPaid  WHERE tenantId = :tenantId AND billId = :billId")
+    suspend fun setTenantBillAmountPaid(tenantId: Long, billId: Long, tenantAmountPaid: Double)
 
+    @Query("UPDATE tenantBill SET amountPaid = :amountPaid WHERE billId = :billId")
+    suspend fun setTenantsAmountPaid(billId: Long, amountPaid: Double)
+
+    @Query("SELECT SUM(amountPaid) FROM TenantBill WHERE billId = :billId")
+    suspend fun getTotalPaidForBill(billId: Long): Double
+
+    @Query("UPDATE TenantBill SET amountPaid = :amount WHERE billId = :billId")
+    suspend fun updateAllAmountsForBill(billId: Long, amount: Double)
 
     suspend fun addTenantBills(billId: Long, tenants: List<Tenant>){
         tenants.forEach { tenant->

@@ -1,6 +1,7 @@
 package com.mintakaaaa.teamproject
 
 import androidx.room.Query
+import androidx.room.Transaction
 import com.mintakaaaa.teamproject.data.dao.BillCompanyDAO
 import com.mintakaaaa.teamproject.data.dao.BillDAO
 import com.mintakaaaa.teamproject.data.TenantBill
@@ -149,6 +150,8 @@ class Repository(
         }
     }
 
+    suspend fun getBillAmountPaid(billId: Long): Double { return billDao.getBillAmountPaid(billId) }
+
     //    TENANTS----------------------------------------------------------
     fun getTenantsByPropertyId(propertyId: Long): Flow<List<Tenant>> =
         tenantDao.getTenantsByPropertyId(propertyId)
@@ -179,10 +182,33 @@ class Repository(
 
     suspend fun setTenantPayedBill(tenantId: Long, billId: Long, hasPayed: Boolean) =
         tenantBillDao.setTenantPayedBill(tenantId, billId, hasPayed)
+    suspend fun setTenantBillAmountPaid(tenantId: Long, billId: Long, tenantAmountPaid: Double) =
+        tenantBillDao.setTenantBillAmountPaid(tenantId, billId, tenantAmountPaid)
 
+    suspend fun getTotalPaidForBill(billId: Long) : Double =
+        tenantBillDao.getTotalPaidForBill(billId)
 
-    suspend fun setTenantsPayedBill(tenantBillId: Long, hasPayed: Boolean) =
-        tenantBillDao.setTenantsPayedBill(tenantBillId, hasPayed)
+    suspend fun setTenantsAmountPaid(tenantBillId: Long, amountPaid: Double) =
+        tenantBillDao.setTenantsAmountPaid(tenantBillId, amountPaid)
+
+    // this method is for the number entry fields in bill details
+    @Transaction
+    suspend fun updateTenantPayment(tenantId: Long, billId: Long,
+                                    tenantAmountPaid: Double, tenantShare: Double) {
+        setTenantBillAmountPaid(tenantId, billId, tenantAmountPaid)
+        // if they paid more or equal to their share, they paid the bill
+        setTenantPayedBill(tenantId, billId, tenantAmountPaid >= tenantShare)
+
+        val totalPaid = getTotalPaidForBill(billId)
+        updateBillAmountPaid(billId, totalPaid)
+    }
+
+    // this method is for the toggle on bill card
+    @Transaction
+    suspend fun updateTenantPayment(billId: Long, billPaid: Boolean, amountDue: Double, numberOfTenants: Int) {
+        tenantBillDao.updateAllAmountsForBill(billId, if (billPaid) amountDue/numberOfTenants else 0.0)
+        billDao.updateBillAmountPaid(billId, if (billPaid) amountDue else 0.0)
+    }
 
     suspend fun getTenantBillsByBillId(billId: Long): List<TenantBill> {
         return tenantsPayedBill(billId).first()

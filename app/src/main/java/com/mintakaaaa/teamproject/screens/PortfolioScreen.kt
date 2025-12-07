@@ -104,25 +104,33 @@ fun PortfolioScreen(
     val allProperties by viewModel.allProperties.collectAsState(initial = emptyList())
     var expandedPropertyId by remember { mutableStateOf<Long?>(null) }
     val featuresToSortBy = listOf("Distance", "Bills Due", "# Of tenants")
-    var selectedFeature by remember { mutableIntStateOf(0) }
+    var selectedFeature by remember { mutableIntStateOf(1) }
     var sortingAscended by remember { mutableStateOf(false) }
     var featuresDropdownExtended by remember { mutableStateOf(false) }
     var searchTextFieldEnabled by remember { mutableStateOf(false) }
     var searchText by remember { mutableStateOf("") }
     val currentLocation by geoManager.location.collectAsState(null)
+    var sort by remember { mutableStateOf(true)}
 
     //val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
-
+    val initProperties by remember {viewModel.allProperties}.collectAsState(initial = listOf())
+    var propertiesByDistance by remember {
+        mutableStateOf(
+            viewModel.sortPropertiesByDistance(
+                currentLocation, geoManager, sortingAscended)
+        )
+    }
     val properties by
     when (selectedFeature) {
-        0 -> viewModel.sortPropertiesByDistance(currentLocation, geoManager, sortingAscended)
+        0 -> propertiesByDistance
         1 -> viewModel.sortPropertiesByAmountDue(sortingAscended)
         2 -> viewModel.sortPropertiesByTenants(sortingAscended)
         else -> {
             viewModel.allProperties
         }
     }.collectAsState(initial = listOf())
+
 
     val searchedProperties = properties.filter {
         // Filters by name OR address
@@ -184,6 +192,17 @@ fun PortfolioScreen(
             position = CameraPosition.fromLatLngZoom(
                 LatLng(53.3829, -1.4659), // Sheffield
                 12f,
+            )
+        }
+    }
+
+    // Launched effect for the distance sort.
+    // Will run when the selected feature or ascended value changes.
+    // Recalculates the distance sorting only once instead of on every recompose.
+    LaunchedEffect(selectedFeature, sortingAscended) {
+        if (selectedFeature == 0) {
+            propertiesByDistance = viewModel.sortPropertiesByDistance(
+                currentLocation, geoManager, sortingAscended
             )
         }
     }
@@ -451,8 +470,8 @@ fun PortfolioScreen(
                                     var addressTitle = ""
                                     var name = ""
                                     if (properties != listOf<Property>()) {
-                                        addressTitle = properties[index].address
-                                        name = properties[index].name
+                                        addressTitle = initProperties[index].address
+                                        name = initProperties[index].name
                                     }
                                     if (name == "") {
                                         Marker(

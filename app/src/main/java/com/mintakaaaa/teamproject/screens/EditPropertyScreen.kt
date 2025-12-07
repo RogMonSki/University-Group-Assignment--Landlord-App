@@ -119,6 +119,7 @@ fun EditPropertyScreen(
 
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showNoWIFIDialog by remember {mutableStateOf(false)}
+    var showInvalidAddressDialog by remember {mutableStateOf(false)}
 
     var newProperty: Property
 
@@ -236,14 +237,6 @@ fun EditPropertyScreen(
                         Button(
                             onClick = {
                                 if (userAddress != null && property != null) {
-                                    /*val newProperty = Property(
-                                        address = userAddress?.getAddressLine(0) ?: property!!.address,
-                                        name = property!!.name,
-                                        directions = property!!.directions,
-                                        propertyImageUri = property!!.propertyImageUri,
-                                        propertyId = property!!.propertyId
-                                    )
-                                    viewModel.updateProperty(newProperty)*/
                                     displayedAddress =
                                         userAddress?.getAddressLine(0) ?: property!!.address
                                 }
@@ -367,16 +360,6 @@ fun EditPropertyScreen(
                                                 cameraPositionState.position.target
                                             ) != null && property != null
                                         ) {
-                                            /*newProperty = Property(
-                                                address = geolocationManager.getAddressFromLatLng(
-                                                    cameraPositionState.position.target)
-                                                    ?.getAddressLine(0) ?: property!!.address,
-                                                name = property!!.name,
-                                                directions = property!!.directions,
-                                                propertyImageUri = property!!.propertyImageUri,
-                                                propertyId = property!!.propertyId
-                                            )
-                                            //viewModel.updateProperty(newProperty)*/
                                             displayedAddress =
                                                 geolocationManager.getAddressFromLatLng(
                                                     cameraPositionState.position.target
@@ -495,7 +478,10 @@ fun EditPropertyScreen(
 
                         Button(
                             onClick = {
-                                if (address.isNotEmpty()) {
+                                if (geolocationManager.getLatLngFromAddress(displayedAddress) == null) {
+                                    // Alert user
+                                    showInvalidAddressDialog = true
+                                } else if (address.isNotEmpty()) {
                                     property?.let {
                                         val updatedProperty = it.copy(
                                             address = displayedAddress,
@@ -604,6 +590,29 @@ fun EditPropertyScreen(
                                 Button(
                                     onClick = {
                                         showNoWIFIDialog = false
+                                    },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = Color(0xFF29DA41)
+                                    )
+                                ) {
+                                    Text("Okay")
+                                }
+                            },
+                        )
+                    }
+
+                    if (showInvalidAddressDialog) {
+                        AlertDialog(
+                            onDismissRequest = { showInvalidAddressDialog = false },
+                            title = { Text("Invalid Address") },
+                            text = {
+                                Text("WARNING: The entered address is invalid and cannot be" +
+                                        " found. Please enter a valid address and try again.")
+                            },
+                            confirmButton = {
+                                Button(
+                                    onClick = {
+                                        showInvalidAddressDialog = false
                                     },
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = Color(0xFF29DA41)
