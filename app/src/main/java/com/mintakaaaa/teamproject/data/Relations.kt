@@ -30,7 +30,7 @@ data class TenantBill(
 
     var tenantId: Long,
     var billId: Long,
-    // Has the tenant payed the respective bill?
-    var hasPayed: Double = 0.0,
-
+    // amount the tenant paid for this bill
+    var amountPaid: Double = 0.0,
+    var hasPayed: Boolean = false
 )

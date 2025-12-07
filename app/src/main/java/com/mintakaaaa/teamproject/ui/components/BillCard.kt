@@ -40,13 +40,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
-import com.mintakaaaa.teamproject.data.TenantBill
-import com.mintakaaaa.teamproject.data.dao.TenantBillDAO
 import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.screens.getDate
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 import java.time.LocalDate
-import java.time.Month
 import kotlin.Long
 import kotlin.math.abs
 
@@ -57,7 +54,6 @@ fun BillCard (
     viewModel: LandlordViewModel,
     navController: NavHostController
 ) {
-    var checked by remember { mutableStateOf(false) }
     val bill by viewModel.getBillById(billId).collectAsState(initial = null)
     val amountDue = rememberSaveable { mutableStateOf(0.0) }
     val dueDate = rememberSaveable { mutableStateOf(0L) }
@@ -80,8 +76,6 @@ fun BillCard (
             propertyID.value = it.propertyId
             replaced.value = it.continued
             landlordPaid.value = it.landlordPaid
-
-
         }
     }
     val tenants by viewModel.getTenantsOfProperty(propertyID.value).collectAsState(emptyList())
@@ -253,25 +247,21 @@ fun BillCard (
                         Text(text = "Edit Bill", modifier = Modifier.padding(start = 4.dp))
                     }
 
-                        Spacer(Modifier.weight(1f))
-                        Text(text = "Tenants Paid")
-                        Spacer(modifier = Modifier.width(10.dp))
-                        var checked = amountDue.value <= amountPaid.value
-                        Switch(
-                            checked = checked,
-                            onCheckedChange = {
-                                checked = it
-
-                                viewModel.updateBillAmountPaid(bill!!.billId, if (checked) amountDue.value else 0.0)
-                                viewModel.setTenantsPayedBill(bill!!.billId, amountDue.value/tenants.size)
-                            },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color(0xFF193371),
-                                checkedTrackColor = Color(0xFFC4C9D0)
-                            )
+                    Spacer(Modifier.weight(1f))
+                    Text(text = "Tenants Paid")
+                    Spacer(modifier = Modifier.width(10.dp))
+                    var checked = amountDue.value <= amountPaid.value
+                    Switch(
+                        checked = checked,
+                        onCheckedChange = {
+                            checked = it
+                            viewModel.toggleTenantsBillPaid(billId.value, checked, amountDue.value, tenants.size)
+                        },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color(0xFF193371),
+                            checkedTrackColor = Color(0xFFC4C9D0)
                         )
-
-
+                    )
                 }
                 if (bill?.issued == false) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
