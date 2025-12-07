@@ -177,11 +177,11 @@ class Repository(
     suspend fun updateTenantBill(tenantBill: TenantBill) =
         tenantBillDao.updateTenantBill(tenantBill)
 
-    suspend fun setTenantPayedBill(tenantId: Long, billId: Long, hasPayed: Boolean) =
+    suspend fun setTenantPayedBill(tenantId: Long, billId: Long, hasPayed: Double) =
         tenantBillDao.setTenantPayedBill(tenantId, billId, hasPayed)
 
 
-    suspend fun setTenantsPayedBill(tenantBillId: Long, hasPayed: Boolean) =
+    suspend fun setTenantsPayedBill(tenantBillId: Long, hasPayed: Double) =
         tenantBillDao.setTenantsPayedBill(tenantBillId, hasPayed)
 
     suspend fun getTenantBillsByBillId(billId: Long): List<TenantBill> {

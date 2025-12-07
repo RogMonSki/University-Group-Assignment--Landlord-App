@@ -84,9 +84,10 @@ fun BillCard (
 
         }
     }
+    val tenants by viewModel.getTenantsOfProperty(propertyID.value).collectAsState(emptyList())
     if(dueDate.value <= System.currentTimeMillis() ) {
         val billsInChain by viewModel.getBill(propertyID.value, billCompanyID.value).collectAsState(initial = emptyList())
-        val tenants by viewModel.getTenantsOfProperty(propertyID.value).collectAsState(emptyList())
+
         LaunchedEffect(billsInChain) {
             var replacmentNeeded = true
             billsInChain.forEach { b ->
@@ -262,7 +263,7 @@ fun BillCard (
                                 checked = it
 
                                 viewModel.updateBillAmountPaid(bill!!.billId, if (checked) amountDue.value else 0.0)
-                                viewModel.setTenantsPayedBill(bill!!.billId, checked)
+                                viewModel.setTenantsPayedBill(bill!!.billId, amountDue.value/tenants.size)
                             },
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = Color(0xFF193371),
