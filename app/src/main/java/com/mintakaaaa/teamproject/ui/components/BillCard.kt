@@ -48,6 +48,7 @@ import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 import java.time.LocalDate
 import java.time.Month
 import kotlin.Long
+import kotlin.math.abs
 
 
 @Composable
@@ -145,7 +146,7 @@ fun BillCard (
                 Text(propertyName.value)
             }
             Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if(amountDue.value - amountPaid.value > 0) {
+                if(amountDue.value - amountPaid.value > 0 && overdue > -7) {
                     Icon(
                         imageVector = if (overdue > 0) Icons.Rounded.Warning else Icons.Rounded.Warning,
                         contentDescription = if (overdue > 0) "Warning" else "Due",
@@ -157,29 +158,40 @@ fun BillCard (
                             .padding(end = 4.dp)
                     )
                 }else{
-                    Icon(
-                        imageVector =Icons.Rounded.CheckCircle,
-                        contentDescription = "Check",
-                        tint = Color(0xFF6BD561),
+                    if(amountDue.value - amountPaid.value <= 0) {
+                        Icon(
+                            imageVector = Icons.Rounded.CheckCircle,
+                            contentDescription = "Check",
+                            tint = Color(0xFF6BD561),
 
-                        modifier = Modifier
-                            .size(30.dp)
-                            .align(Alignment.CenterVertically)
-                            .padding(end = 4.dp)
-                    )
+                            modifier = Modifier
+                                .size(30.dp)
+                                .align(Alignment.CenterVertically)
+                                .padding(end = 4.dp)
+                        )
+                    }
                 }
-                if(amountDue.value - amountPaid.value > 0) {
+                if(amountDue.value - amountPaid.value > 0 && abs(overdue) > 0){
                     Text(
-                        text = if (overdue > 0) "${overdue} days overdue" else "Due",
+                        text = if(overdue > 0) "${overdue} days overdue" else "Due in ${overdue*-1} days",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }else{
-                    Text(
-                        text = "Paid",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                    if(amountDue.value - amountPaid.value > 0){
+                        Text(
+                            text = "Due today",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    else {
+                        Text(
+                            text = "Paid",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
                 Spacer(Modifier.weight(0.5f))
 
@@ -239,89 +251,76 @@ fun BillCard (
                         )
                         Text(text = "Edit Bill", modifier = Modifier.padding(start = 4.dp))
                     }
-                    if(amountDue.value > amountPaid.value) {
-                        Spacer(Modifier.weight(1f))
-                        Text(text = "Paid")
-                        Spacer(modifier = Modifier.width(10.dp))
 
+                        Spacer(Modifier.weight(1f))
+                        Text(text = "Tenants Paid")
+                        Spacer(modifier = Modifier.width(10.dp))
+                        var checked = amountDue.value <= amountPaid.value
                         Switch(
                             checked = checked,
                             onCheckedChange = {
                                 checked = it
-                                if(checked){
-                                    val updatedBill = bill?.copy(amountPaid = amountDue.value)
-                                    viewModel.updateBill(updatedBill!!)
-                                    viewModel.setTenantsPayedBill(updatedBill,true)
-                                }
-                                              },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color(0xFF193371),
-                                checkedTrackColor = Color(0xFFC4C9D0)
-                            )
-                        )
-                    }
-                    else{
-                        Spacer(Modifier.weight(1f))
-                        Text(text = "Paid")
-                        Spacer(modifier = Modifier.width(10.dp))
 
-                        Switch(
-                            checked = true,
-                            onCheckedChange = {},
+                                viewModel.updateBillAmountPaid(bill!!.billId, if (checked) amountDue.value else 0.0)
+                                viewModel.setTenantsPayedBill(bill!!.billId, checked)
+                            },
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = Color(0xFF193371),
                                 checkedTrackColor = Color(0xFFC4C9D0)
                             )
                         )
-                    }
+
+
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Button(
-                        onClick = { /*todo*/ },
-                        shape = RoundedCornerShape(5.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF193371),
-                            contentColor = Color.White
-                        ),
-                        elevation = ButtonDefaults.buttonElevation(
-                            defaultElevation = 6.dp,
-                            pressedElevation = 10.dp
-                        ),
-                        modifier = Modifier
-                            .padding(top = 4.dp, start = 2.dp)
+                if (bill?.issued == false) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Button(
+                            onClick = {
+                                navController.navigate("emailBillCreator/issue/${bill?.billId}/${property?.propertyId}")
+                            },
+                            shape = RoundedCornerShape(5.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF193371),
+                                contentColor = Color.White
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(
+                                defaultElevation = 6.dp,
+                                pressedElevation = 10.dp
+                            ),
+                            modifier = Modifier
+                                .padding(top = 4.dp, start = 2.dp)
 
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.Send,
-                            contentDescription = "A",
-                            tint = Color.White
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.Send,
+                                contentDescription = "A",
+                                tint = Color.White
+                            )
+                            Text(text = "Issue Bill", modifier = Modifier.padding(start = 4.dp))
+                        }
+
+                        Spacer(Modifier.weight(1f))
+                        Text(text = "Landlord Paid")
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Switch(
+                            checked = landlordPaid.value,
+                            onCheckedChange = {
+                                landlordPaid.value = it
+                                val updatedBill = bill?.copy(landlordPaid = landlordPaid.value)
+                                viewModel.updateBill(updatedBill!!)
+                            },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Color(0xFF193371),
+                                checkedTrackColor = Color(0xFFC4C9D0)
+                            )
                         )
-                        Text(text = "Invoice Bill", modifier = Modifier.padding(start = 4.dp))
                     }
-
-                    Spacer(Modifier.weight(1f))
-                    Text(text = "Landlord Paid")
-                    Spacer(modifier = Modifier.width(10.dp))
-
-                    Switch(
-                        checked = landlordPaid.value,
-                        onCheckedChange = {
-                            landlordPaid.value = it
-                            val updatedBill = bill?.copy(landlordPaid = landlordPaid.value)
-                            viewModel.updateBill(updatedBill!!)
-
-                        },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color(0xFF193371),
-                            checkedTrackColor = Color(0xFFC4C9D0)
-                        )
-                    )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
 //                    Spacer(Modifier.weight(1f))
                     if (overdue > -3 && amountDue.value - amountPaid.value > 0) {
                         Button(
-                            onClick = { navController.navigate("emailReminder/${bill?.billId}/${property?.propertyId}") }, shape = RoundedCornerShape(5.dp),
+                            onClick = { navController.navigate("emailBillCreator/reminder/${bill?.billId}/${property?.propertyId}") }, shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Color(0xFF193371),
                                 contentColor = Color.White

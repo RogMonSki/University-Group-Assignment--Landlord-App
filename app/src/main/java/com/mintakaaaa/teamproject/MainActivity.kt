@@ -1,6 +1,9 @@
 package com.mintakaaaa.teamproject
 
-import android.location.Location
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -14,9 +17,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.navigation.compose.composable
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavBackStackEntry
 import com.mintakaaaa.teamproject.ui.theme.TeamProjectTheme
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
@@ -26,19 +27,53 @@ import com.mintakaaaa.teamproject.data.cloud.BackupViewModelFactory
 import com.mintakaaaa.teamproject.navigation.BottomNavigationBar
 import com.mintakaaaa.teamproject.screens.*
 import com.mintakaaaa.teamproject.screens.SettingsScreen
-import com.mintakaaaa.teamproject.ui.menus.Map
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModelFactory
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.PowerManager
+import android.provider.Settings
+import androidx.annotation.RequiresApi
+import androidx.core.app.ActivityCompat.requestPermissions
 import java.util.UUID
 import androidx.core.content.edit
+import com.mintakaaaa.teamproject.helper.EmailScreenType
+
+import androidx.core.net.toUri
+import com.google.android.gms.common.internal.FallbackServiceBroker
 
 class MainActivity : ComponentActivity() {
 
+    @SuppressLint("BatteryLife")
+    @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
     override fun onCreate(savedInstanceState: Bundle?) {
         // Initialize the geolocation manager class (maybe this would count as a ViewModel??
         // - should we move it into LandlordViewModel????)
         val geolocationManager = GeolocationManager(this, this.activityResultRegistry)
+
+        // notification for auto db backup
+//        requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS,
+//            ), 1001)
+        createBackupNotificationChannel(this)
+
+        // must have this battery optimisation disabling code ONLY BECAUSE
+        // when the app is off, or in focus the cloud DB client can get access to the network and make calls
+        // BUT when the app is in the background (not even off - just not in focus),
+        // it CAN'T GET NETWORK ACCESS, so cloud db client cant make calls.
+        // so to combat this in-background-cant-make-call problem, battery optimisation has to be turned off.
+        // its really dumb. make it make sense.
+        val intent = Intent()
+        val packageName = packageName
+        val pm = getSystemService(POWER_SERVICE) as PowerManager
+
+        if (!pm.isIgnoringBatteryOptimizations(packageName)) {
+            intent.action = Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+            intent.data = "package:$packageName".toUri()
+            startActivity(intent)
+        }
+
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
@@ -68,22 +103,23 @@ fun MainScreen(geolocationManager: GeolocationManager) {
 
     val navController = rememberNavController()
     val location by geolocationManager.location.collectAsState(initial = null)
+
     Scaffold(
         bottomBar = { BottomNavigationBar(navController) }
     ) { paddingValues ->
         NavHost(
             navController = navController,
-            startDestination = "portfolio",
+            startDestination = "bills",
             modifier = Modifier.padding(paddingValues)
         ) {
             //Main bottom nav screens
-            composable("portfolio") { PortfolioScreen(navController, viewModel, location, geolocationManager) }
             composable("bills") { BillsScreen(navController, viewModel) }
+            composable("portfolio") { PortfolioScreen(navController, viewModel, location, geolocationManager) }
             composable("dashboard") { DashboardScreen(navController, viewModel) }
             composable("settings") { SettingsScreen(navController, viewModel, backupViewModel) }
 
             //Property screens
-            composable("addProperty") { AddPropertyScreen(navController, viewModel) }
+            composable("addProperty") { AddPropertyScreen(navController, viewModel, geolocationManager, location) }
             composable("propertyDetails/{propertyId}") { backStackEntry ->
                 val propertyId =
                     backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
@@ -97,7 +133,7 @@ fun MainScreen(geolocationManager: GeolocationManager) {
                     )
                 }
             }
-            composable("addProperty") { AddPropertyScreen(navController,viewModel) }
+            composable("addProperty") { AddPropertyScreen(navController,viewModel, geolocationManager, location) }
             composable("editProperty/{propertyId}") { backStackEntry ->
                 val propertyId =
                     backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
@@ -112,23 +148,64 @@ fun MainScreen(geolocationManager: GeolocationManager) {
                 }
             }
 
-            composable("emailReminder/{billId}/{propertyId}") { backStackEntry: NavBackStackEntry ->
+            composable("emailBillCreator/{type}/{billId}/{propertyId}") { backStackEntry ->
+                val typeArg = backStackEntry.arguments?.getString("type")
                 val billId = backStackEntry.arguments?.getString("billId")?.toLongOrNull()
                 val propertyId = backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
 
-                if (billId != null && propertyId != null) {
-                    EmailReminderScreen(navController, viewModel, billId, propertyId)
+                val type = when (typeArg) {
+                    "issue" -> EmailScreenType.ISSUE_BILL
+                    "reminder" -> EmailScreenType.REMINDER
+                    else -> null
+                }
+
+                if (billId != null && propertyId != null && type != null) {
+                    BillEmailCreatorScreen(
+                        navController = navController,
+                        viewModel = viewModel,
+                        billId = billId,
+                        propertyId = propertyId,
+                        screenType = type
+                    )
                 } else {
-                    //todo: handle invalid params
+                    //todo handle invalid params
                 }
             }
 
-            composable("emailReminderPreview/{propertyId}") { backStackEntry: NavBackStackEntry ->
+            composable("emailBillPreview/{type}/{billId}/{propertyId}") { backStackEntry ->
+                val typeArg = backStackEntry.arguments?.getString("type")
+                val billId = backStackEntry.arguments?.getString("billId")?.toLongOrNull()
                 val propertyId = backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
-                if (propertyId != null) {
-                    EmailReminderPreviewScreen(navController, viewModel, propertyId)
+
+                val type = when (typeArg) {
+                    "issue" -> EmailScreenType.ISSUE_BILL
+                    "reminder" -> EmailScreenType.REMINDER
+                    else -> null
+                }
+
+                if (billId != null && propertyId != null && type != null) {
+                    BillEmailPreviewScreen(
+                        navController = navController,
+                        viewModel = viewModel,
+                        billId = billId,
+                        propertyId = propertyId,
+                        screenType = type
+                    )
                 } else {
-                    // todo; handle null
+                    ///todo handle invalid params
+                }
+            }
+
+            composable("emailReminderTenant/{tenantId}") { backStackEntry ->
+                val tenantId = backStackEntry.arguments?.getString("tenantId")?.toLongOrNull()
+                if (tenantId != null) {
+                    TenantUnpaidEmailReminderScreen(navController, viewModel, tenantId)
+                }
+            }
+            composable("tenantUnpaidEmailReminderPreview/{tenantId}") { backStackEntry ->
+                val tenantId = backStackEntry.arguments?.getString("tenantId")?.toLongOrNull()
+                if (tenantId != null) {
+                    TenantUnpaidEmailReminderPreviewScreen(navController, viewModel, tenantId)
                 }
             }
 
@@ -213,4 +290,16 @@ fun getUserId(context: Context): String {
         prefs.edit { putString("user_id", userId) }
     }
     return userId
+}
+
+fun createBackupNotificationChannel(context: Context) {
+    val channel = NotificationChannel(
+        "backup_channel",
+        "Database Backup",
+        NotificationManager.IMPORTANCE_LOW
+    ).apply {
+        description = "Notifications for database backup"
+    }
+    val manager = context.getSystemService(NotificationManager::class.java)
+    manager.createNotificationChannel(channel)
 }

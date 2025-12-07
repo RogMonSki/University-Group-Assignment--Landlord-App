@@ -40,7 +40,9 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -142,7 +144,7 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable { expanded.value = true },
-                                placeholder = @Composable { Text("Select provider", color = Color.LightGray) },
+                                placeholder = @Composable { Text("Select provider", color = Color.DarkGray) },
                                 readOnly = true,
                                 enabled = false,
                                 trailingIcon = {
@@ -150,7 +152,12 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                                         imageVector = if (expanded.value) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
                                         contentDescription = null
                                     )
-                                }
+                                },
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    disabledBorderColor = Color.Black,
+                                    disabledLabelColor = Color.Black,
+                                    disabledTextColor = Color.Black
+                                )
                             )
 
                             DropdownMenu(
@@ -204,7 +211,12 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                                         imageVector = if (expanded.value) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
                                         contentDescription = null
                                     )
-                                }
+                                },
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    disabledBorderColor = Color.Black,
+                                    disabledLabelColor = Color.Black,
+                                    disabledTextColor = Color.Black
+                                )
                             )
                             DropdownMenu(
                                 expanded = expanded.value,
@@ -295,7 +307,12 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                             trailingIcon = {
                                 Icon(imageVector = Icons.Filled.CalendarMonth,contentDescription = null)
                             },
-                            enabled = false
+                            enabled = false,
+                            colors = OutlinedTextFieldDefaults.colors(
+                                disabledBorderColor = Color.Black,
+                                disabledLabelColor = Color.Black,
+                                disabledTextColor = Color.Black
+                            )
                         )
                     }
                     if(expanded.value) {
@@ -340,7 +357,7 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                     }
                     Spacer(Modifier.padding(vertical = 10.dp))
                     Row {
-                        Text("Property Image (optional)")
+                        Text("Bill Image (optional)")
                         Spacer(modifier = Modifier.height(8.dp))
                     }
                     Row {
@@ -377,7 +394,7 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                         Spacer(modifier = Modifier.height(8.dp))
                         AsyncImage(
                             model = uri,
-                            contentDescription = "Selected property image",
+                            contentDescription = "Selected bill image",
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(200.dp)
@@ -394,19 +411,12 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Cancel Button
-                        Button(
+                        TextButton(
                             onClick = { navController.popBackStack() },
-                            shape = RoundedCornerShape(5.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF193371),
-                                contentColor = Color.White
-                            ),
-                            elevation = ButtonDefaults.buttonElevation(
-                                defaultElevation = 6.dp,
-                                pressedElevation = 10.dp
-                            ),
-                            modifier = Modifier.fillMaxWidth(0.5f)
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = Color(0xFF193371)
+                            )
                         ) {
                             Text("Cancel")
                         }
@@ -449,7 +459,7 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                                 defaultElevation = 6.dp,
                                 pressedElevation = 10.dp
                             ),
-                            modifier = Modifier.fillMaxWidth(1f)
+                            modifier = Modifier.fillMaxWidth(0.5f)
                         ) {
                             Text("Add Bill")
                         }

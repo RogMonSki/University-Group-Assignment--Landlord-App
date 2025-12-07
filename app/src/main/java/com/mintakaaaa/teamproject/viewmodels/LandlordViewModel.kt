@@ -25,6 +25,9 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 
 class LandlordViewModel(private val repository: Repository): ViewModel() {
 
@@ -39,6 +42,9 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
 
     var spendingBySupplier = repository.getSpendingBySupplier()
     var owedProperties = repository.getOwedByProperty()
+    var paymentCollection = repository.getPaymentCollection()
+    var unpaidTenants = repository.getUnpaidTenants()
+    var cashFlow = repository.getCashFlow()
 
     fun refreshAllData() { // used for hot reload of db when importing a backup - dont need restart!
         viewModelScope.launch {
@@ -50,6 +56,9 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
             allBillCompanies = repository.getAllBillCompanies()
             spendingBySupplier = repository.getSpendingBySupplier()
             owedProperties = repository.getOwedByProperty()
+            paymentCollection = repository.getPaymentCollection()
+            unpaidTenants = repository.getUnpaidTenants()
+            cashFlow = repository.getCashFlow()
         }
     }
 
@@ -66,6 +75,15 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     fun updateUser(user: User) = viewModelScope.launch { repository.updateUser(user) }
     fun updateContactText(id: Long, newText: String) = viewModelScope.launch { repository.updateContactText(id, newText) }
     fun updatePaymentText(id: Long, newText: String) = viewModelScope.launch { repository.updatePaymentText(id, newText) }
+
+
+    fun setAutoBackupEnabled(id: Long, enabled: Boolean) =
+        viewModelScope.launch { repository.setAutoBackupEnabled(id, enabled) }
+    fun updateAutoBackupTime(id: Long, autoBackupHour: Int, autoBackupMinute: Int) =
+        viewModelScope.launch { repository.updateAutoBackupTime(id, autoBackupHour, autoBackupMinute) }
+    fun updateAutoBackupFrequency(id: Long, frequency: String) =
+        viewModelScope.launch { repository.updateAutoBackupFrequency(id, frequency) }
+
     //    ----------------------------------------------------------
 
     //    PROPERTIES----------------------------------------------------------
@@ -90,23 +108,28 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
 
     fun sortPropertiesByTenants(ascending: Boolean = false) = repository.sortPropertiesByTenants(ascending)
 
-    fun sortPropertiesByDistance(currentLocation: Location?, geolocationManager: GeolocationManager, sortingAscended: Boolean = false): Flow<List<Property>> {
+    fun sortPropertiesByDistance(currentLocation: Location?, geolocationManager: GeolocationManager, sortingAscended: Boolean = false, timeout: Long = 5000): Flow<List<Property>> {
         return allProperties.map {
             // Use map first so that the suspend fun can be used rather than forcing a runBlocking
-            var sorted = it.map {
-                it to geolocationManager.getAddressFromName(it.address)
-            }.sortedBy {
-                val address = it.second
-                if (address == null || currentLocation == null) {
-                    Float.POSITIVE_INFINITY
+            var sorted = it.sortedBy {
+                runBlocking {
+                    withTimeoutOrNull(timeout) {
+                        val address = geolocationManager.getAddressFromName(it.address)
+                        if (address == null || currentLocation == null) {
+                            Float.POSITIVE_INFINITY
+                        } else {
+                            val results: FloatArray = floatArrayOf(0.0f)
+                            Location.distanceBetween(
+                                currentLocation!!.latitude,
+                                currentLocation!!.longitude,
+                                address!!.latitude,
+                                address!!.longitude,
+                                results
+                            )
+                            results[0]
+                        }
+                    }
                 }
-                else {
-                    val results: FloatArray = floatArrayOf(0.0f)
-                    Location.distanceBetween(currentLocation!!.latitude, currentLocation!!.longitude, address!!.latitude, address!!.longitude, results)
-                    results[0]
-                }
-            }.map {
-                it.first
             }
             if (!sortingAscended) {
                 sorted = sorted.reversed()
@@ -135,6 +158,8 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     fun updateBill(bill: Bill) { viewModelScope.launch { repository.updateBill(bill) } }
     fun deleteBill(bill: Bill) { viewModelScope.launch { repository.deleteBill(bill) } }
 
+    fun setBillIssued(billId: Long, issued: Boolean) { viewModelScope.launch { repository.setBillIssued(billId, issued) }}
+
     fun getBillById(billId: Long) : Flow<Bill?> = repository.getBillById(billId)
 
     fun getOverdueBillCount(): Int = repository.getOverdueBillCount()
@@ -151,6 +176,9 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     }
     fun getPropertyBills(propertyId: Long): Flow<List<Bill>> =
         repository.getPropertyBills(propertyId)
+
+    fun getTenantUnpaidBills(tenantId: Long): Flow<List<Bill>> =
+        repository.getTenantUnpaidBills(tenantId)
 
     fun updateBillAmountPaid(billId: Long, amountPaid: Double) {
         viewModelScope.launch {
@@ -177,18 +205,17 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
 
     suspend fun insertTenantBill(tenantBill: TenantBill) =repository.insertTenantBill(tenantBill)
     suspend fun updateTenantBill(tenantBill: TenantBill) = repository.updateTenantBill(tenantBill)
-    fun setTenantBillPaid(tenantBill: TenantBill, hasPayed: Boolean){
+    fun setTenantBillPaid(tenantId : Long, tenantBillId: Long, hasPayed: Boolean){
         viewModelScope.launch {
-            repository.updateTenantBill(tenantBill.copy(hasPayed = hasPayed))
+            repository.setTenantPayedBill(tenantId, tenantBillId, hasPayed)
         }
     }
 
-    fun setTenantsPayedBill(bill: Bill, hasPayed: Boolean) {
+    fun setTenantsPayedBill(billId: Long, hasPayed: Boolean) {
         viewModelScope.launch {
-            repository.tenantsPayedBill(bill.billId).collect {
-                it.forEach {
-                    setTenantBillPaid(it,hasPayed)
-                }
+            val tenantBills = repository.getTenantBillsByBillId(billId)
+            tenantBills.forEach { tenantBill ->
+                repository.setTenantsPayedBill(tenantBill.billId, hasPayed)
             }
         }
     }
@@ -196,7 +223,7 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
     // Low tolerance as floating-point comparison should always allow a small amount of tolerance
     fun searchBillsByAmountDue(amountDue: Double, tolerance: Double = 0.0001) = repository.searchBillsByAmountDue(amountDue, tolerance)
     fun sortBillsByAmountDue(ascending: Boolean = false) = repository.sortBillsByAmountDue(ascending)
-    fun sortBillsByDueDate() = repository.sortBillsByDueDate()
+    fun sortBillsByDueDate(ascending: Boolean) = repository.sortBillsByDueDate(ascending)
     //    ----------------------------------------------------------
 
     //    TENANTS----------------------------------------------------------

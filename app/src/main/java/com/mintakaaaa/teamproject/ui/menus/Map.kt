@@ -60,11 +60,13 @@ fun Map(
     locations: MutableList<LatLng?> = mutableListOf(null),
     properties: List<Property> = listOf<Property>(),
     markerOnCamera: Boolean = false,
-    camPosState: CameraPositionState,
+    cameraPositionState: CameraPositionState,
     columnScrollingEnabled: Boolean,
+    startLocationGained: Boolean,
     modifier: Modifier = Modifier,
     onMapTouched: () -> Unit,
-    onMapLoaded: () -> Unit
+    onMapLoaded: () -> Unit,
+    updateLocationGained: () -> Unit
 ){
     // Should only remember states that change
     var userLocation by remember { mutableStateOf<LatLng?>(null) }
@@ -104,32 +106,12 @@ fun Map(
 
     // Set as remember as otherwise it would be reset to false every
     //  update, making it useless
-    var startLocationGained by remember { mutableStateOf(false) }
 
     // Setting camera position and giving it an initial value of Sheffield
     // Will be set to this position on load unless otherwise changed
 
     // IMPORTANT - this composable often loads before startinglocation
     //  so there is a check later for if this changes and will update camera accordingly
-    var cameraPositionState = camPosState
-    cameraPositionState = rememberCameraPositionState {
-        println("STARTING LOCATION: " + startLocation)
-        if (startLocation != null) {
-            position = CameraPosition.fromLatLngZoom(
-                LatLng(
-                    startLocation.latitude,
-                    startLocation.longitude
-                ), // Given start location
-                15f,
-            )
-            startLocationGained = true
-        } else {
-            position = CameraPosition.fromLatLngZoom(
-                LatLng(53.3829, -1.4659), // Sheffield
-                12f,
-            )
-        }
-    }
 
     Row(
         modifier = modifier
@@ -185,11 +167,13 @@ fun Map(
                             LatLng(
                                 startLocation?.latitude ?: 0.0,
                                 startLocation?.longitude ?: 0.0),
-                            17f)
+                            12f)
                     )
                 }
                 true
             },
+
+            onMapLoaded = onMapLoaded
 
         ) {
             // Moves camera to start position once finally obtained, since
@@ -200,9 +184,10 @@ fun Map(
                         CameraUpdateFactory.newLatLngZoom(
                             LatLng(startLocation.latitude,
                             startLocation.longitude),
-                            17f)
+                            12f)
                     )
-                    startLocationGained = true
+                    updateLocationGained()
+                    //startLocationGained = true
                 }
             }
 
@@ -210,34 +195,34 @@ fun Map(
                 Marker(state = MarkerState(position = cameraPositionState.position.target))
             }
 
-            locations.forEachIndexed { index, position ->
-                if (position != null) {
-                    var position = LatLng(
-                        position?.latitude ?: 0.0,
-                        position?.longitude ?: 0.0
-                    )
-
-                    var addressTitle = ""
-                    if (properties != listOf<Property>()) {
-                        addressTitle = properties[index].address
-                    }
-                    Marker(
-                        state = MarkerState(position = position),
-                        title = addressTitle,
-                        snippet = "",
-
-                        // All marker attributes
-                        alpha = 1.0f,                    // Transparency (0.0 - 1.0)
-                        anchor = Offset(0.5f, 1.0f),     // Anchor point (bottom center)
-                        draggable = index == 0,          // Only first marker draggable
-                        flat = false,                    // Lies flat against map surface
-                        rotation = (index * 45f),        // Rotation in degrees
-                        visible = true,                  // Visibility
-                        zIndex = index.toFloat(),        // Stack order
-
-                    )
-                }
-            }
+//            locations.forEachIndexed { index, position ->
+//                if (position != null) {
+//                    var position = LatLng(
+//                        position?.latitude ?: 0.0,
+//                        position?.longitude ?: 0.0
+//                    )
+//
+//                    var addressTitle = ""
+//                    if (properties != listOf<Property>()) {
+//                        addressTitle = properties[index].address
+//                    }
+//                    Marker(
+//                        state = MarkerState(position = position),
+//                        title = addressTitle,
+//                        snippet = "",
+//
+//                        // All marker attributes
+//                        alpha = 1.0f,                    // Transparency (0.0 - 1.0)
+//                        anchor = Offset(0.5f, 1.0f),     // Anchor point (bottom center)
+//                        draggable = index == 0,          // Only first marker draggable
+//                        flat = false,                    // Lies flat against map surface
+//                        rotation = (index * 45f),        // Rotation in degrees
+//                        visible = true,                  // Visibility
+//                        zIndex = index.toFloat(),        // Stack order
+//
+//                    )
+//                }
+//            }
 
 
         }

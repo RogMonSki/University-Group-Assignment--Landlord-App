@@ -4,9 +4,14 @@ import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -38,6 +43,9 @@ fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewMod
     val allBills by viewModel.allBills.collectAsState(initial = emptyList())
     val spending by viewModel.spendingBySupplier.collectAsState(initial = emptyList())
     val owed by viewModel.owedProperties.collectAsState(initial = emptyList())
+    val paymentCollection by viewModel.paymentCollection.collectAsState(initial = null)
+    val unpaidTenants by viewModel.unpaidTenants.collectAsState(initial = emptyList())
+    val cashFlow by viewModel.cashFlow.collectAsState(initial = null)
 
     val billsDueThisMonth = allBills.count { bill ->
         val billCal = Calendar.getInstance().apply { timeInMillis = bill.dueDate }
@@ -52,7 +60,7 @@ fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewMod
     }
 
     Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
-        MenuHeader("Dashboard")
+        MenuHeader("Bills Summary")
 
         Column(
             modifier = Modifier
@@ -102,6 +110,227 @@ fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewMod
             }
 
             Card(
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                modifier = Modifier.fillMaxWidth(),
+                elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
+            ) {
+                Column(Modifier.padding(10.dp)) {
+                    Text(
+                        text = "Cash Flow Summary",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .padding(vertical = 6.dp)
+                            .align(Alignment.CenterHorizontally)
+                    )
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+                        // Received from tenants
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                text = "Received from Tenants",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                            )
+                            Text(
+                                text = "£%.2f".format(cashFlow?.receivedFromTenants ?: 0.0),
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
+                        }
+
+                        // Paid to suppliers
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                text = "Paid to Suppliers",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                            )
+                            Text(
+                                text = "£%.2f".format(cashFlow?.paidToSuppliers ?: 0.0),
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        thickness = 1.dp,
+                        color = Color(0xFFE0E0E0)
+                    )
+
+                    // Net cash flow
+                    val netCashFlow = (cashFlow?.receivedFromTenants ?: 0.0) - (cashFlow?.paidToSuppliers ?: 0.0)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            text = "Net Cash Flow: ",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Text(
+                            text = "£%.2f".format(netCashFlow),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (netCashFlow >= 0) Color(0xFF6BD561) else Color(0xFFE42222)
+                        )
+                    }
+                }
+            }
+            //TENANTS PAYMENT OVERVIEW SECTION
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                modifier = Modifier.fillMaxWidth(),
+                elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
+            ) {
+                Column(Modifier.padding(10.dp)) {
+                    Text(
+                        text = "Tenants Payment Overview",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .padding(vertical = 6.dp)
+                            .align(Alignment.CenterHorizontally)
+                    )
+
+                    // pie chart using the current library needs to be put inside android view...
+                    // can make pie chart into its own component...
+
+                    AndroidView(
+                        factory = { context ->
+                            PieChart(context).apply {
+                                setUsePercentValues(false)
+                                setDrawEntryLabels(false)
+                                description.isEnabled = false
+
+                                holeRadius = 30f
+                                transparentCircleRadius = 35f
+
+                                legend.apply {
+                                    textSize = 16f
+                                    formSize = 14f
+                                    formToTextSpace = 8f
+                                    xEntrySpace = 12f
+                                    isWordWrapEnabled = true
+                                    horizontalAlignment = Legend.LegendHorizontalAlignment.CENTER
+                                }
+                            }
+                        },
+                        update = { chart ->
+                            val collection = paymentCollection
+                            if (collection != null &&
+                            (collection.tenantsPaid > 0 || collection.tenantsUnpaid > 0)) {
+                                val entries = mutableListOf<PieEntry>()
+
+                                if (collection.tenantsPaid > 0) {
+                                    entries.add(PieEntry(collection.tenantsPaid.toFloat(), "Paid"))
+                                }
+                                if (collection.tenantsUnpaid > 0) {
+                                    entries.add(PieEntry(collection.tenantsUnpaid.toFloat(), "Unpaid/Partial Paid"))
+                                }
+
+                                val dataSet = PieDataSet(entries, "").apply {
+                                    colors = listOf(
+                                        Color(0xFF6BD561).toArgb(), // Green for paid
+                                        Color(0xFFE42222).toArgb(), // Red for unpaid
+                                    )
+                                }
+
+                                val data = PieData(dataSet).apply {
+                                    setValueTextSize(16f)
+                                    setValueTextColor(Color.White.toArgb())
+                                    setValueFormatter(object : com.github.mikephil.charting.formatter.ValueFormatter() {
+                                        override fun getFormattedValue(value: Float): String {
+                                            return value.toInt().toString()
+                                        }
+                                    })
+                                }
+
+                                chart.data = data
+                                chart.invalidate()
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth().height(300.dp)
+                    )
+
+                    // Display unpaid tenants list
+                    if (unpaidTenants.isNotEmpty()) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 10.dp),
+                            thickness = 1.dp,
+                            color = Color(0xFFE0E0E0)
+                        )
+
+                        Text(
+                            text = "Tenants with Outstanding Payments",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+
+                        unpaidTenants.forEach { tenant ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 6.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = tenant.fullName,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                    Text(
+                                        text = "Owes: £%.2f".format(tenant.totalOwed),
+                                        fontSize = 12.sp,
+                                        color = Color(0xFFE42222)
+                                    )
+                                }
+                                Button(
+                                    onClick = {
+                                        navController.navigate("emailReminderTenant/${tenant.tenantId}")
+                                    },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = Color(0xFF193371)
+                                    ),
+                                    modifier = Modifier.height(36.dp),
+                                    shape = RoundedCornerShape(5.dp)
+                                ) {
+                                    Text(
+                                        text = "Send Reminder",
+                                        fontSize = 12.sp
+                                    )
+                                }
+                            }
+                            if (tenant != unpaidTenants.last()) {
+                                HorizontalDivider(
+                                    thickness = 0.5.dp,
+                                    color = Color(0xFFE0E0E0)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            /*Card(
                 colors = CardDefaults.cardColors(containerColor = Color.White),
                 modifier = Modifier.fillMaxWidth(),
                 elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
@@ -203,7 +432,7 @@ fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewMod
                         Text(text = "No properties owe", fontSize = 16.sp)
                     }
                 }
-            }
+            }*/
         }
     }
 }
