@@ -45,20 +45,20 @@ class Seeder(private val db: AppDatabase) {
 
         tenantDao.insertTenant(
             Tenant(
-                fullName = "aa bb",
-                email = "abc@gmail.com",
+                fullName = "John Doe",
+                email = "john@gmail.com",
                 phone = "249093534545",
-                notes = "lajdksjfo note",
+                notes = "Very good tenant",
                 propertyId = propertyId
             )
         )
 
         tenantDao.insertTenant(
             Tenant(
-                fullName = "cc dd",
-                email = "fosfc@gmail.com",
+                fullName = "Jane Doe",
+                email = "jane@gmail.com",
                 phone = "2490909035",
-                notes = "alaklaklka notes",
+                notes = "Always pay bills late",
                 propertyId = propertyId
             )
         )

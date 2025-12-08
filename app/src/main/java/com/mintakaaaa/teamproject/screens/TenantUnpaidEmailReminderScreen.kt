@@ -40,6 +40,7 @@ import com.mintakaaaa.teamproject.data.dto.EmailPreviewData
 import com.mintakaaaa.teamproject.data.model.User
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
+import kotlinx.coroutines.flow.first
 
 @Composable
 fun TenantUnpaidEmailReminderScreen(
@@ -73,11 +74,23 @@ fun TenantUnpaidEmailReminderScreen(
 
             unpaidBills.forEachIndexed { index, bill ->
                 val tenantShare = bill.amountDue / tenants.size
-                total += tenantShare
 
-                billsText.append("${index + 1}. Bill #${bill.billId}\n")
+                //get tenant's bill record to find out how much they've already paid
+                val tenantBill = viewModel.getTenantBill(tenantId, bill.billId).first()
+                val amountAlreadyPaid = tenantBill?.amountPaid ?: 0.0
+                val remainingAmount = tenantShare - amountAlreadyPaid
+
+                total += remainingAmount
+
+                billsText.append("${index + 1}. Bill #${bill.billCompanyId}\n")
                 billsText.append("   Due Date: ${getDate(bill.dueDate, "dd/MM/yyyy")}\n")
-                billsText.append("   Your Share: £${"%.2f".format(tenantShare)}\n\n")
+                if (amountAlreadyPaid > 0) {
+                    billsText.append("   Your Share: £${"%.2f".format(tenantShare)}\n")
+                    billsText.append("   Already Paid: £${"%.2f".format(amountAlreadyPaid)}\n")
+                    billsText.append("   Remaining: £${"%.2f".format(remainingAmount)}\n\n")
+                } else {
+                    billsText.append("   Your Share: £${"%.2f".format(tenantShare)}\n\n")
+                }
             }
 
             billsText.append("Total Amount Due: £${"%.2f".format(total)}")
