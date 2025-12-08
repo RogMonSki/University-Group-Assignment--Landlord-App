@@ -93,9 +93,15 @@ interface BillDAO {
                SELECT 1 FROM TenantBill tb2
                WHERE tb2.tenantId = tb1.tenantId AND tb2.hasPayed = 0
            )) AS tenantsPaid,
-          (SELECT COUNT(DISTINCT tenantId)
-           FROM TenantBill
-           WHERE hasPayed = 0) AS tenantsUnpaid
+          (SELECT COUNT(*) FROM (
+               SELECT t.tenantId
+               FROM Tenant t
+               JOIN TenantBill tb ON t.tenantId = tb.tenantId
+               JOIN Bill b ON tb.billId = b.billId
+               WHERE tb.hasPayed = 0
+               GROUP BY t.tenantId
+               HAVING SUM((b.amountDue / (SELECT COUNT(*) FROM Tenant WHERE propertyId = b.propertyId)) - tb.amountPaid) > 0
+           )) AS tenantsUnpaid
   """)
     fun getPaymentCollection(): Flow<PaymentCollection?>
 
