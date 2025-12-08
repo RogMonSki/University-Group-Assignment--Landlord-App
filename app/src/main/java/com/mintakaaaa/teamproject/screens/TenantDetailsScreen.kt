@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
@@ -49,15 +50,7 @@ fun TenantDetailsScreen(navController: NavHostController, viewModel: LandlordVie
     val property = properties.find { it.propertyId == selectedPropertyId.value }
 
     Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
-        Row(Modifier.fillMaxWidth().background(Color(0xFF122B68))) {
-            Text(
-                text = "Tenant Details",
-                color = Color.White,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 30.dp, bottom = 10.dp, start = 10.dp)
-            )
-        }
+        MenuHeader("Tenant Details")
 
         Spacer(Modifier.padding(vertical = 10.dp))
 

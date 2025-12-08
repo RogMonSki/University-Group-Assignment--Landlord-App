@@ -210,6 +210,8 @@ fun MainScreen(geolocationManager: GeolocationManager) {
             }
 
             // Tenant screens
+            composable("tenantList") { TenantListScreen(navController, viewModel) }
+
             composable("tenantDetails/{tenantId}") { backStackEntry ->
                 val tenantId = backStackEntry.arguments?.getString("tenantId")?.toLongOrNull()
                 if (tenantId != null) {
