@@ -1,6 +1,5 @@
 package com.mintakaaaa.teamproject
 
-import androidx.room.Query
 import androidx.room.Transaction
 import com.mintakaaaa.teamproject.data.dao.BillCompanyDAO
 import com.mintakaaaa.teamproject.data.dao.BillDAO
@@ -128,7 +127,7 @@ class Repository(
         billDao.deleteBillCompanyFromProperty(propertyId, billCompanyId)
     }
 
-    fun getBillsByProperty(propertyId: Long, billId: Long): Flow<List<Bill>> = billDao.getPropertyBills(propertyId)
+    fun getBillsByProperty(propertyId: Long): Flow<List<Bill>> = billDao.getPropertyBills(propertyId)
 
     suspend fun addBillToProperty(property: Property, billCompany: BillCompany, amountOwed: Double, dueDate: Long) = billDao.addBillToProperty(property, billCompany, amountOwed, dueDate)
 
@@ -159,7 +158,19 @@ class Repository(
     fun getTenantById(tenantId: Long): Flow<Tenant?> =
         tenantDao.getTenantById(tenantId)
 
-    suspend fun insertTenant(tenant: Tenant) = tenantDao.insertTenant(tenant)
+
+    @Transaction
+    suspend fun insertTenant(tenant: Tenant, propertyId: Long) {
+        val tenantId = tenantDao.insertTenant(tenant)
+
+        // create empty tenant-bill objects so that the NEW tenant can contribute to OLD bills
+        val bills = billDao.getPropertyBills(propertyId).first()
+        bills.forEach { bill ->
+            val tenantBill = TenantBill(tenantId, bill.billId)
+            tenantBillDao.insertTenantBill(tenantBill)
+        }
+    }
+
     suspend fun updateTenant(tenant: Tenant) = tenantDao.updateTenant(tenant)
     suspend fun updateOrInsertTenant(tenant: Tenant) = tenantDao.updateOrInsertTenant(tenant)
     suspend fun deleteTenant(tenant: Tenant) = tenantDao.deleteTenant(tenant)

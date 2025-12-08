@@ -31,18 +31,19 @@ import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModelFactory
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.annotation.RequiresApi
-import androidx.core.app.ActivityCompat.requestPermissions
 import java.util.UUID
 import androidx.core.content.edit
 import com.mintakaaaa.teamproject.helper.EmailScreenType
 
 import androidx.core.net.toUri
-import com.google.android.gms.common.internal.FallbackServiceBroker
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
 
@@ -75,19 +76,27 @@ class MainActivity : ComponentActivity() {
         }
 
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
-            TeamProjectTheme {
-                MainScreen(geolocationManager)
+
+        val db = AppDatabase.getInstance(applicationContext)
+        val seeder = Seeder(db)
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) {
+                seeder.seed()
+            }
+            enableEdgeToEdge()
+            setContent {
+                TeamProjectTheme {
+                    MainScreen(geolocationManager, db)
+                }
             }
         }
     }
 }
 
 @Composable
-fun MainScreen(geolocationManager: GeolocationManager) {
+fun MainScreen(geolocationManager: GeolocationManager, db: AppDatabase) {
     val context = LocalContext.current
-    val db = AppDatabase.getInstance(context)
+
     val repository = Repository(
         db.userDAO(),
         db.tenantDAO(),

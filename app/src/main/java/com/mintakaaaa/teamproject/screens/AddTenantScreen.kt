@@ -266,7 +266,7 @@ fun AddTenantScreen(navController: NavHostController, viewModel: LandlordViewMod
                                         notes ?: "",
                                         propertyId
                                     )
-                                    viewModel.insertTenant(newTenant)
+                                    viewModel.insertTenant(newTenant, propertyId)
                                     navController.popBackStack()
                                 }
                             },

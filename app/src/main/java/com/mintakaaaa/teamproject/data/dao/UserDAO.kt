@@ -27,7 +27,7 @@ interface UserDAO {
     suspend fun updatePaymentText(id: Long, newText: String)
 
     @Query("SELECT COUNT(*) FROM User")
-    suspend fun getUserCount(): Int
+    fun getUserCount(): Int
 
 
     @Query("UPDATE User SET autoBackupHour = :autoBackupHour, autoBackupMinute = :autoBackupMinute WHERE userId = :id")
