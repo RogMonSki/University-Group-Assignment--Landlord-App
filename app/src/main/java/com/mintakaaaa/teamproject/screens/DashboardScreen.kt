@@ -6,12 +6,15 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Divider
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -20,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -33,6 +37,9 @@ import com.github.mikephil.charting.data.PieEntry
 import com.mintakaaaa.teamproject.components.KPICard
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.components.OwedPropertyRow
+import com.mintakaaaa.teamproject.helper.DashboardSummaryData
+import com.mintakaaaa.teamproject.helper.PdfGenerator
+import com.mintakaaaa.teamproject.helper.UnpaidTenantData
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 import java.util.Calendar
 
@@ -58,6 +65,8 @@ fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewMod
     val overdueBills = allBills.count { bill -> bill.dueDate < System.currentTimeMillis() &&
             bill.amountPaid < bill.amountDue // unpaid
     }
+
+    val context = LocalContext.current
 
     Column(Modifier.fillMaxSize().background(Color(0xFFE8EBF4))) {
         MenuHeader("Bills Summary")
@@ -329,6 +338,45 @@ fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewMod
                         }
                     }
                 }
+            }
+
+            // PDF Export Button
+            Button(
+                onClick = {
+                    val summaryData = DashboardSummaryData(
+                        propertyCount = allProperties.size,
+                        tenantCount = allTenants.size,
+                        overdueBills = overdueBills,
+                        billsDueThisMonth = billsDueThisMonth,
+                        receivedFromTenants = cashFlow?.receivedFromTenants ?: 0.0,
+                        paidToSuppliers = cashFlow?.paidToSuppliers ?: 0.0,
+                        netCashFlow = (cashFlow?.receivedFromTenants ?: 0.0) - (cashFlow?.paidToSuppliers ?: 0.0),
+                        tenantsPaid = paymentCollection?.tenantsPaid ?: 0,
+                        tenantsUnpaid = paymentCollection?.tenantsUnpaid ?: 0,
+                        unpaidTenants = unpaidTenants.map { tenant ->
+                            UnpaidTenantData(
+                                fullName = tenant.fullName,
+                                totalOwed = tenant.totalOwed
+                            )
+                        }
+                    )
+                    PdfGenerator.generateDashboardPdf(context, summaryData)
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 10.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF193371)
+                ),
+                shape = RoundedCornerShape(5.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.PictureAsPdf,
+                    contentDescription = "Export PDF",
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text("Export PDF")
             }
             /*Card(
                 colors = CardDefaults.cardColors(containerColor = Color.White),
