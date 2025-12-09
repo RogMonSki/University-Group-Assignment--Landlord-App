@@ -74,7 +74,8 @@ fun PropertyDetailsScreen(
     propertyId: Long,
     viewModel: LandlordViewModel,
     navController: NavHostController,
-    geoManager: GeolocationManager
+    geoManager: GeolocationManager,
+    internet: Boolean
 ) {
     val coroutineScope = rememberCoroutineScope()
 
@@ -318,8 +319,16 @@ fun PropertyDetailsScreen(
                             Text("Close Map")
                         }
                     }
-                    //println("YOGURT!!!: " + propertyAddress) // DEBUG print
                     if (!hiddenMap) {
+                        if (!internet) {
+                            Text(
+                                text = "WARNING: Internet connection lost. Please regain connection" +
+                                        " to ensure proper map functionality.",
+                                fontSize = 16.sp,
+                                color = Color(0xFFB60D0D),
+                                modifier = Modifier
+                            )
+                        }
                         GoogleMap(
                             modifier = Modifier
                                 .fillMaxSize()

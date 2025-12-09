@@ -109,7 +109,8 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
             var sorted = it.sortedBy {
                 runBlocking {
                     withTimeoutOrNull(timeout) {
-                        val address = geolocationManager.getAddressFromName(it.address)
+                         val address = geolocationManager.getLatLngFromAddress(it.address)
+                        //val address = geolocationManager.getAddressFromName(it.address)
                         if (address == null || currentLocation == null) {
                             Float.POSITIVE_INFINITY
                         } else {

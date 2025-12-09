@@ -31,10 +31,14 @@ import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModelFactory
 import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import android.telephony.PreciseDataConnectionState
 import androidx.annotation.RequiresApi
+import androidx.compose.runtime.mutableStateOf
 import java.util.UUID
 import androidx.core.content.edit
 import com.mintakaaaa.teamproject.helper.EmailScreenType
@@ -131,12 +135,14 @@ fun MainScreen(geolocationManager: GeolocationManager, db: AppDatabase) {
                 )
             }
             composable("bills") { BillsScreen(navController = navController, viewModel = viewModel, overdue = true) }
-            composable("portfolio") { PortfolioScreen(navController, viewModel, location, geolocationManager) }
+            composable("portfolio") { PortfolioScreen(navController, viewModel,
+                location, geolocationManager, isInternetAvailable(context)) }
             composable("dashboard") { DashboardScreen(navController, viewModel) }
             composable("settings") { SettingsScreen(navController, viewModel, backupViewModel) }
 
             //Property screens
-            composable("addProperty") { AddPropertyScreen(navController, viewModel, geolocationManager, location) }
+            composable("addProperty") { AddPropertyScreen(navController, viewModel,
+                geolocationManager, location, isInternetAvailable(context)) }
             composable("propertyDetails/{propertyId}") { backStackEntry ->
                 val propertyId =
                     backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
@@ -146,11 +152,13 @@ fun MainScreen(geolocationManager: GeolocationManager, db: AppDatabase) {
                         propertyId = propertyId,
                         viewModel = viewModel,
                         navController = navController,
-                        geolocationManager
+                        geolocationManager,
+                        isInternetAvailable(context)
                     )
                 }
             }
-            composable("addProperty") { AddPropertyScreen(navController,viewModel, geolocationManager, location) }
+            composable("addProperty") { AddPropertyScreen(navController,viewModel,
+                geolocationManager, location, isInternetAvailable(context)) }
             composable("editProperty/{propertyId}") { backStackEntry ->
                 val propertyId =
                     backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
@@ -160,7 +168,8 @@ fun MainScreen(geolocationManager: GeolocationManager, db: AppDatabase) {
                         navController = navController,
                         viewModel = viewModel,
                         geolocationManager = geolocationManager,
-                        location = location
+                        location = location,
+                        isInternetAvailable(context)
                     )
                 }
             }
@@ -321,4 +330,38 @@ fun createBackupNotificationChannel(context: Context) {
     }
     val manager = context.getSystemService(NotificationManager::class.java)
     manager.createNotificationChannel(channel)
+}
+
+/*
+    TODO: Need to monitor performance of this and determine if it is impacting performance.
+
+        -the whole function is getting passed into the screens to ensure the user doesn't have
+            to refresh to update internet status, but this might be causing slowdown - need to find
+            out!!
+ */
+private fun isInternetAvailable(context: Context): Boolean {
+    var result = false
+    val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        val networkCapabilities = connectivityManager.activeNetwork ?: return false
+        val actNw = connectivityManager.getNetworkCapabilities(networkCapabilities) ?: return false
+        result = when {
+            actNw.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> true
+            actNw.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> true
+            actNw.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> true
+            else -> false
+        }
+    } else {
+        connectivityManager.run {
+            connectivityManager.activeNetworkInfo?.run {
+                result = when (type) {
+                    ConnectivityManager.TYPE_WIFI -> true
+                    ConnectivityManager.TYPE_MOBILE -> true
+                    ConnectivityManager.TYPE_ETHERNET -> true
+                    else -> false
+                }
+            }
+        }
+    }
+    return result
 }
