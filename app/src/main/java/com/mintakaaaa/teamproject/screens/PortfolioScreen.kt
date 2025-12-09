@@ -556,7 +556,7 @@ fun PortfolioScreen(
                         if (location != null) {
                             try {
                                 val propertyAddress =
-                                    geoManager.getAddressFromName(property.address)
+                                    geoManager.getLatLngFromAddress(property.address)
                                 if (propertyAddress != null) {
                                     val propertyLocation = Location("").apply {
                                         latitude = propertyAddress.latitude
@@ -569,6 +569,8 @@ fun PortfolioScreen(
                                     } else {
                                         "${"%.1f".format(distanceKm)}km"
                                     }
+                                } else {
+                                    distanceText = "Unknown"
                                 }
                             } catch (e: Exception) {
                                 distanceText = null
