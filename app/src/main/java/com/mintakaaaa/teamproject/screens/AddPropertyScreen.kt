@@ -54,7 +54,8 @@ fun AddPropertyScreen(
     navController: NavHostController,
     viewModel: LandlordViewModel,
     geolocationManager: GeolocationManager,
-    location: Location?
+    location: Location?,
+    internet: Boolean
 ) {
     var address by rememberSaveable { mutableStateOf("") }
     var name by rememberSaveable { mutableStateOf("") }
@@ -63,7 +64,14 @@ fun AddPropertyScreen(
     var hiddenMap by remember {mutableStateOf(true)}
     val userAddress by geolocationManager.address.collectAsState(null)
 
+    val enabledButtonColours = listOf(Color(0xFF193371), Color.White)
+    val disabledButtonColours = listOf(Color(0xFF787E94), Color.DarkGray)
+
+    var buttonColour by remember {mutableStateOf(enabledButtonColours)}
+
     var showInvalidAddressDialog by remember {mutableStateOf(false)}
+    var showNoWIFIDialog by remember {mutableStateOf(false)}
+    var showNoWIFIAddressWarningDialog by remember {mutableStateOf(false)}
 
     val context = LocalContext.current
 
@@ -152,6 +160,14 @@ fun AddPropertyScreen(
         }
     }
 
+    LaunchedEffect(internet) {
+        if (internet) {
+            buttonColour = enabledButtonColours
+        } else {
+            buttonColour = disabledButtonColours
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -198,12 +214,18 @@ fun AddPropertyScreen(
                     ) {
                         Button(
                             onClick = {
-                                address  = userAddress?.getAddressLine(0) ?: ""
+                                if (internet) {
+                                    if (userAddress != null) {
+                                        address  = userAddress?.getAddressLine(0) ?: ""
+                                    }
+                                } else {
+                                    showNoWIFIDialog = true
+                                }
                             },
                             shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF193371),
-                                contentColor = Color.White
+                                containerColor = buttonColour[0],
+                                contentColor = buttonColour[1]
                             ),
                             elevation = ButtonDefaults.buttonElevation(
                                 defaultElevation = 6.dp,
@@ -309,18 +331,27 @@ fun AddPropertyScreen(
                         ) {
                             OutlinedButton(
                                 onClick = {
-                                    if (geolocationManager.getAddressFromLatLng(
-                                            cameraPositionState.position.target) != null) {
-                                        address = geolocationManager.getAddressFromLatLng(
-                                            cameraPositionState.position.target)?.
-                                        getAddressLine(0) ?: ""
+                                    if (internet) {
+                                        try {
+                                            if (geolocationManager.getAddressFromLatLng(
+                                                    cameraPositionState.position.target) != null
+                                            ) {
+                                                address = geolocationManager.getAddressFromLatLng(
+                                                    cameraPositionState.position.target)?.
+                                                getAddressLine(0) ?: ""
+                                            }
+                                        } catch (e: Exception) {
+                                            showNoWIFIDialog = true
+                                        }
+                                    } else {
+                                        showNoWIFIDialog = true
                                     }
 
                                 },
                                 shape = RoundedCornerShape(5.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color(0xFF193371),
-                                    contentColor = Color.White
+                                    containerColor = buttonColour[0],
+                                    contentColor = buttonColour[1]
                                 ),
                                 elevation = ButtonDefaults.buttonElevation(
                                     defaultElevation = 6.dp,
@@ -404,7 +435,13 @@ fun AddPropertyScreen(
                         // Add Button
                         Button(
                             onClick = {
-                                if (geolocationManager.getLatLngFromAddress(address) == null) {
+                                if (!internet) {
+                                    if (address.isNotEmpty()) {
+                                        showNoWIFIAddressWarningDialog = true
+                                    } else {
+                                        showInvalidAddressDialog = true
+                                    }
+                                } else if (geolocationManager.getLatLngFromAddress(address) == null) {
                                     // Alert user
                                     showInvalidAddressDialog = true
                                 } else if (address.isNotEmpty()) {
@@ -460,6 +497,71 @@ fun AddPropertyScreen(
                                 Text("Okay")
                             }
                         },
+                    )
+                }
+                // No connection dialog
+                if (showNoWIFIDialog) {
+                    AlertDialog(
+                        onDismissRequest = { showNoWIFIDialog = false },
+                        title = { Text("No Connection") },
+                        text = {
+                            Text("This feature cannot be used due to lack of a connection. Please reconnect to a network and try again.")
+                        },
+                        confirmButton = {
+                            Button(
+                                onClick = {
+                                    showNoWIFIDialog = false
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color(0xFF29DA41)
+                                )
+                            ) {
+                                Text("Okay")
+                            }
+                        },
+                    )
+                }
+                if (showNoWIFIAddressWarningDialog) {
+                    AlertDialog(
+                        onDismissRequest = { showNoWIFIAddressWarningDialog = false },
+                        title = { Text("Connection warning") },
+                        text = {
+                            Text("Due to a lack of internet connection, the address " +
+                                    "cannot be verified. If you continue, it shall be reverified " +
+                                    "when a connection is gained and you may have to change it " +
+                                    "if the address is found to be invalid. \n\n" +
+                                    "Continue with this address?")
+                        },
+                        confirmButton = {
+                            Button(
+                                onClick = {
+                                    showNoWIFIAddressWarningDialog = false
+                                    val property = Property(
+                                        address = address,
+                                        name = name,
+                                        directions = directions,
+                                        propertyImageUri = propertyImageUri
+                                    )
+                                    viewModel.insertProperty(property)
+                                    navController.popBackStack()
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color(0xFF29DA41)
+                                )
+                            ) {
+                                Text("Save property")
+                            }
+                        },
+                        dismissButton = {
+                            OutlinedButton(
+                                onClick = { showNoWIFIAddressWarningDialog = false },
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    contentColor = Color(0xFF193371)
+                                )
+                            ) {
+                                Text("Cancel")
+                            }
+                        }
                     )
                 }
             }

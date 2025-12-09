@@ -1,5 +1,6 @@
 package com.mintakaaaa.teamproject.screens
 
+import android.R
 import android.location.Location
 import android.util.Log
 import android.view.MotionEvent
@@ -89,7 +90,8 @@ fun PortfolioScreen(
     navController: NavHostController,
     viewModel: LandlordViewModel,
     location: Location?,
-    geoManager: GeolocationManager
+    geoManager: GeolocationManager,
+    internet: Boolean
 ) {
     val coroutineScope = rememberCoroutineScope()
 
@@ -217,6 +219,14 @@ fun PortfolioScreen(
             propertyLocations.add(geoManager.getLatLngFromAddress(property.address))
         }
         println(propertyLocations)
+    }
+
+    LaunchedEffect(internet) {
+        if (!internet) {
+            isMapLoaded = true
+        } else {
+            isMapLoaded = false
+        }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -384,132 +394,140 @@ fun PortfolioScreen(
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier
                 )
+                if (!internet) {
+                    Text(
+                        text = "WARNING: Internet connection lost. Please regain connection"+
+                                    " to ensure proper map functionality.",
+                        fontSize = 16.sp,
+                        color = Color(0xFFB60D0D),
+                        modifier = Modifier
+                    )
+                }
                 Box()
                 {
                     //If the map should be visible, display it
-                    if (!hiddenMap) {
-                        GoogleMap (
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .height(300.dp)
-                                .pointerInteropFilter(
-                                    //Allows the column to stop scrolling when the map is touched
-                                    //  Necessary to move the map properly
-                                    onTouchEvent = {
-                                        when (it.action) {
-                                            MotionEvent.ACTION_DOWN -> {
-                                                columnScrollingEnabled = false
-                                                false
-                                            } else -> {
-                                            true
-                                        }
-                                        }
+                    GoogleMap (
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .height(300.dp)
+                            .pointerInteropFilter(
+                                //Allows the column to stop scrolling when the map is touched
+                                //  Necessary to move the map properly
+                                onTouchEvent = {
+                                    when (it.action) {
+                                        MotionEvent.ACTION_DOWN -> {
+                                            columnScrollingEnabled = false
+                                            false
+                                        } else -> {
+                                        true
                                     }
-                                ),
-                            cameraPositionState = cameraPositionState,
-
-                            properties = MapProperties(
-                                // Map display type: NORMAL, SATELLITE, TERRAIN, HYBRID
-                                mapType = mapType,
-
-                                // Show user's current location dot
-                                isMyLocationEnabled = isMyLocationEnabled,
-
-                                // Show real-time traffic information
-                                isTrafficEnabled = isTrafficEnabled,
-
-                                // Enable indoor maps for malls, airports, etc.
-                                isIndoorEnabled = isIndoorEnabled,
-
-                                // Zoom level constraints
-                                minZoomPreference = minZoomPreference,
-                                maxZoomPreference = maxZoomPreference,
-
-                                // Restrict camera movement to specific bounds
-                                latLngBoundsForCameraTarget = null, // LatLngBounds for area restriction
-                            ),
-
-                            onMyLocationButtonClick = {
-                                coroutineScope.launch {
-                                    cameraPositionState.animate(
-                                        CameraUpdateFactory.newLatLngZoom(latLngPos, 15f)
-                                    )
+                                    }
                                 }
+                            ),
+                        cameraPositionState = cameraPositionState,
+
+                        properties = MapProperties(
+                            // Map display type: NORMAL, SATELLITE, TERRAIN, HYBRID
+                            mapType = mapType,
+
+                            // Show user's current location dot
+                            isMyLocationEnabled = isMyLocationEnabled,
+
+                            // Show real-time traffic information
+                            isTrafficEnabled = isTrafficEnabled,
+
+                            // Enable indoor maps for malls, airports, etc.
+                            isIndoorEnabled = isIndoorEnabled,
+
+                            // Zoom level constraints
+                            minZoomPreference = minZoomPreference,
+                            maxZoomPreference = maxZoomPreference,
+
+                            // Restrict camera movement to specific bounds
+                            latLngBoundsForCameraTarget = null, // LatLngBounds for area restriction
+                        ),
+
+                        onMyLocationButtonClick = {
+                            coroutineScope.launch {
+                                cameraPositionState.animate(
+                                    CameraUpdateFactory.newLatLngZoom(latLngPos, 15f)
+                                )
+                            }
 //                                cameraPositionState.move(
 //                                    CameraUpdateFactory.newLatLngZoom(latLngPos, 15f)
 //                                )
-                                true
-                            },
+                            true
+                        },
 
-                            onMapLoaded = {isMapLoaded = true}
+                        onMapLoaded = {isMapLoaded = true}
 
-                            ) {
-                            // Moves camera to start position once finally obtained, since
-                            //  it can sometimes be obtained after the composable has loaded initially
-                            if (startLocationGained == false) {
-                                if (latLngPos != null) {
-                                    cameraPositionState.move(
-                                        CameraUpdateFactory.newLatLngZoom(
-                                            LatLng(
-                                                latLngPos.latitude,
-                                                latLngPos.longitude
-                                            ),
-                                            12f
-                                        )
+                        ) {
+                        // Moves camera to start position once finally obtained, since
+                        //  it can sometimes be obtained after the composable has loaded initially
+                        if (startLocationGained == false) {
+                            if (latLngPos != null) {
+                                cameraPositionState.move(
+                                    CameraUpdateFactory.newLatLngZoom(
+                                        LatLng(
+                                            latLngPos.latitude,
+                                            latLngPos.longitude
+                                        ),
+                                        12f
                                     )
-                                    startLocationGained = true
+                                )
+                                startLocationGained = true
+                            }
+                        }
+                        propertyLocations.forEachIndexed { index, position ->
+                            if (position != null) {
+                                var position = LatLng(
+                                    position?.latitude ?: 0.0,
+                                    position?.longitude ?: 0.0
+                                )
+
+                                var addressTitle = ""
+                                var name = ""
+                                if (properties != listOf<Property>()) {
+                                    addressTitle = initProperties[index].address
+                                    name = initProperties[index].name
+                                }
+                                if (name == "") {
+                                    Marker(
+                                        state = MarkerState(position = position),
+                                        title = addressTitle,
+
+                                        // All marker attributes
+                                        alpha = 1.0f,                    // Transparency (0.0 - 1.0)
+                                        anchor = Offset(
+                                            0.5f,
+                                            1.0f
+                                        ),     // Anchor point (bottom center)
+                                        flat = false,                    // Lies flat against map surface
+                                        visible = true,                  // Visibility
+                                        zIndex = index.toFloat(),        // Stack order
+
+                                    )
+                                } else {
+                                    Marker(
+                                        state = MarkerState(position = position),
+                                        snippet = name,
+                                        title = addressTitle,
+
+                                        // All marker attributes
+                                        alpha = 1.0f,                    // Transparency (0.0 - 1.0)
+                                        anchor = Offset(
+                                            0.5f,
+                                            1.0f
+                                        ),     // Anchor point (bottom center)
+                                        flat = false,                    // Lies flat against map surface
+                                        visible = true,                  // Visibility
+                                        zIndex = index.toFloat(),        // Stack order
+
+                                    )
                                 }
                             }
-                            propertyLocations.forEachIndexed { index, position ->
-                                if (position != null) {
-                                    var position = LatLng(
-                                        position?.latitude ?: 0.0,
-                                        position?.longitude ?: 0.0
-                                    )
-
-                                    var addressTitle = ""
-                                    var name = ""
-                                    if (properties != listOf<Property>()) {
-                                        addressTitle = initProperties[index].address
-                                        name = initProperties[index].name
-                                    }
-                                    if (name == "") {
-                                        Marker(
-                                            state = MarkerState(position = position),
-                                            title = addressTitle,
-
-                                            // All marker attributes
-                                            alpha = 1.0f,                    // Transparency (0.0 - 1.0)
-                                            anchor = Offset(
-                                                0.5f,
-                                                1.0f
-                                            ),     // Anchor point (bottom center)
-                                            flat = false,                    // Lies flat against map surface
-                                            visible = true,                  // Visibility
-                                            zIndex = index.toFloat(),        // Stack order
-
-                                        )
-                                    } else {
-                                        Marker(
-                                            state = MarkerState(position = position),
-                                            snippet = name,
-                                            title = addressTitle,
-
-                                            // All marker attributes
-                                            alpha = 1.0f,                    // Transparency (0.0 - 1.0)
-                                            anchor = Offset(0.5f, 1.0f),     // Anchor point (bottom center)
-                                            flat = false,                    // Lies flat against map surface
-                                            visible = true,                  // Visibility
-                                            zIndex = index.toFloat(),        // Stack order
-
-                                        )
-                                    }
-                                }
-                            }
-
                         }
                     }
-
                 }
                 searchedProperties.forEach { property ->
                     val tenants by viewModel.getTenantsOfProperty(property.propertyId)
