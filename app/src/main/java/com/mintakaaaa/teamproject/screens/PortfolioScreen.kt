@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -114,6 +115,8 @@ fun PortfolioScreen(
     val currentLocation by geoManager.location.collectAsState(null)
     var sort by remember { mutableStateOf(true)}
 
+    var showInvalidAddressDialog by remember {mutableStateOf(false)}
+
     //val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val initProperties by remember {viewModel.allProperties}.collectAsState(initial = listOf())
@@ -141,6 +144,7 @@ fun PortfolioScreen(
     }
 
     var propertyLocations = remember {mutableListOf<LatLng?>()}
+    var invalidAddresses = remember {mutableListOf<String>()}
 
     var isMapLoaded by remember { mutableStateOf(false) }
     var areCardsLoaded by remember {mutableStateOf(false)}
@@ -216,7 +220,12 @@ fun PortfolioScreen(
     }
     LaunchedEffect(properties.isNotEmpty()) {
         for (property in properties) {
-            propertyLocations.add(geoManager.getLatLngFromAddress(property.address))
+            val addressCoords = geoManager.getLatLngFromAddress(property.address)
+            if (addressCoords == null && internet) {
+                showInvalidAddressDialog = true
+                invalidAddresses.add(property.address)
+            }
+            propertyLocations.add(addressCoords)
         }
         println(propertyLocations)
     }
@@ -225,7 +234,7 @@ fun PortfolioScreen(
         if (!internet) {
             isMapLoaded = true
         } else {
-            isMapLoaded = false
+
         }
     }
 
@@ -617,6 +626,32 @@ fun PortfolioScreen(
                 Icon(Icons.Default.Add, contentDescription = "Add")
             }
 
+            if (showInvalidAddressDialog) {
+                AlertDialog(
+                    onDismissRequest = { showInvalidAddressDialog = false },
+                    title = { Text("Invalid Addresses detected") },
+                    text = {
+                        Text("WARNING: Invalid addresses have been detected. These are: \n\n" +
+                                "${generateInvalidAddressText(invalidAddresses)}" +
+                                "\n These will " +
+                                "have a labelled distance of 'Unknown'. Please remedy as soon " +
+                                "as possible.")
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                showInvalidAddressDialog = false
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF29DA41)
+                            )
+                        ) {
+                            Text("Okay")
+                        }
+                    },
+                )
+            }
+
 //        FloatingActionButton(
 //            onClick = { navController.navigate("tenantDetails/${3L}") },
 //            containerColor = Color(0xFF193371),
@@ -625,5 +660,13 @@ fun PortfolioScreen(
 //                .align(Alignment)
 //        )
     }
+}
+
+private fun generateInvalidAddressText(addressList: MutableList<String>) : String {
+    var addresses = ""
+    for (address in addressList) {
+        addresses += " -$address \n"
+    }
+    return addresses
 }
 

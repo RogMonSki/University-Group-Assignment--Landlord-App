@@ -324,6 +324,13 @@ fun createBackupNotificationChannel(context: Context) {
     manager.createNotificationChannel(channel)
 }
 
+/*
+    TODO: Need to monitor performance of this and determine if it is impacting performance.
+
+        -the whole function is getting passed into the screens to ensure the user doesn't have
+            to refresh to update internet status, but this might be causing slowdown - need to find
+            out!!
+ */
 private fun isInternetAvailable(context: Context): Boolean {
     var result = false
     val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
