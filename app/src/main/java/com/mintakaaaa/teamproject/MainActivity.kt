@@ -122,7 +122,15 @@ fun MainScreen(geolocationManager: GeolocationManager, db: AppDatabase) {
             modifier = Modifier.padding(paddingValues)
         ) {
             //Main bottom nav screens
-            composable("bills") { BillsScreen(navController, viewModel) }
+            composable("bills/{overdue}") { backStackEntry ->
+                val overdue = backStackEntry.arguments?.getString("overdue")?.toBooleanStrictOrNull() ?: true
+                BillsScreen(
+                    navController = navController,
+                    viewModel = viewModel,
+                    overdue = overdue
+                )
+            }
+            composable("bills") { BillsScreen(navController = navController, viewModel = viewModel, overdue = true) }
             composable("portfolio") { PortfolioScreen(navController, viewModel, location, geolocationManager) }
             composable("dashboard") { DashboardScreen(navController, viewModel) }
             composable("settings") { SettingsScreen(navController, viewModel, backupViewModel) }

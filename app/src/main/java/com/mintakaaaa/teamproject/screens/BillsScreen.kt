@@ -39,7 +39,7 @@ import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
-fun BillsScreen(navController: NavHostController, viewModel: LandlordViewModel) {
+fun BillsScreen(navController: NavHostController, viewModel: LandlordViewModel, overdue: Boolean) {
     val bills by viewModel.allBills.collectAsState(initial = emptyList())
     val timeNowMs = System.currentTimeMillis()
 
@@ -65,7 +65,7 @@ fun BillsScreen(navController: NavHostController, viewModel: LandlordViewModel) 
         it.dueDate < timeNowMs && it.amountPaid < it.amountDue
     }
 
-    var viewingOverdue by remember {mutableStateOf(true)}
+    var viewingOverdue by remember {mutableStateOf(overdue)}
     Column {
         MenuHeader("Bills")
         // What do we want to filter by?
