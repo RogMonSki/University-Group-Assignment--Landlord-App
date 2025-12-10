@@ -131,10 +131,12 @@ fun MainScreen(geolocationManager: GeolocationManager, db: AppDatabase) {
                 BillsScreen(
                     navController = navController,
                     viewModel = viewModel,
-                    overdue = overdue
+                    overdue = overdue,
+                    due = !overdue,
+                    past = false
                 )
             }
-            composable("bills") { BillsScreen(navController = navController, viewModel = viewModel, overdue = true) }
+            composable("bills") { BillsScreen(navController = navController, viewModel = viewModel, overdue = true, past = true, due = true) }
             composable("portfolio") { PortfolioScreen(navController, viewModel,
                 location, geolocationManager, isInternetAvailable(context)) }
             composable("dashboard") { DashboardScreen(navController, viewModel) }
