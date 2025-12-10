@@ -309,92 +309,93 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                                 )
                             }
                         }
-                        Spacer(Modifier.height(20.dp))
-                        Text(
-                            text = "Tenant Payments",
-                            color = Color(0xFF333333),
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        tenants.forEach { tenant ->
-                            Spacer(Modifier.height(10.dp))
-                            Card(
-                                colors = CardDefaults.cardColors(containerColor = Color.White),
-                                modifier = Modifier.fillMaxWidth(),
-                                elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
-                            ) {
-                                Column(Modifier.padding(10.dp)) {
-                                    val tenantBill by viewModel.getTenantBill(tenant.tenantId, billID).collectAsState(null)
-                                    var tenantAmountPaid by remember(tenantBill) { mutableStateOf(tenantBill?.amountPaid ?: 0.0) }
-                                    val tenantShare = due.value / tenants.size
-                                    var textFieldValue by remember(tenantBill) { mutableStateOf(String.format("%.2f", tenantAmountPaid)) }
-                                    val isFullyPaid = tenantAmountPaid >= tenantShare
+                        if (tenants.isNotEmpty()) {
+                            Spacer(Modifier.height(20.dp))
+                            Text(
+                                text = "Tenant Payments",
+                                color = Color(0xFF333333),
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            tenants.forEach { tenant ->
+                                Spacer(Modifier.height(10.dp))
+                                Card(
+                                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                                    modifier = Modifier.fillMaxWidth(),
+                                    elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
+                                ) {
+                                    Column(Modifier.padding(10.dp)) {
+                                        val tenantBill by viewModel.getTenantBill(tenant.tenantId, billID).collectAsState(null)
+                                        var tenantAmountPaid by remember(tenantBill) { mutableStateOf(tenantBill?.amountPaid ?: 0.0) }
+                                        val tenantShare = due.value / tenants.size
+                                        var textFieldValue by remember(tenantBill) { mutableStateOf(String.format("%.2f", tenantAmountPaid)) }
+                                        val isFullyPaid = tenantAmountPaid >= tenantShare
 
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(tenant.fullName + " has paid ")
-                                        Spacer(Modifier.weight(1f))
-                                        OutlinedTextField(
-                                            placeholder = @Composable { Text("100.00", color = Color.LightGray) },
-                                            value = textFieldValue,
-                                            prefix = { Text("£") },
-                                            onValueChange = { textFieldValue = it },
-                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                            modifier = Modifier.width(100.dp),
-                                            singleLine = true
-                                        )
-                                        Text(" / " + String.format("£%.2f", tenantShare))
-                                    }
-                                    Spacer(Modifier.height(5.dp))
-                                    Button(
-                                        onClick = {
-                                            val amount = textFieldValue.toDoubleOrNull() ?: 0.0
-                                            viewModel.setTenantBillAmountPaid(
-                                                tenant.tenantId,
-                                                billID,
-                                                amount,
-                                                tenantShare
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(tenant.fullName + " has paid ")
+                                            Spacer(Modifier.weight(1f))
+                                            OutlinedTextField(
+                                                placeholder = @Composable { Text("100.00", color = Color.LightGray) },
+                                                value = textFieldValue,
+                                                prefix = { Text("£") },
+                                                onValueChange = { textFieldValue = it },
+                                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                                modifier = Modifier.width(100.dp),
+                                                singleLine = true
                                             )
-                                        }, shape = RoundedCornerShape(5.dp),
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = Color(0xFF193371),
-                                            contentColor = Color.White
-                                        ),
-                                        elevation = ButtonDefaults.buttonElevation(
-                                            defaultElevation = 6.dp,
-                                            pressedElevation = 10.dp
-                                        ),
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        Text(
-                                            text = "Update amount",
-                                            modifier = Modifier.padding(start = 4.dp)
-                                        )
-                                    }
-//
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text("Full amount paid?")
-                                        Spacer(Modifier.weight(1f))
-                                        Switch(
-                                            checked = isFullyPaid,
-                                            onCheckedChange = { checked ->
-                                                val amount = if (checked) tenantShare else 0.0
-                                                textFieldValue = "%.2f".format(amount)
+                                            Text(" / " + String.format("£%.2f", tenantShare))
+                                        }
+                                        Spacer(Modifier.height(5.dp))
+                                        Button(
+                                            onClick = {
+                                                val amount = textFieldValue.toDoubleOrNull() ?: 0.0
                                                 viewModel.setTenantBillAmountPaid(
-                                                    tenant.tenantId, billID,
-                                                    amount, tenantShare
+                                                    tenant.tenantId,
+                                                    billID,
+                                                    amount,
+                                                    tenantShare
                                                 )
-                                            },
-                                            colors = SwitchDefaults.colors(
-                                                checkedThumbColor = Color(0xFF193371),
-                                                checkedTrackColor = Color(0xFFC4C9D0)
+                                            }, shape = RoundedCornerShape(5.dp),
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = Color(0xFF193371),
+                                                contentColor = Color.White
+                                            ),
+                                            elevation = ButtonDefaults.buttonElevation(
+                                                defaultElevation = 6.dp,
+                                                pressedElevation = 10.dp
+                                            ),
+                                            modifier = Modifier.fillMaxWidth()
+                                        ) {
+                                            Text(
+                                                text = "Update amount",
+                                                modifier = Modifier.padding(start = 4.dp)
                                             )
-                                        )
+                                        }
+//
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text("Full amount paid?")
+                                            Spacer(Modifier.weight(1f))
+                                            Switch(
+                                                checked = isFullyPaid,
+                                                onCheckedChange = { checked ->
+                                                    val amount = if (checked) tenantShare else 0.0
+                                                    textFieldValue = "%.2f".format(amount)
+                                                    viewModel.setTenantBillAmountPaid(
+                                                        tenant.tenantId, billID,
+                                                        amount, tenantShare
+                                                    )
+                                                },
+                                                colors = SwitchDefaults.colors(
+                                                    checkedThumbColor = Color(0xFF193371),
+                                                    checkedTrackColor = Color(0xFFC4C9D0)
+                                                )
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
                     }
-
                 }
             }
         }
