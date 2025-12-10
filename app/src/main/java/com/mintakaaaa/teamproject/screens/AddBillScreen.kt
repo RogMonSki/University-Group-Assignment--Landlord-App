@@ -3,19 +3,15 @@ package com.mintakaaaa.teamproject.screens
 import android.content.Intent
 import android.icu.text.SimpleDateFormat
 import android.net.Uri
-import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -56,7 +52,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -65,18 +60,19 @@ import coil.compose.AsyncImage
 import com.mintakaaaa.teamproject.data.model.Bill
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.flowOf
 import java.util.Calendar
-import kotlin.coroutines.coroutineContext
 
 
 @OptIn(ExperimentalMaterial3Api::class)
-
 @Composable
-fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavHostController) {
+fun AddBillScreen(propertyId: Long?, viewModel: LandlordViewModel, navController: NavHostController) {
     val provider = rememberSaveable { mutableStateOf("") }
     val address = rememberSaveable { mutableStateOf<Long?>(null)}
-    val property by viewModel.getPropertyById(propertyId).collectAsState(initial = null)
+    val property by (
+            if (propertyId != null) viewModel.getPropertyById(propertyId)
+            else flowOf(null)
+            ).collectAsState(initial = null)
     val addressName = rememberSaveable { mutableStateOf("") }
     val providerId = rememberSaveable { mutableLongStateOf(-1) }
     val rate = rememberSaveable { mutableStateOf(0.0) }
@@ -87,14 +83,13 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
     val context = LocalContext.current
     val repeatBill = rememberSaveable { mutableStateOf(true) }
 
-    LaunchedEffect(property) {
-        property?.let {
-            if (address.value == null) {
-                address.value = it.propertyId
-                addressName.value = it.address
-            }
+    LaunchedEffect(propertyId, property) {
+        if (propertyId != null && property != null) {
+            address.value = property!!.propertyId
+            addressName.value = property!!.address
         }
     }
+
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri: Uri? ->
@@ -183,11 +178,7 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                     Spacer(Modifier.padding(vertical = 10.dp))
 
                     Row {
-                        Text(
-                            text = "Property address",
-//                    color = Color.Black,
-                            fontSize = 15.sp
-                        )
+                        Text(text = "Property address", fontSize = 15.sp)
                     }
                     Row {
 
@@ -241,11 +232,7 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                     Spacer(Modifier.padding(vertical = 10.dp))
 
                     Row {
-                        Text(
-                            text = "Monthly Rate",
-//                    color = Color.Black,
-                            fontSize = 15.sp
-                        )
+                        Text(text = "Monthly Rate", fontSize = 15.sp)
                     }
                     Row {
 
@@ -332,16 +319,12 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                     }
 
                     Spacer(Modifier.padding(vertical = 10.dp))
-                    Row{
+                    Row(verticalAlignment = Alignment.CenterVertically){
                         Text("Repeat Bill?")
                         Spacer(Modifier.weight(1f))
-
                         Checkbox(
                             checked = repeatBill.value,
-                            onCheckedChange={
-                                repeatBill.value = it
-                            }
-
+                            onCheckedChange={ repeatBill.value = it }
                         )
                     }
 
@@ -403,7 +386,7 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                     var id : Long? = 0L
                     if(address.value != null){ id = address.value}
                     val tenants by viewModel.getTenantsOfProperty(id!!)
-                            .collectAsState(emptyList())
+                        .collectAsState(emptyList())
 
                     Spacer(Modifier.padding(vertical = 10.dp))
                     Row(

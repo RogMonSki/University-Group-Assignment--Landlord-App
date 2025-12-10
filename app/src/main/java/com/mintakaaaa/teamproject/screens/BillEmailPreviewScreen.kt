@@ -191,7 +191,7 @@ fun BillEmailPreviewScreen(
                                 .toTypedArray()
 
                             val intent = Intent(Intent.ACTION_SENDTO).apply {
-                                data = "mailto:".toUri() // email apps...
+                                data = "mailto:".toUri()
                                 putExtra(Intent.EXTRA_EMAIL, recipientEmails)
                                 putExtra(Intent.EXTRA_SUBJECT, eData?.subjectLine)
                                 putExtra(Intent.EXTRA_TEXT, emailBody)
@@ -202,10 +202,13 @@ fun BillEmailPreviewScreen(
                                 context.startActivity(intent)
                             }
                             else {
-                                Toast.makeText(context, "No email apps installed on device", Toast.LENGTH_LONG).show()
+                                Toast.makeText(context, "No email apps installed on device",
+                                    Toast.LENGTH_LONG).show()
                             }
 
-                            if (screenType == EmailScreenType.ISSUE_BILL) { viewModel.setBillIssued(billId, true) }
+                            if (screenType == EmailScreenType.ISSUE_BILL) {
+                                viewModel.setBillIssued(billId, true)
+                            }
                             viewModel.clearEmailPreview() //clear email preview and navigate
                             navController.navigate("bills") { popUpTo(0) { inclusive = true } }
                         },

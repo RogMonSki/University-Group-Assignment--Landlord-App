@@ -244,7 +244,7 @@ fun PortfolioScreen(
                 .fillMaxSize()
                 .background(Color(0xFFE8EBF4))
         ) {
-            MenuHeader("Property Portfolio")
+            MenuHeader("Properties")
 
             if (!isMapLoaded || !areCardsLoaded) {
                 androidx.compose.animation.AnimatedVisibility(
@@ -608,59 +608,42 @@ fun PortfolioScreen(
             }
         }
 
-                //Text("${user.userId}, email: ${user.emailText}")
+        FloatingActionButton(
+            onClick = { navController.navigate("addProperty") },
+            containerColor = Color(0xFF193371),
+            contentColor = Color.White,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp)
+        ) {
+            Icon(Icons.Default.Add, contentDescription = "Add")
+        }
 
-                /* PropertyCard(false)
-        PropertyCard(actionNeeded = true, expanded = true)
-        PropertyCard(false)
-        PropertyCard(false)
-        PropertyCard(false)
-        PropertyCard(false)*/
-
-            FloatingActionButton(
-                onClick = { navController.navigate("addProperty") },
-                containerColor = Color(0xFF193371),
-                contentColor = Color.White,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(16.dp)
-            ) {
-                Icon(Icons.Default.Add, contentDescription = "Add")
-            }
-
-            if (showInvalidAddressDialog) {
-                AlertDialog(
-                    onDismissRequest = { showInvalidAddressDialog = false },
-                    title = { Text("Invalid Addresses detected") },
-                    text = {
-                        Text("WARNING: Invalid addresses have been detected. These are: \n\n" +
-                                "${generateInvalidAddressText(invalidAddresses)}" +
-                                "\n These will " +
-                                "have a labelled distance of 'Unknown'. Please remedy as soon " +
-                                "as possible.")
-                    },
-                    confirmButton = {
-                        Button(
-                            onClick = {
-                                showInvalidAddressDialog = false
-                            },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF29DA41)
-                            )
-                        ) {
-                            Text("Okay")
-                        }
-                    },
-                )
-            }
-
-//        FloatingActionButton(
-//            onClick = { navController.navigate("tenantDetails/${3L}") },
-//            containerColor = Color(0xFF193371),
-//            contentColor = Color.White,,
-//            modifier = Modifier
-//                .align(Alignment)
-//        )
+        if (showInvalidAddressDialog) {
+            AlertDialog(
+                onDismissRequest = { showInvalidAddressDialog = false },
+                title = { Text("Invalid Addresses detected") },
+                text = {
+                    Text("WARNING: Invalid addresses have been detected. These are: \n\n" +
+                            "${generateInvalidAddressText(invalidAddresses)}" +
+                            "\n These will " +
+                            "have a labelled distance of 'Unknown'. Please remedy as soon " +
+                            "as possible.")
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            showInvalidAddressDialog = false
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF29DA41)
+                        )
+                    ) {
+                        Text("Okay")
+                    }
+                },
+            )
+        }
     }
 }
 
