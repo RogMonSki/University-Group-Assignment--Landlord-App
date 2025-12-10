@@ -275,13 +275,21 @@ fun MainScreen(geolocationManager: GeolocationManager, db: AppDatabase) {
                 val propertyId =
                     backStackEntry.arguments?.getString("propertyId")?.toLongOrNull()
                 if (propertyId != null) {
-                    AddBill(
+                    AddBillScreen(
                         propertyId = propertyId,
                         navController = navController,
                         viewModel = viewModel
                     )
                 }
             }
+            composable("addBill") { backStackEntry ->
+                AddBillScreen(
+                    propertyId = null,
+                    navController = navController,
+                    viewModel = viewModel
+                )
+            }
+
             composable("editBill/{billId}") { backStackEntry ->
                 val billId =
                     backStackEntry.arguments?.getString("billId")?.toLongOrNull()
