@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -22,9 +23,11 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -137,8 +140,18 @@ fun BillCard (
                 .fillMaxWidth()
                 .clickable { navController.navigate("viewBill/${billId.value}") }
         ) {
-            Row(modifier = Modifier.padding(8.dp),verticalAlignment = Alignment.CenterVertically){
+            Row(modifier = Modifier.padding(8.dp).fillMaxWidth(1f), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically){
                 Text(propertyName.value)
+                IconButton(
+                    onClick = { navController.navigate("editBill/${billId.value}") },
+                    modifier = Modifier.size(40.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Edit,
+                        contentDescription = "Edit",
+                        tint = Color.DarkGray
+                    )
+                }
             }
             Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if(amountDue.value - amountPaid.value > 0 && overdue > -7) {
@@ -224,47 +237,8 @@ fun BillCard (
                     Text("Payment due")
                     Text(getDate(dueDate.value, "dd/MM/yyyy"))
                 }
-                Row(verticalAlignment = Alignment.CenterVertically){
-                    Button(
-                        onClick = { navController.navigate("editBill/${billId.value}") }, shape = RoundedCornerShape(5.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF193371),
-                            contentColor = Color.White
-                        ),
-                        elevation = ButtonDefaults.buttonElevation(
-                            defaultElevation = 6.dp,
-                            pressedElevation = 10.dp
-                        ),
-                        modifier = Modifier
-                            .padding(top = 4.dp, start = 2.dp)
-
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Edit,
-                            contentDescription = "A",
-                            tint = Color.White
-                        )
-                        Text(text = "Edit Bill", modifier = Modifier.padding(start = 4.dp))
-                    }
-
-                    Spacer(Modifier.weight(1f))
-                    Text(text = "Tenants Paid")
-                    Spacer(modifier = Modifier.width(10.dp))
-                    var checked = amountDue.value <= amountPaid.value
-                    Switch(
-                        checked = checked,
-                        onCheckedChange = {
-                            checked = it
-                            viewModel.toggleTenantsBillPaid(billId.value, checked, amountDue.value, tenants.size)
-                        },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color(0xFF193371),
-                            checkedTrackColor = Color(0xFFC4C9D0)
-                        )
-                    )
-                }
-                if (bill?.issued == false) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (bill?.issued == false) {
                         Button(
                             onClick = {
                                 navController.navigate("emailBillCreator/issue/${bill?.billId}/${property?.propertyId}")
@@ -279,7 +253,7 @@ fun BillCard (
                                 pressedElevation = 10.dp
                             ),
                             modifier = Modifier
-                                .padding(top = 4.dp, start = 2.dp)
+                                .padding(top = 4.dp, start = 2.dp).weight(1f)
 
                         ) {
                             Icon(
@@ -289,27 +263,8 @@ fun BillCard (
                             )
                             Text(text = "Issue Bill", modifier = Modifier.padding(start = 4.dp))
                         }
-
-                        Spacer(Modifier.weight(1f))
-                        Text(text = "Landlord Paid")
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Switch(
-                            checked = landlordPaid.value,
-                            onCheckedChange = {
-                                landlordPaid.value = it
-                                val updatedBill = bill?.copy(landlordPaid = landlordPaid.value)
-                                viewModel.updateBill(updatedBill!!)
-                            },
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color(0xFF193371),
-                                checkedTrackColor = Color(0xFFC4C9D0)
-                            )
-                        )
                     }
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-//                    Spacer(Modifier.weight(1f))
-                    if (overdue > -3 && amountDue.value - amountPaid.value > 0) {
+                    else if (overdue > -3 && amountDue.value - amountPaid.value > 0) {
                         Button(
                             onClick = { navController.navigate("emailBillCreator/reminder/${bill?.billId}/${property?.propertyId}") }, shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
@@ -320,10 +275,7 @@ fun BillCard (
                                 defaultElevation = 6.dp,
                                 pressedElevation = 10.dp
                             ),
-                            modifier = Modifier
-                                .padding(top = 4.dp, end = 2.dp)
-                                .fillMaxWidth(0.5f)
-
+                            modifier = Modifier.padding(top = 4.dp, end = 2.dp).fillMaxWidth(0.5f)
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.Send,
@@ -331,14 +283,63 @@ fun BillCard (
                                 tint = Color.White
                             )
                             Text(text = "Send reminder", modifier = Modifier.padding(start = 4.dp))
-
+                        }
+                        TextButton(
+                            onClick = {
+                                navController.navigate("emailBillCreator/issue/${bill?.billId}/${property?.propertyId}")
+                            },
+                            modifier = Modifier.padding(top = 4.dp).weight(1f)
+                        ) {
+                            Text(text = "Re-issue Bill", modifier = Modifier.padding(start = 4.dp))
                         }
                     }
-
-
-
                 }
 
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                    elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
+                ) {
+                    Column(Modifier.padding(10.dp)) {
+                        Text(text = "Payment Status", fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically){
+                            Switch(
+                                checked = landlordPaid.value,
+                                onCheckedChange = {
+                                    landlordPaid.value = it
+                                    val updatedBill = bill?.copy(landlordPaid = landlordPaid.value)
+                                    viewModel.updateBill(updatedBill!!)
+                                },
+                                colors = SwitchDefaults.colors(
+                                    checkedThumbColor = Color(0xFF193371),
+                                    checkedTrackColor = Color(0xFFC4C9D0)
+                                )
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(text = "Landlord Paid")
+                            Spacer(Modifier.weight(1f))
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (tenants.isNotEmpty()) {
+                                var checked = amountDue.value <= amountPaid.value
+                                Switch(
+                                    checked = checked,
+                                    onCheckedChange = {
+                                        checked = it
+                                        viewModel.toggleTenantsBillPaid(billId.value, checked, amountDue.value, tenants.size)
+                                    },
+                                    colors = SwitchDefaults.colors(
+                                        checkedThumbColor = Color(0xFF193371),
+                                        checkedTrackColor = Color(0xFFC4C9D0)
+                                    )
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(text = "Tenants Paid")
+                            }
+                            Spacer(Modifier.weight(1f))
+                        }
+                    }
+                }
             }
         }
     }
