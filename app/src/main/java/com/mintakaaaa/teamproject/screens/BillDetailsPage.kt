@@ -28,6 +28,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
@@ -252,61 +253,12 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                             ) {
                                 Text(text = "Back", color = Color(0xFF193371), modifier = Modifier.padding(start = 4.dp))
                             }
-//                    delete button
-                            Button(
-                                onClick = { showDeleteDialog = true },
-                                shape = RoundedCornerShape(5.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color(0xFFDC3545),
-                                    contentColor = Color.White
-                                ),
-                                elevation = ButtonDefaults.buttonElevation(
-                                    defaultElevation = 6.dp,
-                                    pressedElevation = 10.dp
-                                ),
-                                modifier = Modifier.fillMaxWidth(1f)
+                            OutlinedButton(
+                                onClick = { navController.navigate("propertyDetails/${property?.propertyId}") },
+                                modifier = Modifier.fillMaxWidth(1f),
+                                shape = RoundedCornerShape(5.dp)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Delete,
-                                    contentDescription = "Delete",
-                                    tint = Color.White
-                                )
-                                Text(text = "Delete", modifier = Modifier.padding(start = 4.dp))
-                            }
-                            if (showDeleteDialog) {
-                                AlertDialog(
-                                    onDismissRequest = { showDeleteDialog = false },
-                                    title = { Text("Delete Bill") },
-                                    text = {
-                                        Text("Are you sure you want to delete this bill? This action cannot be undone.")
-                                    },
-                                    confirmButton = {
-                                        Button(
-                                            onClick = {
-                                                bill?.let {
-                                                    viewModel.deleteBill(it)
-                                                    showDeleteDialog = false
-                                                    navController.popBackStack()
-                                                }
-                                            },
-                                            colors = ButtonDefaults.buttonColors(
-                                                containerColor = Color(0xFFDC3545)
-                                            )
-                                        ) {
-                                            Text("Delete")
-                                        }
-                                    },
-                                    dismissButton = {
-                                        OutlinedButton(
-                                            onClick = { showDeleteDialog = false },
-                                            colors = ButtonDefaults.outlinedButtonColors(
-                                                contentColor = Color(0xFF193371)
-                                            )
-                                        ) {
-                                            Text("Cancel")
-                                        }
-                                    }
-                                )
+                                Text(text = "To property", color = Color(0xFF193371), modifier = Modifier.padding(start = 4.dp))
                             }
                         }
                         if (tenants.isNotEmpty()) {
@@ -394,6 +346,65 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                                     }
                                 }
                             }
+                        }
+
+                        Spacer(Modifier.height(20.dp))
+                        HorizontalDivider(Modifier.height(2.dp))
+                        Spacer(Modifier.height(20.dp))
+                        Button(
+                            onClick = { showDeleteDialog = true },
+                            shape = RoundedCornerShape(5.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFDC3545),
+                                contentColor = Color.White
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(
+                                defaultElevation = 6.dp,
+                                pressedElevation = 10.dp
+                            ),
+                            modifier = Modifier.fillMaxWidth(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Delete,
+                                contentDescription = "Delete",
+                                tint = Color.White
+                            )
+                            Text(text = "Delete", modifier = Modifier.padding(start = 4.dp))
+                        }
+                        if (showDeleteDialog) {
+                            AlertDialog(
+                                onDismissRequest = { showDeleteDialog = false },
+                                title = { Text("Delete Bill") },
+                                text = {
+                                    Text("Are you sure you want to delete this bill? This action cannot be undone.")
+                                },
+                                confirmButton = {
+                                    Button(
+                                        onClick = {
+                                            bill?.let {
+                                                viewModel.deleteBill(it)
+                                                showDeleteDialog = false
+                                                navController.popBackStack()
+                                            }
+                                        },
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = Color(0xFFDC3545)
+                                        )
+                                    ) {
+                                        Text("Delete")
+                                    }
+                                },
+                                dismissButton = {
+                                    OutlinedButton(
+                                        onClick = { showDeleteDialog = false },
+                                        colors = ButtonDefaults.outlinedButtonColors(
+                                            contentColor = Color(0xFF193371)
+                                        )
+                                    ) {
+                                        Text("Cancel")
+                                    }
+                                }
+                            )
                         }
                     }
                 }
