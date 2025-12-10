@@ -78,7 +78,7 @@ fun BillEmailPreviewScreen(
             This is a message letting you know the bill displayed in the subject of this email has been issued to you.
             Please see bill details and payment instructions below.
 
-            Amount due: £${eData?.amountDue}
+            Amount due: ${eData?.amountDue}
                     
             Due date: ${eData?.dueDate}
                     

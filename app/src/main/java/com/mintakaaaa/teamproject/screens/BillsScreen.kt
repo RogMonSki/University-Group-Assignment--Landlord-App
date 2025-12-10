@@ -17,6 +17,7 @@ import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.FilterAlt
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -39,12 +40,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import androidx.room.util.TableInfo
 import com.mintakaaaa.teamproject.ui.components.BillCard
 import com.mintakaaaa.teamproject.ui.components.MenuHeader
 import com.mintakaaaa.teamproject.viewmodels.LandlordViewModel
 
 @Composable
-fun BillsScreen(navController: NavHostController, viewModel: LandlordViewModel, overdue: Boolean) {
+fun BillsScreen(navController: NavHostController, viewModel: LandlordViewModel, overdue: Boolean, due: Boolean, past: Boolean) {
     val bills by viewModel.allBills.collectAsState(initial = emptyList())
     val timeNowMs = System.currentTimeMillis()
 
@@ -52,6 +54,7 @@ fun BillsScreen(navController: NavHostController, viewModel: LandlordViewModel, 
     var selectedFeature by remember { mutableIntStateOf(0) }
     var sortingAscended by remember { mutableStateOf(false) }
     var featuresDropdownExtended by remember { mutableStateOf(false) }
+    var filterDropdown by remember { mutableStateOf(false) }
 
     val billsSorted by when (selectedFeature) {
         0 -> {
@@ -71,7 +74,8 @@ fun BillsScreen(navController: NavHostController, viewModel: LandlordViewModel, 
     }
 
     var viewingOverdue by remember {mutableStateOf(overdue)}
-
+    var viewingpastbills by remember { mutableStateOf(past) }
+    var viewingduebills by remember { mutableStateOf(due) }
     Box(Modifier.fillMaxWidth(1f)) {
 
         Column(Modifier.fillMaxSize(1f)) {
@@ -145,36 +149,113 @@ fun BillsScreen(navController: NavHostController, viewModel: LandlordViewModel, 
                         tint = Color.White
                     )
                 }
-
                 Spacer(Modifier.weight(1f))
-
-                Text("View overdue bills?")
-                Checkbox(checked = viewingOverdue, onCheckedChange = {
-                    viewingOverdue = it
-                })
+                Column {
+                    Button(
+                        onClick = {
+                            filterDropdown = true
+                        },
+                        shape = RoundedCornerShape(5.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF193371),
+                            contentColor = Color.White
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(
+                            defaultElevation = 6.dp,
+                            pressedElevation = 10.dp
+                        ),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                        modifier = Modifier.padding(top = 5.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.FilterAlt,
+                            contentDescription = "Filter",
+                            tint = Color(0xFFFFFFFF)
+                        )
+                        Text(text = "Filter", modifier = Modifier.padding(start = 4.dp))
+                    }
+                    DropdownMenu(
+                        expanded = filterDropdown,
+                        onDismissRequest = { filterDropdown = false },
+                        shape = RoundedCornerShape(5.dp)
+                    ) {
+                        Row(modifier = Modifier.padding(5.dp)) {
+                            Text("Overdue bills")
+                            Spacer(Modifier.weight(1f))
+                            Checkbox(checked = viewingOverdue, onCheckedChange = {
+                                viewingOverdue = it
+                            })
+                        }
+                        Row(modifier = Modifier.padding(5.dp)) {
+                            Text("Past bills")
+                            Spacer(Modifier.weight(1f))
+                            Checkbox(checked = viewingpastbills, onCheckedChange = {
+                                viewingpastbills = it
+                            })
+                        }
+                        Row(modifier = Modifier.padding(5.dp)) {
+                            Text("Bills due this month")
+                            Spacer(Modifier.weight(1f))
+                            Checkbox(checked = viewingduebills, onCheckedChange = {
+                                viewingduebills = it
+                            })
+                        }
+                    }
+                }
             }
 
-            Column(modifier = Modifier
-                .padding(10.dp)
-                .verticalScroll(rememberScrollState())) {
+            Column(
+                modifier = Modifier
+                    .padding(10.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
                 Column {
-                    if(viewingOverdue) {
+                    if (viewingOverdue) {
                         Row {
-                            Text(text = "Overdue bills", color = Color(0xFF333333), fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 10.dp))
+                            Text(
+                                text = "Overdue bills",
+                                color = Color(0xFF333333),
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(vertical = 10.dp)
+                            )
                         }
                         overdueBills.forEach { bill ->
-                            if(bill.amountDue > bill.amountPaid) {
+                            if (bill.amountDue > bill.amountPaid) {
                                 BillCard(bill.billId, viewModel, navController)
                                 Spacer(Modifier.padding(vertical = 4.dp))
                             }
                         }
                     }
-                    else {
+                    if (viewingduebills) {
                         Row {
-                            Text(text = "All bills", color = Color(0xFF333333), fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 10.dp))
+                            Text(
+                                text = "All bills",
+                                color = Color(0xFF333333),
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(vertical = 10.dp)
+                            )
                         }
                         billsSorted.forEach { bill ->
-                            if(bill.amountDue > bill.amountPaid) {
+                            if (bill.amountDue > bill.amountPaid) {
+                                BillCard(bill.billId, viewModel, navController)
+                                Spacer(Modifier.padding(vertical = 4.dp))
+                            }
+                        }
+                    }
+                    if (viewingpastbills) {
+                        Row {
+                            Text(
+                                text = "Past bills",
+                                color = Color(0xFF333333),
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(vertical = 10.dp)
+                            )
+                        }
+                        billsSorted.forEach { bill ->
+                            if (bill.amountDue <= bill.amountPaid) {
                                 BillCard(bill.billId, viewModel, navController)
                                 Spacer(Modifier.padding(vertical = 4.dp))
                             }
@@ -182,9 +263,7 @@ fun BillsScreen(navController: NavHostController, viewModel: LandlordViewModel, 
                     }
                 }
             }
-
         }
-
         FloatingActionButton(
             onClick = { navController.navigate("addBill") },
             containerColor = Color(0xFF193371),

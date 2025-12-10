@@ -105,7 +105,7 @@ fun DashboardScreen(navController: NavHostController, viewModel: LandlordViewMod
                     Color(0xFF611A1A),
                     "Overdue bills",
                     overdueBills.toString(),
-                    onKPIClick = { navController.navigate("bills") }
+                    onKPIClick = { navController.navigate("bills/${true}") }
                 )
                 Spacer(Modifier.width(10.dp))
                 KPICard(

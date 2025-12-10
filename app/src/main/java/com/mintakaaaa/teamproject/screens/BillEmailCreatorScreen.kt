@@ -63,7 +63,7 @@ fun BillEmailCreatorScreen(
     LaunchedEffect(bill, property, billCompany) {
         if (bill != null && property != null && billCompany != null) {
             subjectLineText = "${property!!.name} bill: ${billCompany!!.companyName}"
-            amountDueText = "${bill!!.amountDue - bill!!.amountPaid}"
+            amountDueText = String.format("£%.2f",bill!!.amountDue - bill!!.amountPaid)
             Log.d("ABC", bill!!.dueDate.toString())
         }
     }
