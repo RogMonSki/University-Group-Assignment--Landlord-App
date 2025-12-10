@@ -217,7 +217,7 @@ fun PropertyDetailsScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
                     .padding(10.dp)
-                    .height(500.dp)
+                    .height(if (bills.isEmpty()) 0.dp else 500.dp)
                     .verticalScroll(rememberScrollState())
             ) {
                 // for every bill in property, generate...
