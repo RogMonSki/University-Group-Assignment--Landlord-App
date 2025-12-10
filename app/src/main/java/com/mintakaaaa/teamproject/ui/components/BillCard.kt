@@ -290,7 +290,7 @@ fun BillCard (
                             },
                             modifier = Modifier.padding(top = 4.dp).weight(1f)
                         ) {
-                            Text(text = "Re-issue Bill", modifier = Modifier.padding(start = 4.dp))
+                            Text(text = "Re-issue Bill", color = Color(0xFF193371), modifier = Modifier.padding(start = 4.dp))
                         }
                     }
                 }

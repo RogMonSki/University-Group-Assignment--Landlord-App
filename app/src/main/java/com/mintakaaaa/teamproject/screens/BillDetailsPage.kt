@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,12 +29,14 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -121,20 +124,27 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
             ) {
-                Log.d("A", bill.toString())
                 Card(
                     colors = CardDefaults.cardColors(containerColor = Color.White),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(10.dp),
-                    elevation = CardDefaults.elevatedCardElevation(
-                        defaultElevation = 3.dp
-                    ),
+                    modifier = Modifier.fillMaxWidth().padding(10.dp),
+                    elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
                 ) {
                     Column(Modifier.padding(10.dp)) {
-                        Column {
-                            Text("Property address", fontWeight = FontWeight.Bold)
-                            Text(address.value)
+                        Row(modifier = Modifier.fillMaxWidth(1f), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically){
+                            Column {
+                                Text("Property address", fontWeight = FontWeight.Bold)
+                                Text(address.value)
+                            }
+                            IconButton(
+                                onClick = { navController.navigate("editBill/${billID}") },
+                                modifier = Modifier.size(40.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Edit,
+                                    contentDescription = "Edit",
+                                    tint = Color.DarkGray
+                                )
+                            }
                         }
                         Spacer(Modifier.height(10.dp))
                         Row(
@@ -223,53 +233,24 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                             Text(text = "Update amount", modifier = Modifier.padding(start = 4.dp))
                         }
                         if (notes.value != null && notes.value != "") {
-                            Spacer(modifier = Modifier.height(16.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
                             Row {
                                 Text("Notes: \n" + notes.value)
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(20.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
 
-                        Button(
-                            onClick = { navController.navigate("editBill/${billID}") },
-                            shape = RoundedCornerShape(5.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF193371),
-                                contentColor = Color.White
-                            ),
-                            elevation = ButtonDefaults.buttonElevation(
-                                defaultElevation = 6.dp,
-                                pressedElevation = 10.dp
-                            ),
-                            modifier = Modifier.fillMaxWidth(1f)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Edit,
-                                contentDescription = "Edit",
-                                tint = Color.White
-                            )
-                            Text(text = "Edit", modifier = Modifier.padding(start = 4.dp))
-                        }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Button(
+                            TextButton(
                                 onClick = { navController.popBackStack() },
-                                shape = RoundedCornerShape(5.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color(0xFF193371),
-                                    contentColor = Color.White
-                                ),
-                                elevation = ButtonDefaults.buttonElevation(
-                                    defaultElevation = 6.dp,
-                                    pressedElevation = 10.dp
-                                ),
                                 modifier = Modifier.fillMaxWidth(0.5f)
                             ) {
-                                Text(text = "Back", modifier = Modifier.padding(start = 4.dp))
+                                Text(text = "Back", color = Color(0xFF193371), modifier = Modifier.padding(start = 4.dp))
                             }
 //                    delete button
                             Button(
