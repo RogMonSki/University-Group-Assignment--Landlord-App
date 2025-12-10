@@ -12,7 +12,7 @@ sealed class BottomNavItem(
     object Portfolio : BottomNavItem(
         "portfolio",
         Icons.Default.Apartment,
-        "Portfolio"
+        "Properties"
     )
     object Bills : BottomNavItem(
         "bills",

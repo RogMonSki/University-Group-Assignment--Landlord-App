@@ -332,16 +332,12 @@ fun AddBill(propertyId : Long, viewModel: LandlordViewModel, navController: NavH
                     }
 
                     Spacer(Modifier.padding(vertical = 10.dp))
-                    Row{
+                    Row(verticalAlignment = Alignment.CenterVertically){
                         Text("Repeat Bill?")
                         Spacer(Modifier.weight(1f))
-
                         Checkbox(
                             checked = repeatBill.value,
-                            onCheckedChange={
-                                repeatBill.value = it
-                            }
-
+                            onCheckedChange={ repeatBill.value = it }
                         )
                     }
 

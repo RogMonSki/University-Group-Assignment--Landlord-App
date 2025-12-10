@@ -244,7 +244,7 @@ fun PortfolioScreen(
                 .fillMaxSize()
                 .background(Color(0xFFE8EBF4))
         ) {
-            MenuHeader("Property Portfolio")
+            MenuHeader("Properties")
 
             if (!isMapLoaded || !areCardsLoaded) {
                 androidx.compose.animation.AnimatedVisibility(

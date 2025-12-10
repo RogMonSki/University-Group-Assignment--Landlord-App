@@ -369,7 +369,7 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
                         }
                     }
                     Spacer(Modifier.padding(vertical = 10.dp))
-                    Row{
+                    Row(verticalAlignment = Alignment.CenterVertically){
                         Text("Repeat Bill?")
                         Spacer(Modifier.weight(1f))
 
