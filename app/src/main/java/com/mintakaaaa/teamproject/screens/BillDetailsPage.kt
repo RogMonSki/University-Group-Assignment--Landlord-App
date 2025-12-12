@@ -173,7 +173,7 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                                     Spacer(modifier = Modifier.height(16.dp))
                                     AsyncImage(
                                         model = uri,
-                                        contentDescription = "Selected property image",
+                                        contentDescription = "Selected Bill image",
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .height(400.dp)

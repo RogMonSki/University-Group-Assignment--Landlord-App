@@ -399,7 +399,7 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
                     }
                     Spacer(Modifier.padding(vertical = 10.dp))
                     Row {
-                        Text("Property Image (optional)")
+                        Text("Bill Image (optional)")
                         Spacer(modifier = Modifier.height(8.dp))
                     }
                     Row {
@@ -436,7 +436,7 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
                         Spacer(modifier = Modifier.height(8.dp))
                         AsyncImage(
                             model = uri,
-                            contentDescription = "Selected property image",
+                            contentDescription = "Selected Bill image",
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(200.dp)
