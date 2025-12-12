@@ -59,6 +59,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInteropFilter
@@ -95,6 +96,7 @@ fun EditPropertyScreen(
     //val location by geolocationManager.location.collectAsState(null)
     var hiddenMap by remember {mutableStateOf(true)}
     var markerLocation by remember {mutableStateOf(null)}
+    var coords by rememberSaveable {mutableStateOf(LatLng(0.0,0.0))}
 
     val enabledButtonColours = listOf(Color(0xFF193371), Color.White)
     val disabledButtonColours = listOf(Color(0xFF787E94), Color.DarkGray)
@@ -191,6 +193,7 @@ fun EditPropertyScreen(
             name = it.name
             directions = it.directions
             propertyImageUri = it.propertyImageUri
+            coords = LatLng(it.latitude, it.longitude)
             // todo: other properties
         }
 
@@ -198,10 +201,8 @@ fun EditPropertyScreen(
     }
 
     LaunchedEffect(internet) {
-        if (internet) {
-            buttonColour = enabledButtonColours
-        } else {
-            buttonColour = disabledButtonColours
+        if (!internet) {
+            showNoWIFIDialog = true
         }
     }
     Column(
@@ -244,6 +245,18 @@ fun EditPropertyScreen(
                     )
                     Spacer(modifier = Modifier.height(16.dp))
 
+                    OutlinedTextField(
+                        value = "$coords",
+                        onValueChange = {},
+                        label = { Text("Coordinate Location (Not Editable)") },
+                        enabled = false,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            disabledTextColor = disabledButtonColours[1]
+                        )
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+
                     // these buttons are dummy for now
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -257,8 +270,8 @@ fun EditPropertyScreen(
                                             userAddress?.getAddressLine(0) ?: property!!.address
                                     }
                                 } else {
-                                    showNoWIFIDialog = true
                                 }
+                                coords = latLngPos
                             },
                             shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
@@ -376,22 +389,17 @@ fun EditPropertyScreen(
                                 onClick = {
                                     if (internet) {
                                         try {
-                                            if (geolocationManager.getAddressFromLatLng(
-                                                    cameraPositionState.position.target
-                                                ) != null && property != null
+                                            val temp_address = geolocationManager.getAddressFromLatLng(
+                                                cameraPositionState.position.target)
+                                            if (temp_address != null && property != null
                                             ) {
                                                 displayedAddress =
-                                                    geolocationManager.getAddressFromLatLng(
-                                                        cameraPositionState.position.target
-                                                    )?.getAddressLine(0) ?: property!!.address
+                                                    temp_address.getAddressLine(0)
                                             }
-                                        } catch (e: Exception) {
-                                            showNoWIFIDialog = true
-                                        }
+                                        } catch (e: Exception) {}
                                     } else {
-                                        showNoWIFIDialog = true
                                     }
-
+                                    coords = cameraPositionState.position.target
                                 },
                                 shape = RoundedCornerShape(5.dp),
                                 colors = ButtonDefaults.buttonColors(
@@ -512,7 +520,9 @@ fun EditPropertyScreen(
                                             address = displayedAddress,
                                             name = name,
                                             directions = directions,
-                                            propertyImageUri = propertyImageUri
+                                            propertyImageUri = propertyImageUri,
+                                            latitude = coords.latitude,
+                                            longitude = coords.longitude
                                         )
                                         viewModel.updateProperty(updatedProperty)
                                         navController.popBackStack()
@@ -609,7 +619,10 @@ fun EditPropertyScreen(
                             onDismissRequest = { showNoWIFIDialog = false },
                             title = { Text("No Connection") },
                             text = {
-                                Text("This feature cannot be used due to lack of a connection. Please reconnect to a network and try again.")
+                                Text("WARNING: No connection could be found. \n\n" +
+                                        "Geolocation features can still be used and the map " +
+                                        "may be used if recently connected to the internet, however " +
+                                        "the property address will need to be manually entered by you.")
                             },
                             confirmButton = {
                                 Button(
@@ -651,12 +664,12 @@ fun EditPropertyScreen(
                     if (showNoWIFIAddressWarningDialog) {
                         AlertDialog(
                             onDismissRequest = { showNoWIFIAddressWarningDialog = false },
-                            title = { Text("Connection warning") },
+                            title = { Text("Address alert") },
                             text = {
                                 Text("Due to a lack of internet connection, the address " +
                                         "cannot be verified. If you continue, it shall be reverified " +
-                                        "when a connection is gained and you may have to change it " +
-                                        "if the address is found to be invalid. \n\n" +
+                                        "when a connection is gained and you may be prompted to change it. " +
+                                        "\n\n" +
                                         "Continue with this address?")
                             },
                             confirmButton = {
@@ -668,7 +681,9 @@ fun EditPropertyScreen(
                                                 address = displayedAddress,
                                                 name = name,
                                                 directions = directions,
-                                                propertyImageUri = propertyImageUri
+                                                propertyImageUri = propertyImageUri,
+                                                latitude = coords.latitude,
+                                                longitude = coords.longitude
                                             )
                                             viewModel.updateProperty(updatedProperty)
                                             navController.popBackStack()

@@ -24,8 +24,11 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -58,6 +61,7 @@ fun AddPropertyScreen(
     internet: Boolean
 ) {
     var address by rememberSaveable { mutableStateOf("") }
+    var coords by rememberSaveable {mutableStateOf(LatLng(0.0,0.0))}
     var name by rememberSaveable { mutableStateOf("") }
     var directions by rememberSaveable { mutableStateOf("") }
     var propertyImageUri by rememberSaveable { mutableStateOf<String?>(null) }
@@ -160,13 +164,13 @@ fun AddPropertyScreen(
         }
     }
 
-    LaunchedEffect(internet) {
-        if (internet) {
-            buttonColour = enabledButtonColours
-        } else {
-            buttonColour = disabledButtonColours
-        }
-    }
+//    LaunchedEffect(internet) {
+//        if (internet) {
+//            buttonColour = enabledButtonColours
+//        } else {
+//            buttonColour = disabledButtonColours
+//        }
+//    }
 
     Column(
         modifier = Modifier
@@ -202,9 +206,21 @@ fun AddPropertyScreen(
 
                     OutlinedTextField(
                         value = address,
-                        onValueChange = { address = it },
+                        onValueChange = {address = it},
                         label = { Text("Address") },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    OutlinedTextField(
+                        value = "$coords",
+                        onValueChange = {},
+                        label = { Text("Coordinate Location (Not Editable)") },
+                        enabled = false,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            disabledTextColor = disabledButtonColours[1]
+                        )
                     )
                     Spacer(modifier = Modifier.height(16.dp))
 
@@ -221,6 +237,7 @@ fun AddPropertyScreen(
                                 } else {
                                     showNoWIFIDialog = true
                                 }
+                                coords = latLngPos
                             },
                             shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
@@ -333,18 +350,16 @@ fun AddPropertyScreen(
                                 onClick = {
                                     if (internet) {
                                         try {
-                                            if (geolocationManager.getAddressFromLatLng(
-                                                    cameraPositionState.position.target) != null
+                                            val temp_address = geolocationManager.getAddressFromLatLng(
+                                                cameraPositionState.position.target)
+                                            if (temp_address != null
                                             ) {
-                                                address = geolocationManager.getAddressFromLatLng(
-                                                    cameraPositionState.position.target)?.
-                                                getAddressLine(0) ?: ""
+                                                address = temp_address.getAddressLine(0)
                                             }
-                                        } catch (e: Exception) {
-                                            showNoWIFIDialog = true
-                                        }
+                                        } catch (e: Exception) {}
+                                        coords = cameraPositionState.position.target
                                     } else {
-                                        showNoWIFIDialog = true
+                                        coords = cameraPositionState.position.target
                                     }
 
                                 },
@@ -449,7 +464,9 @@ fun AddPropertyScreen(
                                         address = address,
                                         name = name,
                                         directions = directions,
-                                        propertyImageUri = propertyImageUri
+                                        propertyImageUri = propertyImageUri,
+                                        latitude = coords.latitude,
+                                        longitude = coords.longitude
                                     )
                                     viewModel.insertProperty(property)
                                     navController.popBackStack()
@@ -540,7 +557,9 @@ fun AddPropertyScreen(
                                         address = address,
                                         name = name,
                                         directions = directions,
-                                        propertyImageUri = propertyImageUri
+                                        propertyImageUri = propertyImageUri,
+                                        latitude = coords.latitude,
+                                        longitude = coords.longitude
                                     )
                                     viewModel.insertProperty(property)
                                     navController.popBackStack()

@@ -2,12 +2,15 @@ package com.mintakaaaa.teamproject.data.model
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.google.android.gms.maps.model.LatLng
 
 @Entity
 data class Property (
     // We only declare these two as the other important values will be stored in their own tables
     // connected via foreign keys (so as to keep in accordance with 3NF)
     var address: String,
+    var latitude: Double  = 0.0,
+    var longitude: Double  = 0.0,
     // Could have two different values for address and name
     var name: String = "",
     // Primary key last so that we don't need to specify it on creation

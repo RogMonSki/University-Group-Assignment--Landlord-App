@@ -24,7 +24,7 @@ class GeolocationManager(mainActivity: Activity, private val registry: ActivityR
     : DefaultLifecycleObserver {
 
     // Force an update if the latest location is more than two minutes old
-    var maxAllowedAge: Long = 1200
+    var maxAllowedAge: Long = 12000
     // Updating once every 10 seconds seems cheap enough...
     var locationPeriod: Long = 10000
     // Allow 30 seconds for the expensive location update

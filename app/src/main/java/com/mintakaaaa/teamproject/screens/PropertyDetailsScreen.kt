@@ -342,7 +342,6 @@ fun PropertyDetailsScreen(
                                                 columnScrollingEnabled = false
                                                 false
                                             }
-
                                             else -> {
                                                 true
                                             }
