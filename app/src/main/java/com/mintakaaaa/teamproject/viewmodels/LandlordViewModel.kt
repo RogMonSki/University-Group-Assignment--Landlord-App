@@ -19,6 +19,7 @@ import com.mintakaaaa.teamproject.data.model.Tenant
 import com.mintakaaaa.teamproject.data.model.User
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -267,6 +268,19 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
 
     fun getBillCompaniesOfProperty(propertyId: Long): Flow<List<BillCompany>> =
         repository.getBillCompaniesOfProperty(propertyId)
+
+    fun getPropertySuppliers(property: Property): Flow<List<BillCompany>> {
+        val ids = if (property.supplierIds.isNotEmpty()) {
+            property.supplierIds.split(",").mapNotNull { it.toLongOrNull() }
+        } else {
+            emptyList()
+        }
+        return if (ids.isNotEmpty()) {
+            repository.getBillCompaniesByIds(ids)
+        } else {
+            flowOf(emptyList())
+        }
+    }
 
     fun insertBillCompany(billCompany: BillCompany) {
         viewModelScope.launch { repository.insertBillCompany(billCompany) }

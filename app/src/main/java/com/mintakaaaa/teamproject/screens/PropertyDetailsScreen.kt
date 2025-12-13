@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.room.util.getColumnIndex
+import kotlinx.coroutines.flow.flowOf
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
@@ -100,7 +101,8 @@ fun PropertyDetailsScreen(
     val uriHandler = LocalUriHandler.current
 
     val tenants by viewModel.getTenantsOfProperty(propertyId).collectAsState(initial = emptyList())
-    val billCompanies by viewModel.getBillCompaniesOfProperty(propertyId).collectAsState(initial = emptyList())
+    val billCompanies by (property?.let { viewModel.getPropertySuppliers(it) }
+        ?: flowOf(emptyList())).collectAsState(initial = emptyList())
     val bills by viewModel.getPropertyBills(propertyId).collectAsState(initial = emptyList())
 
     // ---MAP---

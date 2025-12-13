@@ -5,7 +5,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -16,14 +18,19 @@ import android.location.Location
 import android.view.MotionEvent
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddPhotoAlternate
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
@@ -61,8 +68,11 @@ fun AddPropertyScreen(
     var name by rememberSaveable { mutableStateOf("") }
     var directions by rememberSaveable { mutableStateOf("") }
     var propertyImageUri by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedSupplierIds by rememberSaveable { mutableStateOf(setOf<Long>()) }
+    var expandedSupplierDropdown by remember { mutableStateOf(false) }
     var hiddenMap by remember {mutableStateOf(true)}
     val userAddress by geolocationManager.address.collectAsState(null)
+    val allSuppliers by viewModel.allBillCompanies.collectAsState(initial = emptyList())
 
     val enabledButtonColours = listOf(Color(0xFF193371), Color.White)
     val disabledButtonColours = listOf(Color(0xFF787E94), Color.DarkGray)
@@ -374,6 +384,74 @@ fun AddPropertyScreen(
 
                     Spacer(modifier = Modifier.height(16.dp))
 
+                    Text("Utility Suppliers")
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Box {
+                        OutlinedTextField(
+                            value = if (selectedSupplierIds.isEmpty()) {
+                                ""
+                            } else {
+                                allSuppliers.filter { selectedSupplierIds.contains(it.billCompanyId) }
+                                    .joinToString(", ") { it.companyName }
+                            },
+                            onValueChange = {},
+                            placeholder = { Text("Select Suppliers", color = Color.DarkGray) },
+                            readOnly = true,
+                            enabled = false,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { expandedSupplierDropdown = true },
+                            trailingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.ArrowDropDown,
+                                    contentDescription = "Dropdown"
+                                )
+                            },
+                            colors = OutlinedTextFieldDefaults.colors(
+                                disabledBorderColor = Color.Black,
+                                disabledLabelColor = Color.Black,
+                                disabledTextColor = Color.Black,
+                                disabledPlaceholderColor = Color.DarkGray
+                            )
+                        )
+
+                        DropdownMenu(
+                            expanded = expandedSupplierDropdown,
+                            onDismissRequest = { expandedSupplierDropdown = false },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            allSuppliers.forEach { supplier ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                                        ) {
+                                            Checkbox(
+                                                checked = selectedSupplierIds.contains(supplier.billCompanyId),
+                                                onCheckedChange = null
+                                            )
+                                            Text(
+                                                text = "${supplier.companyName} (${supplier.billType})",
+                                                modifier = Modifier.padding(start = 8.dp)
+                                            )
+                                        }
+                                    },
+                                    onClick = {
+                                        selectedSupplierIds = if (selectedSupplierIds.contains(supplier.billCompanyId)) {
+                                            selectedSupplierIds - supplier.billCompanyId
+                                        } else {
+                                            selectedSupplierIds + supplier.billCompanyId
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
                     Text("Property Image (optional)")
                     Spacer(modifier = Modifier.height(8.dp))
 
@@ -449,7 +527,8 @@ fun AddPropertyScreen(
                                         address = address,
                                         name = name,
                                         directions = directions,
-                                        propertyImageUri = propertyImageUri
+                                        propertyImageUri = propertyImageUri,
+                                        supplierIds = selectedSupplierIds.joinToString(",")
                                     )
                                     viewModel.insertProperty(property)
                                     navController.popBackStack()
@@ -540,7 +619,8 @@ fun AddPropertyScreen(
                                         address = address,
                                         name = name,
                                         directions = directions,
-                                        propertyImageUri = propertyImageUri
+                                        propertyImageUri = propertyImageUri,
+                                        supplierIds = selectedSupplierIds.joinToString(",")
                                     )
                                     viewModel.insertProperty(property)
                                     navController.popBackStack()
