@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.google.android.gms.maps.model.LatLng
 import com.mintakaaaa.teamproject.GeolocationManager
 import com.mintakaaaa.teamproject.Repository
 import com.mintakaaaa.teamproject.data.model.Bill
@@ -110,17 +111,17 @@ class LandlordViewModel(private val repository: Repository): ViewModel() {
             var sorted = it.sortedBy {
                 runBlocking {
                     withTimeoutOrNull(timeout) {
-                         val address = geolocationManager.getLatLngFromAddress(it.address)
+                        //val address = geolocationManager.getLatLngFromAddress(it.address)
                         //val address = geolocationManager.getAddressFromName(it.address)
-                        if (address == null || currentLocation == null) {
+                        if ((it.longitude == 0.0 && it.latitude == 0.0) || currentLocation == null) {
                             Float.POSITIVE_INFINITY
                         } else {
                             val results: FloatArray = floatArrayOf(0.0f)
                             Location.distanceBetween(
                                 currentLocation!!.latitude,
                                 currentLocation!!.longitude,
-                                address!!.latitude,
-                                address!!.longitude,
+                                it.latitude,
+                                it.longitude,
                                 results
                             )
                             results[0]

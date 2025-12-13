@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -15,6 +16,8 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -30,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import com.mintakaaaa.teamproject.R
 import com.mintakaaaa.teamproject.data.model.Property
 import coil.compose.AsyncImage
+import com.google.android.gms.maps.model.LatLng
 
 
 @Composable
@@ -42,6 +46,7 @@ fun PropertyCard(
     outstandingBalance: Double = 0.0,
     overdueBillsCount: Int = 0,
     distanceToUser: String? = null,
+    addressMistmatch: Boolean = false,
     onToggleExpand: () -> Unit = {},
     onClick: () -> Unit = {},
     onLoad: () -> Unit = {}
@@ -49,6 +54,8 @@ fun PropertyCard(
     // for now im just making it all the same...
     // other params also will need changing like action needed...
 ) {
+    val enabledButtonColours = listOf(Color(0xFF193371), Color.White)
+
     Card(colors = CardDefaults.cardColors(containerColor = Color.White), modifier = Modifier
         .fillMaxWidth(),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp)
@@ -80,6 +87,10 @@ fun PropertyCard(
             }
 
             Column(modifier = Modifier.weight(1f)) {
+                if (addressMistmatch) {
+                    Text(text = "Address/co-ordinate mismatch detected. Please click here to select an address:",
+                        color = Color(0xFFE42222))
+                }
                 Text(text = buildString {
                     if (property.name.isNotEmpty() == true) {
                         append(property.name)

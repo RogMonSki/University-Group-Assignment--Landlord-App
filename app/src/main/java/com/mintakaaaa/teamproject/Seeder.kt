@@ -24,24 +24,14 @@ class Seeder(private val db: AppDatabase) {
                 )
             )
 
-            val propertyId = seedPropertyWithTenants(
-                db.propertyDAO(),
-                db.tenantDAO()
-            )
 
-            seedBillsForProperty(
-                propertyId,
-                db.billCompanyDAO(),
-                db.billDAO(),
-                db.tenantBillDAO(),
-                db.tenantDAO()
-            )
         }
     }
 
 
     private suspend fun seedPropertyWithTenants(propertyDao: PropertyDAO, tenantDao: TenantDAO): Long {
-        val propertyId = propertyDao.insertProperty(Property(address = "1 Pisgah House Road", name = "cool house"))
+        val propertyId = propertyDao.insertProperty(Property(address = "1 Pisgah House Road",
+            name = "cool house", latitude = 53.379258, longitude = -1.502270))
 
         tenantDao.insertTenant(
             Tenant(

@@ -1,6 +1,7 @@
 package com.mintakaaaa.teamproject.screens
 
 import android.R
+import android.icu.text.DecimalFormat
 import android.location.Location
 import android.util.Log
 import android.view.MotionEvent
@@ -117,6 +118,9 @@ fun PortfolioScreen(
 
     var showInvalidAddressDialog by remember {mutableStateOf(false)}
 
+    val timeoutLimit by remember {mutableStateOf(5)}
+    var iterations by remember {mutableStateOf(0)}
+
     //val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val initProperties by remember {viewModel.allProperties}.collectAsState(initial = listOf())
@@ -175,6 +179,8 @@ fun PortfolioScreen(
     val minZoomPreference = 2f
     val maxZoomPreference = 20f
 
+    val rounding = DecimalFormat("#.###")
+
     // Set as remember as otherwise it would be reset to false every
     //  update, making it useless
     var startLocationGained by remember { mutableStateOf(false) }
@@ -220,14 +226,19 @@ fun PortfolioScreen(
     }
     LaunchedEffect(properties.isNotEmpty()) {
         for (property in properties) {
-            val addressCoords = geoManager.getLatLngFromAddress(property.address)
-            if (addressCoords == null && internet) {
-                showInvalidAddressDialog = true
-                invalidAddresses.add(property.address)
+            val propertyLatLng = LatLng(property.latitude, property.longitude)
+            if (internet) {
+                val addressCoords = geoManager.getLatLngFromAddress(property.address)
+                if (addressCoords == null ||
+                    rounding.format(addressCoords.latitude) != rounding.format(propertyLatLng.latitude)
+                    || rounding.format(addressCoords.longitude) != rounding.format(propertyLatLng.longitude)
+                ) {
+                    showInvalidAddressDialog = true
+                    invalidAddresses.add(property.address)
+                }
             }
-            propertyLocations.add(addressCoords)
+            propertyLocations.add(propertyLatLng)
         }
-        println(propertyLocations)
     }
 
     LaunchedEffect(internet) {
@@ -236,6 +247,13 @@ fun PortfolioScreen(
         } else {
 
         }
+    }
+
+    if (iterations <= timeoutLimit) {
+        if (iterations == timeoutLimit) {
+            areCardsLoaded = true
+        }
+        iterations += 1
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -489,11 +507,7 @@ fun PortfolioScreen(
                         }
                         propertyLocations.forEachIndexed { index, position ->
                             if (position != null) {
-                                var position = LatLng(
-                                    position?.latitude ?: 0.0,
-                                    position?.longitude ?: 0.0
-                                )
-
+                                println(position)
                                 var addressTitle = ""
                                 var name = ""
                                 if (properties != listOf<Property>()) {
@@ -550,17 +564,17 @@ fun PortfolioScreen(
                         it.dueDate < currentTime && it.amountPaid < it.amountDue
                     }
 
+                    val mismatch = property.address in invalidAddresses
+
                     // Calculate distance to property
                     var distanceText by remember { mutableStateOf<String?>(null) }
                     LaunchedEffect(location, property.address) {
                         if (location != null) {
                             try {
-                                val propertyAddress =
-                                    geoManager.getLatLngFromAddress(property.address)
-                                if (propertyAddress != null) {
+                                if (property.latitude != 0.0 || property.longitude != 0.0) {
                                     val propertyLocation = Location("").apply {
-                                        latitude = propertyAddress.latitude
-                                        longitude = propertyAddress.longitude
+                                        latitude = property.latitude
+                                        longitude = property.longitude
                                     }
                                     val distanceMeters = location.distanceTo(propertyLocation)
                                     val distanceKm = distanceMeters / 1000
@@ -587,6 +601,7 @@ fun PortfolioScreen(
                         outstandingBalance = outstandingBalance,
                         overdueBillsCount = overdueBillsCount,
                         distanceToUser = distanceText,
+                        addressMistmatch = mismatch,
                         onToggleExpand = {
                             expandedPropertyId =
                                 if (expandedPropertyId == property.propertyId) {
@@ -622,13 +637,14 @@ fun PortfolioScreen(
         if (showInvalidAddressDialog) {
             AlertDialog(
                 onDismissRequest = { showInvalidAddressDialog = false },
-                title = { Text("Invalid Addresses detected") },
+                title = { Text("Addresses/co-ordinate mismatch detected") },
                 text = {
-                    Text("WARNING: Invalid addresses have been detected. These are: \n\n" +
+                    Text("WARNING: Properties with mismatching addresses and co-ordinates" +
+                            " have been detected. These are: \n\n" +
                             "${generateInvalidAddressText(invalidAddresses)}" +
                             "\n These will " +
-                            "have a labelled distance of 'Unknown'. Please remedy as soon " +
-                            "as possible.")
+                            "have a warning displayed above. " +
+                            "Please remedy as soon as possible.")
                 },
                 confirmButton = {
                     Button(
