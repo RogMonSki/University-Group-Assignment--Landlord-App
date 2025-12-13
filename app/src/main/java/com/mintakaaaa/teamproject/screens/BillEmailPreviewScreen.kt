@@ -73,40 +73,40 @@ fun BillEmailPreviewScreen(
     val emailBody = when (screenType) {
         EmailScreenType.ISSUE_BILL ->
             """
-            Dear tenant,
+Dear tenant,
 
-            This is a message letting you know the bill displayed in the subject of this email has been issued to you.
-            Please see bill details and payment instructions below.
+This is a message letting you know the bill displayed in the subject of this email has been issued to you.
+Please see bill details and payment instructions below.
 
-            Amount due: ${eData?.amountDue}
-                    
-            Due date: ${eData?.dueDate}
-                    
-            Payment instructions:
-            ${eData?.paymentText}
-                    
-            Contact information:
-            ${eData?.contactText}
-            ${if (eData?.extraNotes != "") "\nFurther information:\n${eData?.extraNotes}" else ""}
+Amount due: ${eData?.amountDue}
+        
+Due date: ${eData?.dueDate}
+        
+Payment instructions:
+${eData?.paymentText}
+        
+Contact information:
+${eData?.contactText}
+${if (eData?.extraNotes != "") "\nFurther information:\n${eData?.extraNotes}" else ""}
             """.trimIndent()
         EmailScreenType.REMINDER ->
             """
-            Dear tenant,
+Dear tenant,
 
-            This is a friendly reminder to send payment for the bill displayed in the subject of this email.
-            Please see bill details and payment instructions below.
+This is a friendly reminder to send payment for the bill displayed in the subject of this email.
+Please see bill details and payment instructions below.
 
-            Amount due: £${eData?.amountDue}
-                    
-            Due date: ${eData?.dueDate}
-                    
-            Payment instructions:
-            ${eData?.paymentText}
-                    
-            Contact information:
-            ${eData?.contactText}
-            ${if (eData?.extraNotes != "") "\nFurther information:\n${eData?.extraNotes}" else ""}
-            """.trimIndent()
+Amount due: ${eData?.amountDue}
+        
+Due date: ${eData?.dueDate}
+        
+Payment instructions:
+${eData?.paymentText}
+        
+Contact information:
+${eData?.contactText}
+${if (eData?.extraNotes != "") "\nFurther information:\n${eData?.extraNotes}" else ""}
+""".trimIndent()
     }
 
     val screenTitle = when (screenType) {
@@ -159,28 +159,15 @@ fun BillEmailPreviewScreen(
                     }
 
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button(onClick = {
+                        TextButton(onClick = {
                             viewModel.clearEmailPreview()
                             navController.popBackStack()
                         },
-                            shape = RoundedCornerShape(5.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF193371),
-                                contentColor = Color.White
-                            ),
-                            elevation = ButtonDefaults.buttonElevation(
-                                defaultElevation = 6.dp,
-                                pressedElevation = 10.dp
-                            ),
-                            modifier = Modifier
-                                .padding(top = 4.dp)
-                                .weight(1f)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.ArrowBackIosNew,
-                                contentDescription = "Back",
-                                tint = Color.White
+                            modifier = Modifier.padding(top = 4.dp).weight(1f),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = Color(0xFF193371)
                             )
+                        ) {
                             Text(text = "Back", modifier = Modifier.padding(start = 4.dp))
                         }
 

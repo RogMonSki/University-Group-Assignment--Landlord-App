@@ -152,7 +152,7 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
 
                     Row {
                         Text(
-                            text = "Bill provider",
+                            text = "Bill Provider",
                             fontSize = 15.sp
                         )
                     }
@@ -178,7 +178,7 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable { expanded.value = true },
-                                placeholder = @Composable { Text("Select provider", color = Color.DarkGray) },
+                                placeholder = @Composable { Text("Select Provider", color = Color.DarkGray) },
                                 readOnly = true,
                                 enabled = false,
                                 trailingIcon = {
@@ -217,7 +217,7 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
 
                     Row {
                         Text(
-                            text = "Property address",
+                            text = "Property Address",
                             fontSize = 15.sp
                         )
                     }
@@ -235,7 +235,7 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable { expanded.value = true },
-                                placeholder = @Composable { Text("Select address", color = Color.LightGray) },
+                                placeholder = @Composable { Text("Select Address", color = Color.LightGray) },
                                 readOnly = true,
                                 enabled = false,
                                 trailingIcon = {
@@ -274,7 +274,7 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
 
                     Row {
                         Text(
-                            text = "Monthly Rate",
+                            text = "Amount Due",
                             fontSize = 15.sp
                         )
                     }

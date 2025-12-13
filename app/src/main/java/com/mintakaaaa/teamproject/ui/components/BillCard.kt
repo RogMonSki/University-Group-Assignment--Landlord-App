@@ -264,7 +264,7 @@ fun BillCard (
                             Text(text = "Issue Bill", modifier = Modifier.padding(start = 4.dp))
                         }
                     }
-                    else if (overdue > -3 && amountDue.value - amountPaid.value > 0) {
+                    else if (overdue > -7 && amountDue.value - amountPaid.value > 0) {
                         Button(
                             onClick = { navController.navigate("emailBillCreator/reminder/${bill?.billId}/${property?.propertyId}") }, shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
@@ -284,14 +284,14 @@ fun BillCard (
                             )
                             Text(text = "Send reminder", modifier = Modifier.padding(start = 4.dp))
                         }
-                        TextButton(
-                            onClick = {
-                                navController.navigate("emailBillCreator/issue/${bill?.billId}/${property?.propertyId}")
-                            },
-                            modifier = Modifier.padding(top = 4.dp).weight(1f)
-                        ) {
-                            Text(text = "Re-issue Bill", color = Color(0xFF193371), modifier = Modifier.padding(start = 4.dp))
-                        }
+                    }
+                    TextButton(
+                        onClick = {
+                            navController.navigate("emailBillCreator/issue/${bill?.billId}/${property?.propertyId}")
+                        },
+                        modifier = Modifier.padding(top = 4.dp).weight(1f)
+                    ) {
+                        Text(text = "Re-issue Bill", color = Color(0xFF193371), modifier = Modifier.padding(start = 4.dp))
                     }
                 }
 

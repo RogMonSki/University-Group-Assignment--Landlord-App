@@ -20,6 +20,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -43,13 +44,13 @@ fun TenantUnpaidEmailReminderPreviewScreen(
     val eData = viewModel.emailPreviewData
 
     val emailBody = """
-  ${eData?.extraNotes ?: ""}
+${eData?.extraNotes ?: ""}
 
-  Payment instructions:
-  ${eData?.paymentText}
+Payment instructions:
+${eData?.paymentText}
 
-  Contact information:
-  ${eData?.contactText}
+Contact information:
+${eData?.contactText}
   """.trimIndent()
 
     val context = LocalContext.current
@@ -106,28 +107,13 @@ fun TenantUnpaidEmailReminderPreviewScreen(
                     )
 
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button(
+                        TextButton(
                             onClick = { navController.popBackStack() },
-                            shape = RoundedCornerShape(5.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF193371),
-                                contentColor = Color.White
-                            ),
-                            elevation = ButtonDefaults.buttonElevation(
-                                defaultElevation = 6.dp,
-                                pressedElevation = 10.dp
-                            ),
-                            modifier = Modifier
-                                .padding(top = 4.dp)
-                                .weight(1f)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.ArrowBackIosNew,
-                                contentDescription = "Back",
-                                tint = Color.White
+                            modifier = Modifier.padding(top = 4.dp).weight(1f),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = Color(0xFF193371)
                             )
-                            Text(text = "Back", modifier = Modifier.padding(start = 4.dp))
-                        }
+                        ) { Text("Back") }
 
                         Button(
                             onClick = {
