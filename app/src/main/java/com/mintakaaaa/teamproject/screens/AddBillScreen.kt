@@ -128,7 +128,15 @@ fun AddBillScreen(propertyId: Long?, viewModel: LandlordViewModel, navController
                     )
                     Row {
                         val expanded = rememberSaveable { mutableStateOf(false) }
-                        val bills by viewModel.allBillCompanies.collectAsState(initial = emptyList())
+                        val allBills by viewModel.allBillCompanies.collectAsState(initial = emptyList())
+
+                        // Filter bills based on property's selected suppliers
+                        val bills = if (property != null && property!!.supplierIds.isNotEmpty()) {
+                            val selectedSupplierIds = property!!.supplierIds.split(",").mapNotNull { it.toLongOrNull() }
+                            allBills.filter { selectedSupplierIds.contains(it.billCompanyId) }
+                        } else {
+                            allBills
+                        }
 
                         Box(Modifier
                             .fillMaxWidth()
