@@ -258,9 +258,6 @@ class Repository(
     fun getBillCompaniesOfProperty(propertyId: Long): Flow<List<BillCompany>> =
         billCompanyDao.getBillCompaniesOfProperty(propertyId)
 
-    fun getBillCompaniesByIds(billCompanyIds: List<Long>): Flow<List<BillCompany>> =
-        billCompanyDao.getBillCompaniesByIds(billCompanyIds)
-
     fun sortBillCompaniesByAmountDue(ascending: Boolean): Flow<List<BillCompany>> {
         return if (ascending) {
             billCompanyDao.sortBillCompaniesByAmountDueAscending()

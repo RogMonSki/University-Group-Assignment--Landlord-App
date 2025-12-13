@@ -39,9 +39,6 @@ interface BillCompanyDAO {
     @Query("SELECT * FROM billcompany WHERE billCompanyId = :billId LIMIT 1")
     fun getBillCompanyById(billId: Long): Flow<BillCompany?>
 
-    @Query("SELECT * FROM billcompany WHERE billCompanyId IN (:billCompanyIds)")
-    fun getBillCompaniesByIds(billCompanyIds: List<Long>): Flow<List<BillCompany>>
-
     @Query("SELECT * FROM billcompany " +
             "INNER JOIN bill ON bill.billCompanyId = billcompany.billCompanyId " +
             "INNER JOIN property ON property.propertyId = bill.propertyId " +
