@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -15,6 +16,8 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -30,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import com.mintakaaaa.teamproject.R
 import com.mintakaaaa.teamproject.data.model.Property
 import coil.compose.AsyncImage
+import com.google.android.gms.maps.model.LatLng
 
 
 @Composable
@@ -42,13 +46,20 @@ fun PropertyCard(
     outstandingBalance: Double = 0.0,
     overdueBillsCount: Int = 0,
     distanceToUser: String? = null,
+    addressMistmatch: Boolean = false,
+    address1: String = "",
+    address2: String = "",
     onToggleExpand: () -> Unit = {},
     onClick: () -> Unit = {},
-    onLoad: () -> Unit = {}
+    onLoad: () -> Unit = {},
+    onAddress1Click: () -> Unit = {},
+    onAddress2Click: () -> Unit = {}
     // would pass in the property object with all its data into this function and access data from inside
     // for now im just making it all the same...
     // other params also will need changing like action needed...
 ) {
+    val enabledButtonColours = listOf(Color(0xFF193371), Color.White)
+
     Card(colors = CardDefaults.cardColors(containerColor = Color.White), modifier = Modifier
         .fillMaxWidth(),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp)
@@ -80,6 +91,52 @@ fun PropertyCard(
             }
 
             Column(modifier = Modifier.weight(1f)) {
+                if (addressMistmatch) {
+                    Text(text = "Address/co-ordinate mismatch detected. Please select the correct address:",
+                        color = Color(0xFFE42222))
+
+                    Row( ){
+                        Button(
+                            onClick = {
+                                onAddress1Click()
+                            },
+                            shape = RoundedCornerShape(5.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = enabledButtonColours[0],
+                                contentColor = enabledButtonColours[1]
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(
+                                defaultElevation = 6.dp,
+                                pressedElevation = 10.dp
+                            ),
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                        ) {
+                            Text(address1)
+                        }
+
+                        Button(
+                            onClick = {
+                                onAddress2Click()
+                            },
+                            shape = RoundedCornerShape(5.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = enabledButtonColours[0],
+                                contentColor = enabledButtonColours[1]
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(
+                                defaultElevation = 6.dp,
+                                pressedElevation = 10.dp
+                            ),
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                        ) {
+                            Text(address2)
+                        }
+                    }
+                }
                 Text(text = buildString {
                     if (property.name.isNotEmpty() == true) {
                         append(property.name)

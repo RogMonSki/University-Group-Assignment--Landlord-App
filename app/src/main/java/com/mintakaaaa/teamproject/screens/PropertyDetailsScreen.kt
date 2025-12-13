@@ -1,5 +1,6 @@
 package com.mintakaaaa.teamproject.screens
 
+import android.icu.text.DecimalFormat
 import android.location.Location
 import android.view.MotionEvent
 import androidx.compose.material3.Text
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -45,6 +47,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
@@ -85,6 +88,17 @@ fun PropertyDetailsScreen(
     val property = properties.firstOrNull { it.propertyId == propertyId }
     var propertyAddressGot by remember{mutableStateOf(false)}
     var propertyAddress: LatLng? by remember{mutableStateOf(LatLng(0.0,0.0))}
+
+    var propertyLatLng by remember{ mutableStateOf(
+        LatLng(0.0, 0.0))}
+
+    var addressFromCoords by remember {
+        mutableStateOf("")
+    }
+
+    var addressMismatch by remember {
+        mutableStateOf(false)
+    }
 
     if (!propertyAddressGot) {
         propertyAddress = geoManager.getLatLngFromAddress(property?.address ?: "")
@@ -159,6 +173,29 @@ fun PropertyDetailsScreen(
             )
         }
     }
+
+    val rounding = DecimalFormat("#.##")
+    println(property)
+
+    LaunchedEffect(property) {
+        if (property!=null) {
+            propertyLatLng = LatLng(property!!.latitude, property!!.longitude)
+
+            addressFromCoords = geoManager.getAddressFromLatLng(propertyLatLng)
+                ?.getAddressLine(0) ?: ""
+
+            if (internet) {
+                val addressCoords = geoManager.getLatLngFromAddress(property!!.address)
+                if (addressCoords == null ||
+                    rounding.format(addressCoords.latitude) != rounding.format(propertyLatLng.latitude)
+                    || rounding.format(addressCoords.longitude) != rounding.format(propertyLatLng.longitude)
+                ) {
+                    addressMismatch = true
+                }
+            }
+        }
+    }
+
 
     LaunchedEffect(cameraPositionState.isMoving) {
         if (!cameraPositionState.isMoving) {
@@ -252,13 +289,69 @@ fun PropertyDetailsScreen(
                     Row {
                         Column {
                             Text(text = "Address", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            Text(text = buildString {
-                                if (property?.name?.isNotEmpty() == true) {
-                                    append(property.name)
-                                    append(", ")
+                            if (addressMismatch) {
+                                Text(text = "Address/Co-ordinate mismatch detected. Please select " +
+                                        "the desired address from the following options:",
+                                    fontSize = 20.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFFB60D0D),
+                                    textAlign = TextAlign.Center)
+                                Spacer(modifier = Modifier.height(16.dp))
+                                Row( ) {
+                                    Button(
+                                        onClick = {
+
+                                        },
+                                        shape = RoundedCornerShape(5.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = Color(0xFF193371),
+                                            contentColor = Color.White
+                                        ),
+                                        elevation = ButtonDefaults.buttonElevation(
+                                            defaultElevation = 6.dp,
+                                            pressedElevation = 10.dp
+                                        ),
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxHeight()
+                                    ) {
+                                        Text(property!!.address + " (from stored address)",
+                                            fontSize = 20.sp, textAlign = TextAlign.Center)
+                                    }
                                 }
-                                append(property?.address ?: "Loading...")
-                            })
+                                Spacer(modifier = Modifier.height(16.dp))
+                                Row () {
+                                    Button(
+                                        onClick = {
+
+                                        },
+                                        shape = RoundedCornerShape(5.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = Color(0xFF193371),
+                                            contentColor = Color.White
+                                        ),
+                                        elevation = ButtonDefaults.buttonElevation(
+                                            defaultElevation = 6.dp,
+                                            pressedElevation = 10.dp
+                                        ),
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxHeight()
+                                    ) {
+                                        Text(addressFromCoords + " (from stored co-ordinates)",
+                                            fontSize = 20.sp, textAlign = TextAlign.Center)
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(16.dp))
+                            } else {
+                                Text(text = buildString {
+                                    if (property?.name?.isNotEmpty() == true) {
+                                        append(property.name)
+                                        append(", ")
+                                    }
+                                    append(property?.address ?: "Loading...")
+                                })
+                            }
 
                         }
                         Spacer(Modifier.weight(1f))

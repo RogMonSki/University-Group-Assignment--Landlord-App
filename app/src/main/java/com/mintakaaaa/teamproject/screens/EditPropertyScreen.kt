@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -203,7 +204,11 @@ fun EditPropertyScreen(
     LaunchedEffect(internet) {
         if (!internet) {
             showNoWIFIDialog = true
+            buttonColour = disabledButtonColours
+        } else {
+            buttonColour = enabledButtonColours
         }
+
     }
     Column(
         modifier = Modifier
@@ -258,7 +263,7 @@ fun EditPropertyScreen(
                     Spacer(modifier = Modifier.height(16.dp))
 
                     // these buttons are dummy for now
-                    Row(
+                    Row (
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -275,18 +280,56 @@ fun EditPropertyScreen(
                             },
                             shape = RoundedCornerShape(5.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = buttonColour[0],
-                                contentColor = buttonColour[1]
+                                containerColor = enabledButtonColours[0],
+                                contentColor = enabledButtonColours[1]
                             ),
                             elevation = ButtonDefaults.buttonElevation(
                                 defaultElevation = 6.dp,
                                 pressedElevation = 10.dp
                             ),
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
                         ) {
-                            Text("From Geolocation")
+                            Text("Get Address From My Location")
                         }
-
+//                    }
+//                    Row (
+//                        modifier = Modifier.fillMaxWidth(),
+//                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+//                    ) {
+//                        Button(
+//                            onClick = {
+//                                if (internet) {
+//                                    if (userAddress != null && property != null) {
+//                                        displayedAddress =
+//                                            geolocationManager.getAddressFromLatLng(coords)
+//                                                ?.getAddressLine(0) ?: displayedAddress
+//                                    }
+//                                } else {
+//                                }
+//                                coords = latLngPos
+//                            },
+//                            shape = RoundedCornerShape(5.dp),
+//                            colors = ButtonDefaults.buttonColors(
+//                                containerColor = buttonColour[0],
+//                                contentColor = buttonColour[1]
+//                            ),
+//                            elevation = ButtonDefaults.buttonElevation(
+//                                defaultElevation = 6.dp,
+//                                pressedElevation = 10.dp
+//                            ),
+//                            modifier = Modifier
+//                                .weight(1f)
+//                                .fillMaxHeight()
+//                        ) {
+//                            Text("Get Address From Co-ordinates")
+//                        }
+//                    }
+//                    Row (
+//                        modifier = Modifier.fillMaxWidth(),
+//                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+//                    ) {
                         OutlinedButton(
                             onClick = {
                                 hiddenMap = !hiddenMap
@@ -300,10 +343,12 @@ fun EditPropertyScreen(
                                 defaultElevation = 6.dp,
                                 pressedElevation = 10.dp
                             ),
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
                         ) {
                             if (hiddenMap) {
-                                Text("From Map")
+                                Text("Get Address From Map")
                             } else {
                                 Text("Close Map")
                             }
@@ -416,6 +461,36 @@ fun EditPropertyScreen(
                             }
                         }
                     }
+
+//                    Row(
+//                        modifier = Modifier.fillMaxWidth(),
+//                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+//                    ) {
+//                        Button(
+//                            onClick = {
+//                                if (internet) {
+//                                    if (userAddress != null && property != null) {
+//                                        var newCoords =
+//                                            geolocationManager.getLatLngFromAddress(displayedAddress)
+//                                        coords = LatLng(newCoords!!.latitude, newCoords!!.longitude)
+//                                    }
+//                                } else {
+//                                }
+//                            },
+//                            shape = RoundedCornerShape(5.dp),
+//                            colors = ButtonDefaults.buttonColors(
+//                                containerColor = buttonColour[0],
+//                                contentColor = buttonColour[1]
+//                            ),
+//                            elevation = ButtonDefaults.buttonElevation(
+//                                defaultElevation = 6.dp,
+//                                pressedElevation = 10.dp
+//                            ),
+//                            modifier = Modifier.weight(1f)
+//                        ) {
+//                            Text("Get co-ordinates from Address")
+//                        }
+//                    }
 
                     OutlinedTextField(
                         value = directions,
