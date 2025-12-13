@@ -257,7 +257,7 @@ fun AddPropertyScreen(
                             ),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("From Geolocation")
+                            Text("Address From Geolocation")
                         }
 
                         OutlinedButton(
@@ -274,7 +274,7 @@ fun AddPropertyScreen(
                             modifier = Modifier.weight(1f),
                         ) {
                             if (hiddenMap) {
-                                Text("From Map")
+                                Text("Address From Map")
                             } else {
                                 Text("Close Map")
                             }

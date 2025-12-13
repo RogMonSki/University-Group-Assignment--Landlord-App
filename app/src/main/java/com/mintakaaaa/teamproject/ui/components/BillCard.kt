@@ -286,14 +286,24 @@ fun BillCard (
                             )
                             Text(text = "Send reminder", modifier = Modifier.padding(start = 4.dp))
                         }
+                        TextButton(
+                            onClick = {
+                                navController.navigate("emailBillCreator/issue/${bill?.billId}/${property?.propertyId}")
+                            },
+                            modifier = Modifier.padding(top = 4.dp).weight(1f)
+                        ) {
+                            Text(text = "Re-issue Bill", color = Color(0xFF193371), modifier = Modifier.padding(start = 4.dp))
+                        }
                     }
-                    TextButton(
-                        onClick = {
-                            navController.navigate("emailBillCreator/issue/${bill?.billId}/${property?.propertyId}")
-                        },
-                        modifier = Modifier.padding(top = 4.dp).weight(1f)
-                    ) {
-                        Text(text = "Re-issue Bill", color = Color(0xFF193371), modifier = Modifier.padding(start = 4.dp))
+                    else {
+                        TextButton(
+                            onClick = {
+                                navController.navigate("emailBillCreator/issue/${bill?.billId}/${property?.propertyId}")
+                            },
+                            modifier = Modifier.padding(top = 4.dp).weight(1f)
+                        ) {
+                            Text(text = "Re-issue Bill", color = Color(0xFF193371), modifier = Modifier.padding(start = 4.dp))
+                        }
                     }
                 }
 

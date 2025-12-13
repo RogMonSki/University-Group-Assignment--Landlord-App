@@ -220,15 +220,24 @@ fun BillsScreen(navController: NavHostController, viewModel: LandlordViewModel, 
                                 modifier = Modifier.padding(vertical = 10.dp)
                             )
                         }
-                        overdueBills.forEach { bill ->
-                            if (bill.amountDue > bill.amountPaid) {
-                                BillCard(bill.billId, viewModel, navController)
-                                Spacer(Modifier.padding(vertical = 4.dp))
+                        if (overdueBills.isEmpty()) {
+                            Text(
+                                text = "No bills here",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        else {
+                            overdueBills.forEach { bill ->
+                                if (bill.amountDue > bill.amountPaid) {
+                                    BillCard(bill.billId, viewModel, navController)
+                                    Spacer(Modifier.padding(vertical = 4.dp))
+                                }
                             }
                         }
                     }
                     if (viewingduebills) {
-                        Row {
+                        Row(Modifier.padding(top = 20.dp)) {
                             Text(
                                 text = "All bills",
                                 color = Color(0xFF333333),
@@ -237,15 +246,24 @@ fun BillsScreen(navController: NavHostController, viewModel: LandlordViewModel, 
                                 modifier = Modifier.padding(vertical = 10.dp)
                             )
                         }
-                        billsSorted.forEach { bill ->
-                            if (bill.amountDue > bill.amountPaid) {
-                                BillCard(bill.billId, viewModel, navController)
-                                Spacer(Modifier.padding(vertical = 4.dp))
+                        if (billsSorted.isEmpty()) {
+                            Text(
+                                text = "No bills here",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        else {
+                            billsSorted.forEach { bill ->
+                                if (bill.amountDue > bill.amountPaid) {
+                                    BillCard(bill.billId, viewModel, navController)
+                                    Spacer(Modifier.padding(vertical = 4.dp))
+                                }
                             }
                         }
                     }
                     if (viewingpastbills) {
-                        Row {
+                        Row(Modifier.padding(top = 20.dp)) {
                             Text(
                                 text = "Past bills",
                                 color = Color(0xFF333333),
@@ -254,10 +272,19 @@ fun BillsScreen(navController: NavHostController, viewModel: LandlordViewModel, 
                                 modifier = Modifier.padding(vertical = 10.dp)
                             )
                         }
-                        billsSorted.forEach { bill ->
-                            if (bill.amountDue <= bill.amountPaid) {
-                                BillCard(bill.billId, viewModel, navController)
-                                Spacer(Modifier.padding(vertical = 4.dp))
+                        if (billsSorted.isEmpty()) {
+                            Text(
+                                text = "No bills here",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        else {
+                            billsSorted.forEach { bill ->
+                                if (bill.amountDue <= bill.amountPaid) {
+                                    BillCard(bill.billId, viewModel, navController)
+                                    Spacer(Modifier.padding(vertical = 4.dp))
+                                }
                             }
                         }
                     }

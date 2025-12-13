@@ -296,10 +296,10 @@ fun EditPropertyScreen(
                                 pressedElevation = 10.dp
                             ),
                             modifier = Modifier
-                                .weight(1f)
+//                                .weight(1f)
                                 .fillMaxHeight()
                         ) {
-                            Text("Get Address From My Location")
+                            Text("Address From Geolocation")
                         }
 //                    }
 //                    Row (
@@ -338,7 +338,7 @@ fun EditPropertyScreen(
 //                        modifier = Modifier.fillMaxWidth(),
 //                        horizontalArrangement = Arrangement.spacedBy(8.dp)
 //                    ) {
-                        OutlinedButton(
+                        Button(
                             onClick = {
                                 hiddenMap = !hiddenMap
                             },
@@ -352,11 +352,11 @@ fun EditPropertyScreen(
                                 pressedElevation = 10.dp
                             ),
                             modifier = Modifier
-                                .weight(1f)
+//                                .weight(1f)
                                 .fillMaxHeight()
                         ) {
                             if (hiddenMap) {
-                                Text("Get Address From Map")
+                                Text("Address From Map")
                             } else {
                                 Text("Close Map")
                             }
