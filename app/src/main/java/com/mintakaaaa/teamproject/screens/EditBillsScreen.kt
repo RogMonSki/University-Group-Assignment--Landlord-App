@@ -216,12 +216,24 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
                     }
                     Row {
                         val expanded = rememberSaveable { mutableStateOf(false) }
-                        val bills by viewModel.allBillCompanies.collectAsState(initial = emptyList())
+                        val allBills by viewModel.allBillCompanies.collectAsState(initial = emptyList())
+                        val allProperties by viewModel.allProperties.collectAsState(initial = emptyList())
+
+                        // Filter bills based on property's selected suppliers
+                        // check both: property from propertyId and selected property from dropdown
                         val propertyId = address.value
+                        val selectedProperty = allProperties.firstOrNull { it.propertyId == propertyId }
+                        val bills = if (selectedProperty != null && selectedProperty.supplierIds.isNotEmpty()) {
+                            val selectedSupplierIds = selectedProperty.supplierIds.split(",").mapNotNull { it.toLongOrNull() }
+                            allBills.filter { selectedSupplierIds.contains(it.billCompanyId) }
+                        } else {
+                            allBills
+                        }
+
                         if (propertyId != null){
-                            val billCompanyiesUsed by viewModel.getBillCompaniesOfProperty(propertyId).collectAsState(initial = emptyList())
+                            val billCompaniesUsed by viewModel.getBillCompaniesOfProperty(propertyId).collectAsState(initial = emptyList())
                             unavailable.clear()
-                            billCompanyiesUsed.forEach{ company ->
+                            billCompaniesUsed.forEach{ company ->
                                 if(company.billCompanyId != currentCompany.value || propertyId != currentAddress.value) {
                                     unavailable.add(company.billCompanyId)
                                 }
