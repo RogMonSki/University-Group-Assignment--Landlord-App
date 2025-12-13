@@ -148,7 +148,7 @@ fun PortfolioScreen(
     }
 
     var propertyLocations = remember {mutableListOf<LatLng?>()}
-    var invalidAddresses = remember {mutableListOf<String>()}
+    var invalidProperties = remember {mutableListOf<Property>()}
 
     var isMapLoaded by remember { mutableStateOf(false) }
     var areCardsLoaded by remember {mutableStateOf(false)}
@@ -225,6 +225,7 @@ fun PortfolioScreen(
         }
     }
     LaunchedEffect(properties.isNotEmpty()) {
+        var i = 0
         for (property in properties) {
             val propertyLatLng = LatLng(property.latitude, property.longitude)
             if (internet) {
@@ -234,10 +235,11 @@ fun PortfolioScreen(
                     || rounding.format(addressCoords.longitude) != rounding.format(propertyLatLng.longitude)
                 ) {
                     showInvalidAddressDialog = true
-                    invalidAddresses.add(property.address)
+                    invalidProperties.add(property)
                 }
             }
             propertyLocations.add(propertyLatLng)
+            i += 1
         }
     }
 
@@ -564,7 +566,7 @@ fun PortfolioScreen(
                         it.dueDate < currentTime && it.amountPaid < it.amountDue
                     }
 
-                    val mismatch = property.address in invalidAddresses
+                    val mismatch = property in invalidProperties
 
                     // Calculate distance to property
                     var distanceText by remember { mutableStateOf<String?>(null) }
@@ -641,7 +643,7 @@ fun PortfolioScreen(
                 text = {
                     Text("WARNING: Properties with mismatching addresses and co-ordinates" +
                             " have been detected. These are: \n\n" +
-                            "${generateInvalidAddressText(invalidAddresses)}" +
+                            "${generateInvalidAddressText(invalidProperties)}" +
                             "\n These will " +
                             "have a warning displayed above. " +
                             "Please remedy as soon as possible.")
@@ -663,10 +665,10 @@ fun PortfolioScreen(
     }
 }
 
-private fun generateInvalidAddressText(addressList: MutableList<String>) : String {
+private fun generateInvalidAddressText(propertyList: MutableList<Property>) : String {
     var addresses = ""
-    for (address in addressList) {
-        addresses += " -$address \n"
+    for (property in propertyList) {
+        addresses += " -${property.address} \n"
     }
     return addresses
 }

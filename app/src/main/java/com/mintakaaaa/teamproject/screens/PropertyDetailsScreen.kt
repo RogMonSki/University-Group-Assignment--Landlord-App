@@ -93,6 +93,7 @@ fun PropertyDetailsScreen(
     var showNoValidCoords by remember {mutableStateOf(false)}
     var showNoValidAddress by remember {mutableStateOf(false)}
     var showSameAddresses by remember {mutableStateOf(false)}
+    var changeMade by remember {mutableStateOf(false)}
 
     var propertyLatLng by remember{ mutableStateOf(
         LatLng(0.0, 0.0))}
@@ -180,17 +181,15 @@ fun PropertyDetailsScreen(
     }
 
     val rounding = DecimalFormat("#.###")
-    println(property)
 
     LaunchedEffect(property) {
-        if (property!=null) {
+        if (property!=null && !changeMade) {
             propertyLatLng = LatLng(property!!.latitude, property!!.longitude)
 
             if (internet) {
                 val addressCoords = geoManager.getLatLngFromAddress(property!!.address)
                 if (addressCoords == null) {
                     showNoValidAddress = true
-                    println("foo")
                 }
 
                 try{
@@ -198,23 +197,22 @@ fun PropertyDetailsScreen(
                         ?.getAddressLine(0) ?: ""
                 } catch (ex: Exception) {
                     showNoValidCoords = true
-                    println("bar")
-                }
-                println("foobar!")
-
-                val latLngAddressCoords = LatLng(addressCoords!!.latitude, addressCoords.longitude)
-                if (addressFromCoords == geoManager.getAddressFromLatLng(latLngAddressCoords)
-                    ?.getAddressLine(0) ?: "") {
-                    showSameAddresses = true
                 }
 
-                print("$showNoValidAddress, $showNoValidCoords")
                 if (addressCoords == null ||
                     rounding.format(addressCoords.latitude) != rounding.format(propertyLatLng.latitude)
                     || rounding.format(addressCoords.longitude) != rounding.format(propertyLatLng.longitude)
                 ) {
                     addressMismatch = true
                 }
+                if (addressMismatch && addressCoords != null) {
+                    val latLngAddressCoords = LatLng(addressCoords!!.latitude, addressCoords.longitude)
+                    if (addressFromCoords == geoManager.getAddressFromLatLng(latLngAddressCoords)
+                            ?.getAddressLine(0) ?: "") {
+                        showSameAddresses = true
+                    }
+                }
+                changeMade = true
             }
         }
     }
