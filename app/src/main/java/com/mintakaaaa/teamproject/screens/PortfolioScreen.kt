@@ -549,7 +549,7 @@ fun PortfolioScreen(
                 }
 
 
-                if (searchedProperties.isNotEmpty()) {
+                if (searchedProperties.isEmpty()) {
                     Text(
                         text = "No properties added",
                         fontSize = 14.sp,
