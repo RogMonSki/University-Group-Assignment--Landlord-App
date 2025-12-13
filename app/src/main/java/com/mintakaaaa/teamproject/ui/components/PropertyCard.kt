@@ -47,13 +47,9 @@ fun PropertyCard(
     overdueBillsCount: Int = 0,
     distanceToUser: String? = null,
     addressMistmatch: Boolean = false,
-    address1: String = "",
-    address2: String = "",
     onToggleExpand: () -> Unit = {},
     onClick: () -> Unit = {},
-    onLoad: () -> Unit = {},
-    onAddress1Click: () -> Unit = {},
-    onAddress2Click: () -> Unit = {}
+    onLoad: () -> Unit = {}
     // would pass in the property object with all its data into this function and access data from inside
     // for now im just making it all the same...
     // other params also will need changing like action needed...
@@ -92,50 +88,8 @@ fun PropertyCard(
 
             Column(modifier = Modifier.weight(1f)) {
                 if (addressMistmatch) {
-                    Text(text = "Address/co-ordinate mismatch detected. Please select the correct address:",
+                    Text(text = "Address/co-ordinate mismatch detected. Please click here to select an address:",
                         color = Color(0xFFE42222))
-
-                    Row( ){
-                        Button(
-                            onClick = {
-                                onAddress1Click()
-                            },
-                            shape = RoundedCornerShape(5.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = enabledButtonColours[0],
-                                contentColor = enabledButtonColours[1]
-                            ),
-                            elevation = ButtonDefaults.buttonElevation(
-                                defaultElevation = 6.dp,
-                                pressedElevation = 10.dp
-                            ),
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                        ) {
-                            Text(address1)
-                        }
-
-                        Button(
-                            onClick = {
-                                onAddress2Click()
-                            },
-                            shape = RoundedCornerShape(5.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = enabledButtonColours[0],
-                                contentColor = enabledButtonColours[1]
-                            ),
-                            elevation = ButtonDefaults.buttonElevation(
-                                defaultElevation = 6.dp,
-                                pressedElevation = 10.dp
-                            ),
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                        ) {
-                            Text(address2)
-                        }
-                    }
                 }
                 Text(text = buildString {
                     if (property.name.isNotEmpty() == true) {

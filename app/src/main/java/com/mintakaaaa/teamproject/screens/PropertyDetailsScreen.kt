@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PinDrop
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -88,6 +89,9 @@ fun PropertyDetailsScreen(
     val property = properties.firstOrNull { it.propertyId == propertyId }
     var propertyAddressGot by remember{mutableStateOf(false)}
     var propertyAddress: LatLng? by remember{mutableStateOf(LatLng(0.0,0.0))}
+
+    var showNoValidCoords by remember {mutableStateOf(false)}
+    var showNoValidAddress by remember {mutableStateOf(false)}
 
     var propertyLatLng by remember{ mutableStateOf(
         LatLng(0.0, 0.0))}
@@ -181,11 +185,23 @@ fun PropertyDetailsScreen(
         if (property!=null) {
             propertyLatLng = LatLng(property!!.latitude, property!!.longitude)
 
-            addressFromCoords = geoManager.getAddressFromLatLng(propertyLatLng)
-                ?.getAddressLine(0) ?: ""
-
             if (internet) {
                 val addressCoords = geoManager.getLatLngFromAddress(property!!.address)
+                if (addressCoords == null) {
+                    showNoValidAddress = true
+                    println("foo")
+                }
+
+                try{
+                    addressFromCoords = geoManager.getAddressFromLatLng(propertyLatLng)
+                        ?.getAddressLine(0) ?: ""
+                } catch (ex: Exception) {
+                    showNoValidCoords = true
+                    println("bar")
+                }
+                println("foobar!")
+
+                print("$showNoValidAddress, $showNoValidCoords")
                 if (addressCoords == null ||
                     rounding.format(addressCoords.latitude) != rounding.format(propertyLatLng.latitude)
                     || rounding.format(addressCoords.longitude) != rounding.format(propertyLatLng.longitude)
@@ -289,7 +305,7 @@ fun PropertyDetailsScreen(
                     Row {
                         Column {
                             Text(text = "Address", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            if (addressMismatch) {
+                            if (addressMismatch && (!showNoValidCoords && !showNoValidAddress)) {
                                 Text(text = "Address/Co-ordinate mismatch detected. Please select " +
                                         "the desired address from the following options:",
                                     fontSize = 20.sp,
@@ -300,7 +316,19 @@ fun PropertyDetailsScreen(
                                 Row( ) {
                                     Button(
                                         onClick = {
-
+                                            val new_coords = geoManager.getLatLngFromAddress(property!!.address)
+                                            property?.let {
+                                                val updatedProperty = it.copy(
+                                                    address = property.address ,
+                                                    name = property.name,
+                                                    directions = property.directions,
+                                                    propertyImageUri = property.propertyImageUri,
+                                                    latitude = new_coords!!.latitude,
+                                                    longitude = new_coords!!.longitude
+                                                )
+                                                viewModel.updateProperty(updatedProperty)
+                                                navController.popBackStack()
+                                            }
                                         },
                                         shape = RoundedCornerShape(5.dp),
                                         colors = ButtonDefaults.buttonColors(
@@ -323,7 +351,18 @@ fun PropertyDetailsScreen(
                                 Row () {
                                     Button(
                                         onClick = {
-
+                                            property?.let {
+                                                val updatedProperty = it.copy(
+                                                    address = addressFromCoords,
+                                                    name = property.name,
+                                                    directions = property.directions,
+                                                    propertyImageUri = property.propertyImageUri,
+                                                    latitude = property!!.latitude,
+                                                    longitude = property!!.longitude
+                                                )
+                                                viewModel.updateProperty(updatedProperty)
+                                                navController.popBackStack()
+                                            }
                                         },
                                         shape = RoundedCornerShape(5.dp),
                                         colors = ButtonDefaults.buttonColors(
@@ -582,7 +621,106 @@ fun PropertyDetailsScreen(
                 }
             }
 
+            if (showNoValidCoords && !showNoValidAddress) {
+                println("HELLO!!!")
+                AlertDialog(
+                    onDismissRequest = { showNoValidCoords = false },
+                    title = { Text("Invalid Co-ordinates") },
+                    text = {
+                        Text("No valid address can be found from the given co-ordinates." +
+                                "This property's address will be automatically assigned to ${property?.address ?: ""}")
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                showNoValidCoords = false
+                                val new_coords = geoManager.getLatLngFromAddress(property!!.address)
+                                property?.let {
+                                    val updatedProperty = it.copy(
+                                        address = property.address ,
+                                        name = property.name,
+                                        directions = property.directions,
+                                        propertyImageUri = property.propertyImageUri,
+                                        latitude = new_coords!!.latitude,
+                                        longitude = new_coords!!.longitude
+                                    )
+                                    viewModel.updateProperty(updatedProperty)
+                                    navController.popBackStack()
+                                }
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF29DA41)
+                            )
+                        ) {
+                            Text("Okay")
+                        }
+                    },
+                )
+            } else if (showNoValidAddress && !showNoValidCoords) {
+                AlertDialog(
+                    onDismissRequest = { showNoValidAddress = false },
+                    title = { Text("Invalid Address") },
+                    text = {
+                        Text("No valid co-ordinates can be found from the address." +
+                                "This property's address will be automatically assigned to " +
+                                "${addressFromCoords}")
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                showNoValidAddress = false
 
+                                val new_coords = geoManager.getLatLngFromAddress(property!!.address)
+                                property?.let {
+                                    val updatedProperty = it.copy(
+                                        address = addressFromCoords ,
+                                        name = property.name,
+                                        directions = property.directions,
+                                        propertyImageUri = property.propertyImageUri,
+                                        latitude = property!!.latitude,
+                                        longitude = property!!.longitude
+                                    )
+                                    viewModel.updateProperty(updatedProperty)
+                                    navController.popBackStack()
+                                }
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF29DA41)
+                            )
+                        ) {
+                            Text("Okay")
+                        }
+                    },
+                )
+            } else if (showNoValidAddress && showNoValidCoords) {
+                AlertDialog(
+                    onDismissRequest = {
+                        showNoValidCoords = false
+                        showNoValidAddress = false
+                        addressMismatch = false
+                    },
+                    title = { Text("Invalid Address and Co-ordinates") },
+                    text = {
+                        Text("No valid co-ordinates or address can be found for this property." +
+                                "Please edit this property with the correct address as soon as possible.")
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                println("Clicked!")
+                                showNoValidCoords = false
+                                showNoValidAddress = false
+                                addressMismatch = false
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF29DA41)
+                            )
+                        ) {
+                            Text("Okay")
+                        }
+                    },
+                )
+            }
 
 
         }

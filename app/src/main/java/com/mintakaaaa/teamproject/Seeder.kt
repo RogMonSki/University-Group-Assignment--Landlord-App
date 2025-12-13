@@ -24,18 +24,7 @@ class Seeder(private val db: AppDatabase) {
                 )
             )
 
-            val propertyId = seedPropertyWithTenants(
-                db.propertyDAO(),
-                db.tenantDAO()
-            )
 
-            seedBillsForProperty(
-                propertyId,
-                db.billCompanyDAO(),
-                db.billDAO(),
-                db.tenantBillDAO(),
-                db.tenantDAO()
-            )
         }
     }
 

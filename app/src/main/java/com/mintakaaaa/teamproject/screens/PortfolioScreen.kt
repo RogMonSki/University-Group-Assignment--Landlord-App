@@ -146,7 +146,6 @@ fun PortfolioScreen(
 
     var propertyLocations = remember {mutableListOf<LatLng?>()}
     var invalidAddresses = remember {mutableListOf<String>()}
-    var changeMade by remember {mutableStateOf(false)}
 
     var isMapLoaded by remember { mutableStateOf(false) }
     var areCardsLoaded by remember {mutableStateOf(false)}
@@ -236,9 +235,6 @@ fun PortfolioScreen(
                 }
             }
             propertyLocations.add(propertyLatLng)
-        }
-        if (changeMade) {
-            changeMade = false
         }
     }
 
@@ -557,18 +553,8 @@ fun PortfolioScreen(
                     val overdueBillsCount = bills.count {
                         it.dueDate < currentTime && it.amountPaid < it.amountDue
                     }
-                    var mismatch = false
 
-                    var i = 0
-                    if (invalidAddresses.size > 0) {
-                        for (ad in invalidAddresses) {
-                            if (ad == property.address) {
-                                mismatch = true
-                                break
-                            }
-                            i += 1
-                        }
-                    }
+                    val mismatch = property.address in invalidAddresses
 
                     // Calculate distance to property
                     var distanceText by remember { mutableStateOf<String?>(null) }
@@ -606,10 +592,6 @@ fun PortfolioScreen(
                         overdueBillsCount = overdueBillsCount,
                         distanceToUser = distanceText,
                         addressMistmatch = mismatch,
-                        address1 = property.address,
-                        address2 = geoManager.getAddressFromLatLng(
-                            LatLng(property.latitude, property.longitude))
-                            ?.getAddressLine(0) ?: "",
                         onToggleExpand = {
                             expandedPropertyId =
                                 if (expandedPropertyId == property.propertyId) {
@@ -625,23 +607,6 @@ fun PortfolioScreen(
                             if (property == searchedProperties.last()) {
                                 areCardsLoaded = true
                             }
-                        },
-                        onAddress1Click = {
-                            val new_coords = geoManager.getLatLngFromAddress(property.address)
-                            property?.let {
-                                val updatedProperty = it.copy(
-                                    address = property.address ,
-                                    name = property.name,
-                                    directions = property.directions,
-                                    propertyImageUri = property.propertyImageUri,
-                                    latitude = new_coords!!.latitude,
-                                    longitude = new_coords!!.longitude
-                                )
-                                viewModel.updateProperty(updatedProperty)
-
-                            }
-                            navController.navigate("portfolio")
-                            //invalidAddresses.removeAt(i)
                         }
                     )
                 }
