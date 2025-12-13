@@ -79,8 +79,8 @@ fun PropertyCard(
                 } else {
                     // Fallback to default image if no image selected
                     Image(
-                        painter = painterResource(id = R.drawable.house),
-                        contentDescription = "Property",
+                        painter = painterResource(id = R.drawable.placeholder),
+                        contentDescription = "Placeholder image",
                         modifier = Modifier.clip(RoundedCornerShape(5.dp))
                     )
                 }

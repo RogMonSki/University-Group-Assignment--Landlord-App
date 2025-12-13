@@ -540,12 +540,9 @@ fun AddPropertyScreen(
                                         name = name,
                                         directions = directions,
                                         propertyImageUri = propertyImageUri,
-<<<<<<< HEAD
-                                        supplierIds = selectedSupplierIds.joinToString(",")
-=======
+                                        supplierIds = selectedSupplierIds.joinToString(","),
                                         latitude = coords.latitude,
                                         longitude = coords.longitude
->>>>>>> 76356543cd9af840375406d5e9a544ef716781c8
                                     )
                                     viewModel.insertProperty(property)
                                     navController.popBackStack()
@@ -637,12 +634,9 @@ fun AddPropertyScreen(
                                         name = name,
                                         directions = directions,
                                         propertyImageUri = propertyImageUri,
-<<<<<<< HEAD
-                                        supplierIds = selectedSupplierIds.joinToString(",")
-=======
+                                        supplierIds = selectedSupplierIds.joinToString(","),
                                         latitude = coords.latitude,
                                         longitude = coords.longitude
->>>>>>> 76356543cd9af840375406d5e9a544ef716781c8
                                     )
                                     viewModel.insertProperty(property)
                                     navController.popBackStack()

@@ -61,7 +61,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInteropFilter
@@ -198,15 +197,12 @@ fun EditPropertyScreen(
             name = it.name
             directions = it.directions
             propertyImageUri = it.propertyImageUri
-<<<<<<< HEAD
             selectedSupplierIds = if (it.supplierIds.isNotEmpty()) {
                 it.supplierIds.split(",").mapNotNull { id -> id.toLongOrNull() }.toSet()
             } else {
                 emptySet()
             }
-=======
             coords = LatLng(it.latitude, it.longitude)
->>>>>>> 76356543cd9af840375406d5e9a544ef716781c8
             // todo: other properties
         }
 
@@ -676,12 +672,9 @@ fun EditPropertyScreen(
                                             name = name,
                                             directions = directions,
                                             propertyImageUri = propertyImageUri,
-<<<<<<< HEAD
-                                            supplierIds = selectedSupplierIds.joinToString(",")
-=======
+                                            supplierIds = selectedSupplierIds.joinToString(","),
                                             latitude = coords.latitude,
                                             longitude = coords.longitude
->>>>>>> 76356543cd9af840375406d5e9a544ef716781c8
                                         )
                                         viewModel.updateProperty(updatedProperty)
                                         navController.popBackStack()
@@ -841,12 +834,9 @@ fun EditPropertyScreen(
                                                 name = name,
                                                 directions = directions,
                                                 propertyImageUri = propertyImageUri,
-<<<<<<< HEAD
-                                                supplierIds = selectedSupplierIds.joinToString(",")
-=======
+                                                supplierIds = selectedSupplierIds.joinToString(","),
                                                 latitude = coords.latitude,
                                                 longitude = coords.longitude
->>>>>>> 76356543cd9af840375406d5e9a544ef716781c8
                                             )
                                             viewModel.updateProperty(updatedProperty)
                                             navController.popBackStack()
