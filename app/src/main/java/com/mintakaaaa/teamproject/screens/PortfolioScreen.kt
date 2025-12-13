@@ -413,14 +413,9 @@ fun PortfolioScreen(
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState(), columnScrollingEnabled)
                     .padding(10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
-                    text = "My Properties",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier
-                )
                 if (!internet) {
                     Text(
                         text = "WARNING: Internet connection lost. Please regain connection"+
@@ -552,74 +547,87 @@ fun PortfolioScreen(
                         }
                     }
                 }
-                searchedProperties.forEach { property ->
-                    val tenants by viewModel.getTenantsOfProperty(property.propertyId)
-                        .collectAsState(initial = emptyList())
-                    val bills by viewModel.getPropertyBills(property.propertyId)
-                        .collectAsState(initial = emptyList())
-                    val uniqueSuppliers = bills.map { it.billCompanyId }.distinct().size
-                    val outstandingBalance = bills.sumOf { it.amountDue - it.amountPaid }
-                    val currentTime = System.currentTimeMillis()
-                    val overdueBillsCount = bills.count {
-                        it.dueDate < currentTime && it.amountPaid < it.amountDue
-                    }
 
-                    val mismatch = property.address in invalidAddresses
 
-                    // Calculate distance to property
-                    var distanceText by remember { mutableStateOf<String?>(null) }
-                    LaunchedEffect(location, property.address) {
-                        if (location != null) {
-                            try {
-                                if (property.latitude != 0.0 || property.longitude != 0.0) {
-                                    val propertyLocation = Location("").apply {
-                                        latitude = property.latitude
-                                        longitude = property.longitude
-                                    }
-                                    val distanceMeters = location.distanceTo(propertyLocation)
-                                    val distanceKm = distanceMeters / 1000
-                                    distanceText = if (distanceKm < 1) {
-                                        "${distanceMeters.toInt()}m"
-                                    } else {
-                                        "${"%.1f".format(distanceKm)}km"
-                                    }
-                                } else {
-                                    distanceText = "Unknown"
-                                }
-                            } catch (e: Exception) {
-                                distanceText = null
-                            }
-                        }
-                    }
-
-                    PropertyCard(
-                        property = property,
-                        actionNeeded = overdueBillsCount > 0,
-                        expanded = expandedPropertyId == property.propertyId,
-                        tenantCount = tenants.size,
-                        supplierCount = uniqueSuppliers,
-                        outstandingBalance = outstandingBalance,
-                        overdueBillsCount = overdueBillsCount,
-                        distanceToUser = distanceText,
-                        addressMistmatch = mismatch,
-                        onToggleExpand = {
-                            expandedPropertyId =
-                                if (expandedPropertyId == property.propertyId) {
-                                    null  // collapse if already expanded
-                                } else {
-                                    property.propertyId  // expand the property
-                                }
-                        },
-                        onClick = {
-                            navController.navigate("propertyDetails/${property.propertyId}")
-                        },
-                        onLoad = {
-                            if (property == searchedProperties.last()) {
-                                areCardsLoaded = true
-                            }
-                        }
+                if (searchedProperties.isNotEmpty()) {
+                    Text(
+                        text = "No properties added",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(top = 20.dp)
                     )
                 }
+                else {
+                    searchedProperties.forEach { property ->
+                        val tenants by viewModel.getTenantsOfProperty(property.propertyId)
+                            .collectAsState(initial = emptyList())
+                        val bills by viewModel.getPropertyBills(property.propertyId)
+                            .collectAsState(initial = emptyList())
+                        val uniqueSuppliers = bills.map { it.billCompanyId }.distinct().size
+                        val outstandingBalance = bills.sumOf { it.amountDue - it.amountPaid }
+                        val currentTime = System.currentTimeMillis()
+                        val overdueBillsCount = bills.count {
+                            it.dueDate < currentTime && it.amountPaid < it.amountDue
+                        }
+
+                        val mismatch = property.address in invalidAddresses
+
+                        // Calculate distance to property
+                        var distanceText by remember { mutableStateOf<String?>(null) }
+                        LaunchedEffect(location, property.address) {
+                            if (location != null) {
+                                try {
+                                    if (property.latitude != 0.0 || property.longitude != 0.0) {
+                                        val propertyLocation = Location("").apply {
+                                            latitude = property.latitude
+                                            longitude = property.longitude
+                                        }
+                                        val distanceMeters = location.distanceTo(propertyLocation)
+                                        val distanceKm = distanceMeters / 1000
+                                        distanceText = if (distanceKm < 1) {
+                                            "${distanceMeters.toInt()}m"
+                                        } else {
+                                            "${"%.1f".format(distanceKm)}km"
+                                        }
+                                    } else {
+                                        distanceText = "Unknown"
+                                    }
+                                } catch (e: Exception) {
+                                    distanceText = null
+                                }
+                            }
+                        }
+
+                        PropertyCard(
+                            property = property,
+                            actionNeeded = overdueBillsCount > 0,
+                            expanded = expandedPropertyId == property.propertyId,
+                            tenantCount = tenants.size,
+                            supplierCount = uniqueSuppliers,
+                            outstandingBalance = outstandingBalance,
+                            overdueBillsCount = overdueBillsCount,
+                            distanceToUser = distanceText,
+                            addressMistmatch = mismatch,
+                            onToggleExpand = {
+                                expandedPropertyId =
+                                    if (expandedPropertyId == property.propertyId) {
+                                        null  // collapse if already expanded
+                                    } else {
+                                        property.propertyId  // expand the property
+                                    }
+                            },
+                            onClick = {
+                                navController.navigate("propertyDetails/${property.propertyId}")
+                            },
+                            onLoad = {
+                                if (property == searchedProperties.last()) {
+                                    areCardsLoaded = true
+                                }
+                            }
+                        )
+                    }
+                }
+
             }
         }
 
