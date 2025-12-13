@@ -123,12 +123,23 @@ fun AddBillScreen(propertyId: Long?, viewModel: LandlordViewModel, navController
             ) {
                 Column(Modifier.padding(10.dp)) {
                     Text(
-                        text = "Bill Provider",
+                        text = "Utility Supplier",
                         fontSize = 15.sp
                     )
                     Row {
                         val expanded = rememberSaveable { mutableStateOf(false) }
-                        val bills by viewModel.allBillCompanies.collectAsState(initial = emptyList())
+                        val allBills by viewModel.allBillCompanies.collectAsState(initial = emptyList())
+                        val allProperties by viewModel.allProperties.collectAsState(initial = emptyList())
+
+                        // Filter bills based on property's selected suppliers
+                        // check both: property from propertyId and selected property from dropdown
+                        val selectedProperty = property ?: allProperties.firstOrNull { it.propertyId == address.value }
+                        val bills = if (selectedProperty != null && selectedProperty.supplierIds.isNotEmpty()) {
+                            val selectedSupplierIds = selectedProperty.supplierIds.split(",").mapNotNull { it.toLongOrNull() }
+                            allBills.filter { selectedSupplierIds.contains(it.billCompanyId) }
+                        } else {
+                            allBills
+                        }
 
                         Box(Modifier
                             .fillMaxWidth()
@@ -139,7 +150,7 @@ fun AddBillScreen(propertyId: Long?, viewModel: LandlordViewModel, navController
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable { expanded.value = true },
-                                placeholder = @Composable { Text("Select Provider", color = Color.DarkGray) },
+                                placeholder = @Composable { Text("Select Supplier", color = Color.DarkGray) },
                                 readOnly = true,
                                 enabled = false,
                                 trailingIcon = {
