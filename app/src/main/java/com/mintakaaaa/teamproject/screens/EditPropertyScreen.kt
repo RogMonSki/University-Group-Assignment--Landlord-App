@@ -35,6 +35,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -60,7 +61,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInteropFilter
@@ -90,10 +90,13 @@ fun EditPropertyScreen(
     var address by rememberSaveable { mutableStateOf("") }
     var name by rememberSaveable { mutableStateOf("") }
     var directions by rememberSaveable { mutableStateOf("") }
+    var selectedSupplierIds by rememberSaveable { mutableStateOf(setOf<Long>()) }
     var expandedDropdown by remember { mutableStateOf(false) }
+    var expandedSupplierDropdown by remember { mutableStateOf(false) }
     var propertyImageUri by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     val userAddress by geolocationManager.address.collectAsState(null)
+    val allSuppliers by viewModel.allBillCompanies.collectAsState(initial = emptyList())
     //val location by geolocationManager.location.collectAsState(null)
     var hiddenMap by remember {mutableStateOf(true)}
     var markerLocation by remember {mutableStateOf(null)}
@@ -194,6 +197,11 @@ fun EditPropertyScreen(
             name = it.name
             directions = it.directions
             propertyImageUri = it.propertyImageUri
+            selectedSupplierIds = if (it.supplierIds.isNotEmpty()) {
+                it.supplierIds.split(",").mapNotNull { id -> id.toLongOrNull() }.toSet()
+            } else {
+                emptySet()
+            }
             coords = LatLng(it.latitude, it.longitude)
             // todo: other properties
         }
@@ -502,6 +510,74 @@ fun EditPropertyScreen(
 
                     Spacer(modifier = Modifier.height(16.dp))
 
+                    Text("Utility Suppliers")
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Box {
+                        OutlinedTextField(
+                            value = if (selectedSupplierIds.isEmpty()) {
+                                ""
+                            } else {
+                                allSuppliers.filter { selectedSupplierIds.contains(it.billCompanyId) }
+                                    .joinToString(", ") { it.companyName }
+                            },
+                            onValueChange = {},
+                            placeholder = { Text("Select Suppliers", color = Color.DarkGray) },
+                            readOnly = true,
+                            enabled = false,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { expandedSupplierDropdown = true },
+                            trailingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.ArrowDropDown,
+                                    contentDescription = "Dropdown"
+                                )
+                            },
+                            colors = OutlinedTextFieldDefaults.colors(
+                                disabledBorderColor = Color.Black,
+                                disabledLabelColor = Color.Black,
+                                disabledTextColor = Color.Black,
+                                disabledPlaceholderColor = Color.DarkGray
+                            )
+                        )
+
+                        DropdownMenu(
+                            expanded = expandedSupplierDropdown,
+                            onDismissRequest = { expandedSupplierDropdown = false },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            allSuppliers.forEach { supplier ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Checkbox(
+                                                checked = selectedSupplierIds.contains(supplier.billCompanyId),
+                                                onCheckedChange = null
+                                            )
+                                            Text(
+                                                text = "${supplier.companyName} (${supplier.billType})",
+                                                modifier = Modifier.padding(start = 8.dp)
+                                            )
+                                        }
+                                    },
+                                    onClick = {
+                                        selectedSupplierIds = if (selectedSupplierIds.contains(supplier.billCompanyId)) {
+                                            selectedSupplierIds - supplier.billCompanyId
+                                        } else {
+                                            selectedSupplierIds + supplier.billCompanyId
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
                     // Property Image placeholder
                     Text("Property Image (optional)")
                     Spacer(modifier = Modifier.height(8.dp))
@@ -596,6 +672,7 @@ fun EditPropertyScreen(
                                             name = name,
                                             directions = directions,
                                             propertyImageUri = propertyImageUri,
+                                            supplierIds = selectedSupplierIds.joinToString(","),
                                             latitude = coords.latitude,
                                             longitude = coords.longitude
                                         )
@@ -757,6 +834,7 @@ fun EditPropertyScreen(
                                                 name = name,
                                                 directions = directions,
                                                 propertyImageUri = propertyImageUri,
+                                                supplierIds = selectedSupplierIds.joinToString(","),
                                                 latitude = coords.latitude,
                                                 longitude = coords.longitude
                                             )

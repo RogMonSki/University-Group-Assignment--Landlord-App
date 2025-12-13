@@ -19,5 +19,6 @@ data class Property (
     //confirm again
     var directions: String = "",
     var propertyImageUri: String? = null,
+    var supplierIds: String = "",
     @PrimaryKey(autoGenerate = true) var propertyId: Long = 0
 )

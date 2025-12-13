@@ -152,7 +152,7 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
 
                     Row {
                         Text(
-                            text = "Bill Provider",
+                            text = "Utility Supplier",
                             fontSize = 15.sp
                         )
                     }
@@ -178,7 +178,7 @@ fun EditBill(viewModel: LandlordViewModel, navController: NavHostController, bil
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable { expanded.value = true },
-                                placeholder = @Composable { Text("Select Provider", color = Color.DarkGray) },
+                                placeholder = @Composable { Text("Select Supplier", color = Color.DarkGray) },
                                 readOnly = true,
                                 enabled = false,
                                 trailingIcon = {
