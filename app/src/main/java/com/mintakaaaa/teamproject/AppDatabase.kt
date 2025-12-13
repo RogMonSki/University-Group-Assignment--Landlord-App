@@ -24,7 +24,7 @@ import com.mintakaaaa.teamproject.data.model.User
     Bill::class,
     TenantBill::class,
     User::class],
-    version = 7)
+    version = 6)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun tenantDAO(): TenantDAO
     abstract fun billCompanyDAO(): BillCompanyDAO
