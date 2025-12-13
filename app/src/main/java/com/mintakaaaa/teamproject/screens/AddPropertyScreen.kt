@@ -234,8 +234,6 @@ fun AddPropertyScreen(
                                     if (userAddress != null) {
                                         address  = userAddress?.getAddressLine(0) ?: ""
                                     }
-                                } else {
-                                    showNoWIFIDialog = true
                                 }
                                 coords = latLngPos
                             },

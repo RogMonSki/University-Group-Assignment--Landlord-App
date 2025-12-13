@@ -92,6 +92,7 @@ fun PropertyDetailsScreen(
 
     var showNoValidCoords by remember {mutableStateOf(false)}
     var showNoValidAddress by remember {mutableStateOf(false)}
+    var showSameAddresses by remember {mutableStateOf(false)}
 
     var propertyLatLng by remember{ mutableStateOf(
         LatLng(0.0, 0.0))}
@@ -178,7 +179,7 @@ fun PropertyDetailsScreen(
         }
     }
 
-    val rounding = DecimalFormat("#.##")
+    val rounding = DecimalFormat("#.###")
     println(property)
 
     LaunchedEffect(property) {
@@ -200,6 +201,12 @@ fun PropertyDetailsScreen(
                     println("bar")
                 }
                 println("foobar!")
+
+                val latLngAddressCoords = LatLng(addressCoords!!.latitude, addressCoords.longitude)
+                if (addressFromCoords == geoManager.getAddressFromLatLng(latLngAddressCoords)
+                    ?.getAddressLine(0) ?: "") {
+                    showSameAddresses = true
+                }
 
                 print("$showNoValidAddress, $showNoValidCoords")
                 if (addressCoords == null ||
@@ -621,8 +628,41 @@ fun PropertyDetailsScreen(
                 }
             }
 
-            if (showNoValidCoords && !showNoValidAddress) {
-                println("HELLO!!!")
+            if (showSameAddresses) {
+                AlertDialog(
+                    onDismissRequest = { showNoValidCoords = false },
+                    title = { Text("Same addresses") },
+                    text = {
+                        Text("Both addresses are the same." +
+                                "This property's address will be automatically assigned to ${property?.address ?: ""}")
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                showNoValidCoords = false
+                                val new_coords = geoManager.getLatLngFromAddress(property!!.address)
+                                property?.let {
+                                    val updatedProperty = it.copy(
+                                        address = property.address ,
+                                        name = property.name,
+                                        directions = property.directions,
+                                        propertyImageUri = property.propertyImageUri,
+                                        latitude = new_coords!!.latitude,
+                                        longitude = new_coords!!.longitude
+                                    )
+                                    viewModel.updateProperty(updatedProperty)
+                                    navController.popBackStack()
+                                }
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF29DA41)
+                            )
+                        ) {
+                            Text("Okay")
+                        }
+                    },
+                )
+            } else if (showNoValidCoords && !showNoValidAddress) {
                 AlertDialog(
                     onDismissRequest = { showNoValidCoords = false },
                     title = { Text("Invalid Co-ordinates") },

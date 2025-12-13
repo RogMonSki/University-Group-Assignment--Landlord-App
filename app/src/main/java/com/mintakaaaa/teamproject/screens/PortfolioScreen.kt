@@ -118,6 +118,9 @@ fun PortfolioScreen(
 
     var showInvalidAddressDialog by remember {mutableStateOf(false)}
 
+    val timeoutLimit by remember {mutableStateOf(5)}
+    var iterations by remember {mutableStateOf(0)}
+
     //val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val initProperties by remember {viewModel.allProperties}.collectAsState(initial = listOf())
@@ -176,7 +179,7 @@ fun PortfolioScreen(
     val minZoomPreference = 2f
     val maxZoomPreference = 20f
 
-    val rounding = DecimalFormat("#.##")
+    val rounding = DecimalFormat("#.###")
 
     // Set as remember as otherwise it would be reset to false every
     //  update, making it useless
@@ -244,6 +247,13 @@ fun PortfolioScreen(
         } else {
 
         }
+    }
+
+    if (iterations <= timeoutLimit) {
+        if (iterations == timeoutLimit) {
+            areCardsLoaded = true
+        }
+        iterations += 1
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
