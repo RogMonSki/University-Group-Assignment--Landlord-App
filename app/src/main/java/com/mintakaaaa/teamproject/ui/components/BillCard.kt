@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ModifierLocalBeyondBoundsLayout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -140,8 +141,9 @@ fun BillCard (
                 .fillMaxWidth()
                 .clickable { navController.navigate("viewBill/${billId.value}") }
         ) {
-            Row(modifier = Modifier.padding(8.dp).fillMaxWidth(1f), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically){
-                Text(propertyName.value)
+            Row(modifier = Modifier.padding(8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically){
+                Text(propertyName.value, modifier = Modifier.weight(0.5f))
+                Spacer(Modifier.width(10.dp))
                 IconButton(
                     onClick = { navController.navigate("editBill/${billId.value}") },
                     modifier = Modifier.size(40.dp)

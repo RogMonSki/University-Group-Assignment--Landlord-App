@@ -14,7 +14,7 @@ import com.mintakaaaa.teamproject.data.model.User
 class Seeder(private val db: AppDatabase) {
     suspend fun seed() {
         val userDao = db.userDAO()
-
+        val billCompanyDao = db.billCompanyDAO()
         if (userDao.getUserCount() == 0) {
             userDao.addUser(
                 User(
@@ -23,6 +23,13 @@ class Seeder(private val db: AppDatabase) {
                     emailText = ""
                 )
             )
+
+            val waterId = billCompanyDao.insertBill(BillCompany("Water", "Yorkshire Water"))
+            val electricId = billCompanyDao.insertBill(BillCompany("Electric", "Octopus"))
+            val gasId = billCompanyDao.insertBill(BillCompany("Gas", "British Gas"))
+            val eonId = billCompanyDao.insertBill(BillCompany("Electric", "E.ON"))
+            val internetId = billCompanyDao.insertBill(BillCompany("Internet", "BT"))
+
 
 
         }

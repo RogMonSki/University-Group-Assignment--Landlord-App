@@ -50,6 +50,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusModifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ModifierLocalBeyondBoundsLayout
 import androidx.compose.ui.text.TextStyle
@@ -132,10 +133,11 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                 ) {
                     Column(Modifier.padding(10.dp)) {
                         Row(modifier = Modifier.fillMaxWidth(1f), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically){
-                            Column {
+                            Column(Modifier.weight(0.5f)) {
                                 Text("Property address", fontWeight = FontWeight.Bold)
                                 Text(address.value)
                             }
+                            Spacer(Modifier.width(10.dp))
                             IconButton(
                                 onClick = { navController.navigate("editBill/${billID}") },
                                 modifier = Modifier.size(40.dp)

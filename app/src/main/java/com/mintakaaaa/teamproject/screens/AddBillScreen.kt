@@ -51,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ModifierLocalBeyondBoundsLayout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -122,6 +123,64 @@ fun AddBillScreen(propertyId: Long?, viewModel: LandlordViewModel, navController
                 ),
             ) {
                 Column(Modifier.padding(10.dp)) {
+                    Row {
+                        Text(text = "Property Address", fontSize = 15.sp)
+                    }
+                    Row {
+
+                        val addresses by viewModel.allProperties.collectAsState(initial = emptyList())
+                        val expanded = rememberSaveable { mutableStateOf(false) }
+
+                        Box(Modifier
+                            .fillMaxWidth()
+                        ) {
+                            OutlinedTextField(
+                                value =  addressName.value,
+                                onValueChange = { addressName.value = it},
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { expanded.value = true },
+                                placeholder = @Composable { Text("Select Address", color = Color.LightGray) },
+                                readOnly = true,
+                                enabled = false,
+                                trailingIcon = {
+                                    Icon(
+                                        imageVector = if (expanded.value) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
+                                        contentDescription = null
+                                    )
+                                },
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    disabledBorderColor = Color.Black,
+                                    disabledLabelColor = Color.Black,
+                                    disabledTextColor = Color.Black
+                                )
+                            )
+                            DropdownMenu(
+                                expanded = expanded.value,
+                                onDismissRequest = { expanded.value = false },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                addresses.forEach { property ->
+                                    DropdownMenuItem(
+                                        text = { Text(property.address) },
+                                        onClick = {
+                                            address.value = property.propertyId
+                                            addressName.value = property.address
+                                            expanded.value = false
+
+                                            provider.value = ""
+                                            providerId.longValue = -1
+
+                                            expanded.value = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.padding(vertical = 10.dp))
+
                     Text(
                         text = "Utility Supplier",
                         fontSize = 15.sp
@@ -189,61 +248,7 @@ fun AddBillScreen(propertyId: Long?, viewModel: LandlordViewModel, navController
                     Spacer(Modifier.padding(vertical = 10.dp))
 
                     Row {
-                        Text(text = "Property Address", fontSize = 15.sp)
-                    }
-                    Row {
-
-                        val addresses by viewModel.allProperties.collectAsState(initial = emptyList())
-                        val expanded = rememberSaveable { mutableStateOf(false) }
-
-                        Box(Modifier
-                            .fillMaxWidth()
-                        ) {
-                            OutlinedTextField(
-                                value =  addressName.value,
-                                onValueChange = { addressName.value = it},
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { expanded.value = true },
-                                placeholder = @Composable { Text("Select Address", color = Color.LightGray) },
-                                readOnly = true,
-                                enabled = false,
-                                trailingIcon = {
-                                    Icon(
-                                        imageVector = if (expanded.value) Icons.Filled.ArrowDropUp else Icons.Filled.ArrowDropDown,
-                                        contentDescription = null
-                                    )
-                                },
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    disabledBorderColor = Color.Black,
-                                    disabledLabelColor = Color.Black,
-                                    disabledTextColor = Color.Black
-                                )
-                            )
-                            DropdownMenu(
-                                expanded = expanded.value,
-                                onDismissRequest = { expanded.value = false },
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                addresses.forEach { property ->
-                                    DropdownMenuItem(
-                                        text = { Text(property.address) },
-                                        onClick = {
-                                            address.value = property.propertyId
-                                            addressName.value = property.address
-                                            expanded.value = false
-                                        }
-                                    )
-
-                                }
-                            }
-                        }
-                    }
-
-                    Spacer(Modifier.padding(vertical = 10.dp))
-
-                    Row {
-                        Text(text = "Monthly Rate", fontSize = 15.sp)
+                        Text(text = "Amount Due", fontSize = 15.sp)
                     }
                     Row {
 
