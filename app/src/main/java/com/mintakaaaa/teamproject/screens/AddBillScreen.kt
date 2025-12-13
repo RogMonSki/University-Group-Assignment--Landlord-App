@@ -189,7 +189,7 @@ fun AddBillScreen(propertyId: Long?, viewModel: LandlordViewModel, navController
                     Spacer(Modifier.padding(vertical = 10.dp))
 
                     Row {
-                        Text(text = "Property address", fontSize = 15.sp)
+                        Text(text = "Property Address", fontSize = 15.sp)
                     }
                     Row {
 
@@ -205,7 +205,7 @@ fun AddBillScreen(propertyId: Long?, viewModel: LandlordViewModel, navController
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable { expanded.value = true },
-                                placeholder = @Composable { Text("Select address", color = Color.LightGray) },
+                                placeholder = @Composable { Text("Select Address", color = Color.LightGray) },
                                 readOnly = true,
                                 enabled = false,
                                 trailingIcon = {

@@ -169,7 +169,7 @@ fun BillEmailCreatorScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         TextButton(
                             onClick = { navController.popBackStack() },
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.padding(top = 4.dp).weight(1f),
                             colors = ButtonDefaults.outlinedButtonColors(
                                 contentColor = Color(0xFF193371)
                             )

@@ -164,25 +164,20 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                         }
 
                         if (image.value != null) {
-                            Spacer(Modifier.height(10.dp))
-                            Row {
+                            Row(modifier = Modifier.padding(vertical = 10.dp).fillMaxWidth(1f),
+                                horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text("Bill image:")
-                            }
-                            Row {
+
                                 image.value?.let { uri ->
                                     Spacer(modifier = Modifier.height(16.dp))
                                     AsyncImage(
                                         model = uri,
                                         contentDescription = "Selected Bill image",
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(400.dp)
+                                        modifier = Modifier.height(400.dp)
                                     )
                                 }
                             }
                         }
-                        Spacer(Modifier.height(10.dp))
-
                         Row {
                             Text("Amount Paid:")
                             Spacer(Modifier.weight(0.25f))
@@ -200,6 +195,13 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                             Spacer(Modifier.weight(0.25f))
                             Text(getDate(dueDate.value, "dd/MM/yyyy"))
                         }
+                        if (notes.value != null && notes.value != "") {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row {
+                                Text("Notes: \n" + notes.value)
+                            }
+                        }
+
 
                         Spacer(modifier = Modifier.height(10.dp))
 
@@ -233,13 +235,6 @@ fun BillDetails(billID : Long, viewModel: LandlordViewModel, navController: NavH
                         ) {
                             Text(text = "Update amount", modifier = Modifier.padding(start = 4.dp))
                         }
-                        if (notes.value != null && notes.value != "") {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Row {
-                                Text("Notes: \n" + notes.value)
-                            }
-                        }
-
                         Spacer(modifier = Modifier.height(8.dp))
 
                         Row(
